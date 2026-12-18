@@ -1,6 +1,6 @@
 # Squad: user-owned squads, agent delegations and workers
 
-Updated 2026-11-27 · [decision 17](../decisions/2026-11-27-v0-design-locks.md#17-squad-is-user-owned)
+Updated 2026-11-27
 
 This page replaces the earlier partner-pilot draft. The pilot model is gone:
 there is no deployment-configured squad, no operator-generated owner key, no
@@ -42,9 +42,10 @@ s3r.ch keeps its one session manager. Squad does not run a session issuer or
 session routes of its own. That one manager covers the wallet session and the
 squad session alias. OAuth and device cookies do not mint JWTs.
 
-- Sessions are JWTs signed with EdDSA (Ed25519). The public key is published
-  as a JWKS on s3r.ch. Only the private key is a secret. There is no HMAC
-  session secret, and `IDENTITY_SESSION_SECRET` is removed.
+- Session format and signing are owned by the s3r.ch session issuer. Signing
+  algorithms are not fixed in public design; current implementations may use
+  symmetric or asymmetric keys. See
+  [v0+ design paper](v0-plus-design-paper.md) (D12, T6).
 - The subject is the SEA public key. Every JWT carries a `purpose` claim:
   `user` for a signed-in person, `agent` for an enrolled agent, or
   `challenge` for a challenge token.
@@ -55,7 +56,8 @@ squad session alias. OAuth and device cookies do not mint JWTs.
 - Forum witness, pin and policy are owner-signed ACL statements. There is no
   site configuration for them.
 - Media URL signing uses its own key, not the session key.
-- auth-service's unified session store ([decision 4](../decisions/2026-11-27-v0-design-locks.md#4-one-session-store))
+- auth-service's unified session store for Hypermesh tenant sessions (renter,
+  organization, network, host_setup), separate from s3r.ch / Squad sessions
   serves Hypermesh tenants. s3r.ch does not use it.
 
 ## Agent enrollment

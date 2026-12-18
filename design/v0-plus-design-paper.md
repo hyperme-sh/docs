@@ -17,8 +17,8 @@ the conflict should be reported so one side is corrected.
 
 ## A. Design determinations (current design)
 
-**D1. Docs home.** Product design source material lived in private
-hypermesh-docs. This public docs repository holds the customer-facing slice.
+**D1. Docs home.** Earlier design source material was maintained in a private repository. This
+public docs repository holds the customer-facing slice.
 Competitive analysis and other private research belong in a separate private
 repository, not here.
 
@@ -158,37 +158,22 @@ minimum for now. No algorithm is fixed in rules or this paper.
 
 **T7. TEST expiry (open design point).** TEST keys and fixtures should be
 generated automatically with no user interaction. Production genesis or initial
-signing is not fully specified yet. INF-024-style hosted-media expiry policy is
-not carried forward as a standing rule here.
+signing is not fully specified yet. Short-lived TEST fixture expiry policies are
+not carried forward as standing product rules here.
 
 ## C. Not carried forward
 
-- HMD-026 (pre-v1 compatibility bundle) — dropped for INF-040 and INF-041.
-- HMD-029, HMD-049 and HMD-055 per-service databases — conflict with Plane
-  owning the database.
-- HMD-032 sizing — dropped; pooling (D9).
-- HMD-033 ACR-only — not current (D10).
-- HMD-043 Ed25519-only lease tickets and HMD-052 P-384 — conflict with
-  upgradeable cryptography.
-- HMD-051 staged promotion with aliases and canary — draft; conflicts with
-  current release posture and T5.
-- HMD-056 frozen 0.24.x historical record — dropped from active docs;
-  historical reference only.
-- **HMD-048 draft host payout terms** — product wording draft only. Wording is
-  **not approved** for publication as contractual terms; do not treat draft
-  host payout copy as approved policy.
+- Pre-v1 compatibility bundle rules that blocked ordinary service evolution.
+- Per-service databases for each consumer — Plane owns the Hypermesh database.
+- Postgres connection sizing and reservation tooling — replaced by pooling (D9).
+- Registry publication through a single legacy ACR only — not current (D10).
+- Fixed-curve lease ticket or session signing mandates — conflict with
+  upgradeable cryptography and open s3r.ch signing (T6).
+- Staged promotion with traffic aliases and canary for current release volume —
+  dropped for now (T5).
+- Frozen historical semver lines kept as active documentation.
+- **Draft host payout terms** — product wording exists only as draft; it is
+  **not approved** for publication as contractual terms.
 
-## Rule cross-reference (infra only)
-
-Infra rules constrain implementation; they are not copied here. Examples:
-
-| Infra rule topic | Related sections in this paper |
-| --- | --- |
-| Auto-tag / version posture | T1 |
-| Production deploy | T5, D17 |
-| Decoupled deploys | D3, D11 |
-| TEST Compose | D11 |
-| Plane owns the database | D9 |
-| PostgreSQL only | D9 |
-| Cryptography | T6, D12 |
-| Both registries | D10 |
+For release, deploy, registry, and cryptography constraints, see
+[FyberLabs/infra `AGENTS.md`](https://github.com/FyberLabs/infra/blob/main/AGENTS.md).

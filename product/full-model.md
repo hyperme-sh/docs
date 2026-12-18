@@ -3,7 +3,7 @@
 Status: draft 0.2
 Date: 2026-08-22
 Parent: [product-design.md](product-design.md)
-Capacity tables: [models.md](models.md)
+Capacity tables: [models.md](hardware-classes.md)
 Money: [payments.md](../public-bundle/payments.md)
 Pair: [your-model.md](your-model.md)
 

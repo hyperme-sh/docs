@@ -29,10 +29,10 @@ The broader Hypermesh #80 parent retains other clients and configuration composi
 Container dependencies are [Visor #293/#294](https://github.com/hyperme-sh/visor/pull/294)
 (v0 / M, shared signed challenge contract), then Host OS peer/transport binding,
 then guarded worker recipes and launch/cleanup handling under #232 (v0 / L).
-The [container sequence](design/host-crash-reporting.md#linux-container-dependency-order)
+The container sequence
 keeps contract completion separate from working container capture.
 
-[The Host amendment](design/host-crash-reporting.md) records the owner's Terms-based
+The Host amendment records the owner's Terms-based
 analytics decision; it does not change Visor consent. Raw dumps stay local,
 installed cleanup is required before native raw capture, and collection/digest
 activation remains disabled. No installation, shared manual run or release is
@@ -42,7 +42,7 @@ Updated: 2026-11-15. Planning baseline and current implementation queue.
 This page owns sequencing; linked designs own requirements. v0, v1 and v2 are
 product increments, not package versions, release tags, or publication authority.
 The older [version story](roadmap.md) and [v0 work packages](roadmap-v0-2026-09-28.md)
-remain background; this page wins for the work assigned below.
+remain background; this page is the current sequencing index for the work below.
 
 
 ## How work moves
@@ -60,7 +60,7 @@ adapters against main. Nobody manually starts or repeats that batch. A green
 unrelated suite does not establish readiness. Nightly failures become new issues;
 they do not hold merges or reopen completed implementation work.
 
-Releases are tags ([decision 16](decisions/2026-11-27-v0-design-locks.md#16-release-and-compatibility)).
+Releases are tags ([decision 16](../design/v0-plus-design-paper.md#16-release-and-compatibility)).
 TEST runs the v0 latest tag of each service, and production promotes tags.
 Compatibility is checked and signed off in the plan before a tag is cut, never
 at deployment or rollout. Before v1 a minor tag may break compatibility of any
@@ -85,7 +85,7 @@ Queues are organized as vertical slices from data to user feature: each slice de
 ## Visor crash privacy — v0
 
 [Docs #526](https://github.com/hyperme-sh/hypermesh-docs/issues/526), S, defines the
-[private dump and per-report consent amendment](design/visor-crash-consent.md).
+private dump and per-report consent amendment.
 Raw dumps never upload; v0 consent is device-local. Existing client slice
 [Visor #230](https://github.com/hyperme-sh/visor/issues/230) is closed.
 [Visor #271](https://github.com/hyperme-sh/visor/issues/271) (M: raw expiry and
@@ -112,7 +112,7 @@ identity and a 60-second crash-only grant, declared project scope, immutable ori
 hash, then one unchanged upload after local approval. The Unix Host bridge is
 one supported registration path; Windows uses the dedicated service described below.
 Other unsupported platforms fail closed. An authenticated
-client assertion is not physical crash or trusted-clock attestation. See the [registration boundary](design/visor-crash-consent.md).
+client assertion is not physical crash or trusted-clock attestation. See the registration boundary.
 Windows registration proceeds through shared protocol preparation
 [Host #226](https://github.com/hyperme-sh/host/pull/226), then
 [Host #227](https://github.com/hyperme-sh/host/issues/227) (v0, L: private
@@ -146,7 +146,7 @@ closed #921 stays closed. No collection or digest billing activation is authoriz
 
 ## Agent task management — v1
 
-The [project playbooks](design/agent-project-playbooks.md) define four selectable
+The project playbooks define four selectable
 styles, context-aware chunks, tool choices and worker handoffs for
 [Visor #262](https://github.com/hyperme-sh/hypermesh-visor/issues/262).
 [Docs #553](https://github.com/hyperme-sh/hypermesh-docs/issues/553) delivers the
@@ -167,7 +167,7 @@ readiness; shared validation remains in the scheduled nightly batch.
 | [s3r.ch#301](https://github.com/FyberLabs/s3r.ch/issues/301) | Frontend PRs [#509](https://github.com/FyberLabs/s3r.ch/pull/509), [#510](https://github.com/FyberLabs/s3r.ch/pull/510), [#511](https://github.com/FyberLabs/s3r.ch/pull/511), [#513](https://github.com/FyberLabs/s3r.ch/pull/513), [#514](https://github.com/FyberLabs/s3r.ch/pull/514), [#515](https://github.com/FyberLabs/s3r.ch/pull/515), [#516](https://github.com/FyberLabs/s3r.ch/pull/516), [#517](https://github.com/FyberLabs/s3r.ch/pull/517), in that order; [ACL #161](https://github.com/hyperme-sh/acl-service/pull/161) adds current-membership checks | Finish item-key publication/delivery, binding media to independent group keys, share/unshare composition and the registered nightly scenario. These component merges do not complete the umbrella issue. |
 | [Infra #1261](https://github.com/FyberLabs/infra/issues/1261), [#1275](https://github.com/FyberLabs/infra/issues/1275) | [Public operator declaration #1554](https://github.com/FyberLabs/infra/pull/1554) | Declaration remains disabled. Private-key provisioning, first admission and hosted reader registration remain separate owner work. |
 | [Infra #993](https://github.com/FyberLabs/infra/issues/993) | [API base-image provenance #42](https://github.com/hyperme-sh/controlplane-api/pull/42) and [Debian source bundle #43](https://github.com/hyperme-sh/controlplane-api/pull/43) | Continue the remaining source/legal and publication work; this partial merge does not complete the public distribution program. |
-| Auth and Payment challenge storage | [Auth #61](https://github.com/hyperme-sh/auth-service/pull/61), [Payment #101](https://github.com/hyperme-sh/payment-service/pull/101) and [Infra #1574](https://github.com/FyberLabs/infra/pull/1574) implement owner PostgreSQL. Payout wallet proofs are cut by the [2026-11-27 decisions](decisions/2026-11-27-v0-design-locks.md) | [Infra #1316](https://github.com/FyberLabs/infra/issues/1316) remains the separate production data scope. Legacy Redis/Celery workloads and exporter retirement remain outside this proof migration. |
+| Auth and Payment challenge storage | [Auth #61](https://github.com/hyperme-sh/auth-service/pull/61), [Payment #101](https://github.com/hyperme-sh/payment-service/pull/101) and [Infra #1574](https://github.com/FyberLabs/infra/pull/1574) implement owner PostgreSQL. Payout wallet proofs are cut by the [2026-11-27 decisions](../design/v0-plus-design-paper.md) | [Infra #1316](https://github.com/FyberLabs/infra/issues/1316) remains the separate production data scope. Legacy Redis/Celery workloads and exporter retirement remain outside this proof migration. |
 
 Contacts merged in dependency order: [SociACL #203](https://github.com/FyberLabs/SociACL/pull/203)
 (browser sealing and explicit acceptance), [s3r.ch #518](https://github.com/FyberLabs/s3r.ch/pull/518)
@@ -194,14 +194,14 @@ wallet transactions are enabled by the design.
 
 ## Fiat-only payments and public accounting
 
-Decided 2026-11-27 and narrowed 2026-11-29 ([decisions 1 to 3](decisions/2026-11-27-v0-design-locks.md#1-payments-are-fiat-only)):
+Decided 2026-11-27 and narrowed 2026-11-29 ([decisions 1 to 3](../design/v0-plus-design-paper.md#1-payments-are-fiat-only)):
 decision 1 covers Fyber's hosted network. Since 2026-11-30 hosted payments use
-Stripe Connect only, with no Stripe Checkout ([Connect-only decision](decisions/2026-11-30-connect-only-payments.md)): renters pay
+Stripe Connect only, with no Stripe Checkout ([Connect-only decision](../design/v0-plus-design-paper.md)): renters pay
 in USD by credit card through Stripe Connect's card payment flow and hosts are paid in USD through
 Stripe Connect. The hosted
 network has no wallet-funded USDC, stablecoin Checkout, onramp or Base payout
 rail in v0. Hosted USDC is planned later work and needs its own design before
-code. The SIWE payout-wallet binding stays cut ([decision 3](decisions/2026-11-27-v0-design-locks.md#3-no-siwe-payout-wallet-binding)).
+code. The SIWE payout-wallet binding stays cut ([decision 3](../design/v0-plus-design-paper.md#3-no-siwe-payout-wallet-binding)).
 SIWE sign-in stays for s3r.ch, with its challenges in the Auth Postgres and no
 Redis. The earlier hosted wallet and USDC designs (Payment #100, #102 to #109)
 are superseded as v0 designs; a future hosted USDC design starts fresh. The
@@ -257,15 +257,15 @@ expand this increment.
 
 | Work | Size / confidence | Owner and dependency | Completion and practicality |
 |---|---|---|---|
-| Accounting isolation and open-source preparation (#483) | XL / medium; interface L, each consumer M–L, small cleanup S | [Accounting design](design/accounting-isolation.md); billing owns extraction, payment-service owns hosted adapter; public images and remaining Apache repositories are [infra#993](https://github.com/FyberLabs/infra/issues/993) | Practical with explicit neutral units and idempotency. Consumer imports, container images and credentials must be checked individually. A docs merge does not publish repositories or images. hypermesh and hypermesh-docs stay private; public docs come later. |
-| Service channel migration (#486) | L / high; each validator/consumer M | Spanopticon, host, plane, AIuditor, user-service, pricing, shared release tooling; [migration order](#service-channel-migration) | Fix validators before teaching tag support as available. Keep the cross-repo migration open in its implementation home. |
-| Release admission and artifact qualification (#329) | L / medium | Spanopticon and shared workflows; [release work](#release-and-production-work) | Preserve current package versions. Historical component counts are not current release completion. Qualify fresh artifacts without requiring an earlier stable release. |
+| Accounting isolation and open-source preparation (#483) | XL / medium; interface L, each consumer M–L, small cleanup S | Accounting design; billing owns extraction, payment-service owns hosted adapter; public images and remaining Apache repositories are [infra#993](https://github.com/FyberLabs/infra/issues/993) | Practical with explicit neutral units and idempotency. Consumer imports, container images and credentials must be checked individually. A docs merge does not publish repositories or images. hypermesh and hypermesh-docs stay private; public docs come later. |
+| Service channel migration (#486) | L / high; each validator/consumer M | Spanopticon, host, plane, AIuditor, user-service, pricing, shared release tooling; migration order | Fix validators before teaching tag support as available. Keep the cross-repo migration open in its implementation home. |
+| Release admission and artifact qualification (#329) | L / medium | Spanopticon and shared workflows; release work | Preserve current package versions. Historical component counts are not current release completion. Qualify fresh artifacts without requiring an earlier stable release. |
 | Production startup configuration (#385) | L / high | Infra owns setup/reset; identity, tenancy and app owners own grants | Deterministic organizations, immutable external subject binding, idempotent retries, no matching-email elevation. Implement before production use; close code issue on merge. |
 | Stripe access and counsel decisions (#129, #205) | S for preparing requests; external duration unknown | Account owner, counsel and tax adviser; [payments.md](../public-bundle/payments.md) (counsel questions stay private) | v0 checkout is USD through Stripe and v0 payouts are USD bank payouts through Connect. The stablecoin renter method, the onramp and USDC host payouts are post-v0 and must not block the USD work. No legal conclusion follows from Stripe integration. |
 | Flags and experiments | L / medium | PR #500 and its phase-1 owner issues | Useful once traffic exists. Integrate existing first-party events, bounded cached configuration and stable assignment. Production release authority is unchanged. |
-| Fiat lease checkout (go-live blocker; slices 1 and 2) | L / medium | payment-service, plane, billing client, portal; infra for TEST wiring | v0 renter payment is a USD card payment through Stripe Connect's card payment flow, with no Stripe Checkout ([Connect-only decision](decisions/2026-11-30-connect-only-payments.md)). Payment is confirmed in the owning service's own transaction, with its outbox event written in the same transaction and idempotency keys on every provider write. Failure refunds use the existing 30 percent / 15 minute rule. No dependency on the stablecoin path. |
+| Fiat lease checkout (go-live blocker; slices 1 and 2) | L / medium | payment-service, plane, billing client, portal; infra for TEST wiring | v0 renter payment is a USD card payment through Stripe Connect's card payment flow, with no Stripe Checkout ([Connect-only decision](../design/v0-plus-design-paper.md)). Payment is confirmed in the owning service's own transaction, with its outbox event written in the same transaction and idempotency keys on every provider write. Failure refunds use the existing 30 percent / 15 minute rule. No dependency on the stablecoin path. |
 | Money safety and event delivery (slice 6) | M each / high | Every service that publishes events; controlplane-events | Each service writes events to its own outbox in the same transaction as the state change; an authenticated HTTP relay delivers them to the consumer's inbox, which removes duplicates by event id. Service Bus, Kafka and the shared event log are removed. |
-| Production platform and edge hardening (slices 4 and 5) | L / medium | Infra, plane, gateway, ticket library | P1–P7 of the [production roadmap](prod-infra-buildout-roadmap-2026-11-05.md) as CI contracts and nightly suites, one TLS edge per profile, asymmetric ticket signing. |
+| Production platform and edge hardening (slices 4 and 5) | L / medium | Infra, plane, gateway, ticket library | P1–P7 of the production roadmap as CI contracts and nightly suites, one TLS edge per profile, asymmetric ticket signing. |
 | s3r.ch sign-in (slice 3) | M / high | Infra, auth-service, user-service | SIWE and identity-provider options declared in configuration and tested, so sign-in options do not regress. |
 
 ### Service-channel migration
@@ -286,7 +286,7 @@ digest. In order:
 
 ### Release and production work
 
-The [2026-11-27 deploy model](decisions/2026-11-27-v0-design-locks.md#deploy-model) applies to everything in this
+The [2026-11-27 deploy model](../design/v0-plus-design-paper.md#deploy-model) applies to everything in this
 section. Container deploys are decoupled from Terraform and Ansible. Any
 infrastructure change a release needs ships first, harmless to current prod.
 Releases add no state, fixtures, interfaces or rollout requirements the design
@@ -302,7 +302,7 @@ updates. It is not a shared package-version bump. The previous 14-of-30 record
 is historical and cannot serve as a current progress denominator.
 
 Production startup requirements stay in
-[production gap 9](prod-infra-buildout-roadmap-2026-11-05.md#gap-9-production-startup-identity-and-organization-fixtures).
+production gap 9.
 Infra must declare separate company and platform scopes, reuse the configured
 Entra account, and bind distinct Keycloak, platform and organization grants to
 immutable identifiers. s3r.ch keeps its SEA identity and links external login.
@@ -310,7 +310,7 @@ Missing identifiers are configuration inputs, never values to invent.
 
 #### Pre-v1 schema compatibility — struck 2026-11-27
 
-Struck by the [pre-v1 compatibility rule](decisions/2026-11-27-v0-design-locks.md#pre-v1-compatibility-rule). Before v1 there
+Struck by the [pre-v1 compatibility rule](../design/v0-plus-design-paper.md#pre-v1-compatibility-rule). Before v1 there
 are no schema-compatibility canaries, interrupted-expansion handling, forward
 repair or code rollback without schema downgrade. [Infra #1960](https://github.com/FyberLabs/infra/issues/1960)
 and its adapters are not v0 work. Canary work continues under
@@ -318,7 +318,7 @@ and its adapters are not v0 work. Canary work continues under
 
 #### Pre-v1 independent patch reconciliation — November 19, 2026
 
-Deferred by [decision 16](decisions/2026-11-27-v0-design-locks.md#16-release-and-compatibility):
+Deferred by [decision 16](../design/v0-plus-design-paper.md#16-release-and-compatibility):
 patch policy is phased in after the official v0 release.
 
 [Infra #1961](https://github.com/FyberLabs/infra/issues/1961) (pre-v1 / L),
@@ -569,7 +569,7 @@ Each slice lists its owner issues in implementation order, data layer first. Iss
 13. `api` [hyperme-sh/controlplane-edge#60](https://github.com/hyperme-sh/controlplane-edge/issues/60) — the edge refuses to start on the same
 14. `config` [FyberLabs/infra#3859](https://github.com/FyberLabs/infra/issues/3859) — exchange secret and internal token stay Key Vault references; staged rotation removed
 
-Dropped by [decision 16](decisions/2026-11-27-v0-design-locks.md#16-release-and-compatibility): rotation overlap for the exchange secret and internal token ([controlplane-identity#33](https://github.com/hyperme-sh/controlplane-identity/issues/33), [controlplane-api#36](https://github.com/hyperme-sh/controlplane-api/issues/36), [FyberLabs/infra#972](https://github.com/FyberLabs/infra/issues/972)). Before v1 a secret change is a restart with the new value, and downtime under one hour is acceptable. The shipped overlap is removed under [controlplane-identity#44](https://github.com/hyperme-sh/controlplane-identity/issues/44), controlplane-api#47 and infra#3859.
+Dropped by [decision 16](../design/v0-plus-design-paper.md#16-release-and-compatibility): rotation overlap for the exchange secret and internal token ([controlplane-identity#33](https://github.com/hyperme-sh/controlplane-identity/issues/33), [controlplane-api#36](https://github.com/hyperme-sh/controlplane-api/issues/36), [FyberLabs/infra#972](https://github.com/FyberLabs/infra/issues/972)). Before v1 a secret change is a restart with the new value, and downtime under one hour is acceptable. The shipped overlap is removed under [controlplane-identity#44](https://github.com/hyperme-sh/controlplane-identity/issues/44), controlplane-api#47 and infra#3859.
 
 **Gaps:** the ticket library, gateway and infra key-delivery follow-ups are listed above. The edge-configuration secrets (`API_KEY_EXCHANGE_JWT_SECRET` and `API_KEYS_INTERNAL_TOKEN`) named in plane#96 are items 11 to 14: infra generates and delivers them by Key Vault reference, and the shared settings, gateway and edge carry the startup check. There is no rotation window.
 
@@ -689,14 +689,14 @@ and direct-provider access are separate slices; neither needs speculative resale
 | Rule-set clients (#477) | M per client / high after queue | Conductor, Visor, **scheduler** (not orchestrator in v1) | Simple, assisted and expert policies map to the same schema. Price, placement and spend caps are enforced server-side. Organization approval thresholds are product policy, not GitHub review gates. |
 | Future reservations (#479) | L / medium | Marketplace + payment-service + plane, after neutral accounting | At most one week ahead and one day of allocation. Confirm payment-method authorization duration before promising delayed capture. Payment success without capacity and capacity without payment require compensating actions. |
 | Organization share/release (#480) | M / high after reservations | Marketplace + scheduler | Transfer only unused allocation within one organization. Preserve payer, host, window and priority; refund the original payment. No secondary market or pooled wallet. |
-| Agent placement (# —) | M / medium | Orchestrator, Conductor; [orchestrator v1 design](design/orchestrator-v1-agent-routing.md) | Stateless `POST /v1/placements` capacity picker for remote agents: hosts, ACA Jobs, third-party adapters. No scheduler queue, pricing or metering in orchestrator. |
-| Fleet class/network policies (#497) | L / medium; host adapter M each | Host, orchestrator (placement constraints), Conductor; [fleet design](design/fleet-management.md) | Jetson, Strix Halo and Mac are distinct. Advertise only measured compatible runtimes. Experimental clustering remains private and optional. |
-| Direct external inference (#496) | M / medium | Conductor; [seller design](design/external-sellers.md) | Organization-owned credentials and direct provider billing. QuickSilver is inference, not GPU offers. Upstream terms and data handling remain provider-specific. |
-| Companion nest (#363) | L / medium; UI M, isolated desktops L | [Visor #88](https://github.com/hyperme-sh/hypermesh-visor/issues/88); [nest design](design/companion-nest.md) | One default, up to four independent companions. Container desktops are an alternative. Shared desktop automation is not assumed safe. |
-| Capability schema and simulation (#474) | M schema + L simulation / medium | Conductor, Visor, bench, infra; [capability design](design/capability-hosts.md) | Practical sim-first research. Keep physical interlocks independent of learned policy. No claims of token savings until measured. |
+| Agent placement (# —) | M / medium | Orchestrator, Conductor; orchestrator v1 design | Stateless `POST /v1/placements` capacity picker for remote agents: hosts, ACA Jobs, third-party adapters. No scheduler queue, pricing or metering in orchestrator. |
+| Fleet class/network policies (#497) | L / medium; host adapter M each | Host, orchestrator (placement constraints), Conductor; fleet design | Jetson, Strix Halo and Mac are distinct. Advertise only measured compatible runtimes. Experimental clustering remains private and optional. |
+| Direct external inference (#496) | M / medium | Conductor; seller design | Organization-owned credentials and direct provider billing. QuickSilver is inference, not GPU offers. Upstream terms and data handling remain provider-specific. |
+| Companion nest (#363) | L / medium; UI M, isolated desktops L | [Visor #88](https://github.com/hyperme-sh/hypermesh-visor/issues/88); nest design | One default, up to four independent companions. Container desktops are an alternative. Shared desktop automation is not assumed safe. |
+| Capability schema and simulation (#474) | M schema + L simulation / medium | Conductor, Visor, bench, infra; capability design | Practical sim-first research. Keep physical interlocks independent of learned policy. No claims of token savings until measured. |
 | Production canary/blue-green (release safety slice) | L / medium | PR #500 phase 2; infra, Spanopticon and app owners; [infra#949](https://github.com/FyberLabs/infra/issues/949) covers the s3r.ch Workers | Follow phase 1. Preserve single-writer data and sessions; automatic rollback is distinct from manual release authorization. Publishing the production static Worker by channel tag is v0 ([infra#957](https://github.com/FyberLabs/infra/issues/957)). |
 
-The [scheduler design](scheduler-future-leases-roadmap-2026-11-10.md) owns detailed
+The scheduler design owns detailed
 queue, payment and sharing requirements. Its design-stage wording is superseded
 by this version assignment, not by a claim of implementation. The queue remains
 a separate service; incubating its issue in orchestrator does not move scheduling
@@ -704,7 +704,7 @@ policy into the orchestrator process.
 
 ### v1 vertical slices
 
-The [Squad design](design/squad-agent-workers.md) tracks four linked
+The Squad design tracks four linked
 vertical slices in order: a task handoff between agents enrolled by a
 user-owned squad, a shared model lease, a cloud coding worker, and a cloud
 browser automation worker. Squads are owned by user SEA keys, with no pilot
@@ -758,7 +758,7 @@ configuration or seeded fixtures (decision 17).
 14. `config` [Infra #1748](https://github.com/FyberLabs/infra/issues/1748) — v1 [L]: AMD Linux fixture, owner deployment and physical qualification before activation
 15. `api` [Plane #109](https://github.com/hyperme-sh/plane/issues/109) — redacted status export after Plane #103/#104, Spanopticon #78, User #108 and Events #54 in [Plane #173](https://github.com/hyperme-sh/plane/pull/173)
 
-**Design:** [Settlement meters](design/settlement-meters.md) defines counts and the owner-selected pricing: existing per-1,000-token rates, prompt counts record-only, unchanged token failure refunds. Plane #107 and Payment #74 provide the owner storage and prepaid allocation. Plane #143 freezes confirmed terms and price, registers them with Payment, forwards counts, and drains pending readings before settlement. Events #50 provides the count-only notification; Payment #111 preserves generic accounting capability behavior. Gateway #68 supplies count production and registers batch IDs before host work. Plane #144 admits those IDs under the current signed ticket, requires current ticket/assignment authority for first quantities and permits only exact stored quantities to replay after expiry/revocation, and coordinates pre-close draining. Security revocation is independent of metering. Payment #113 derives host obligations from committed allocations and frozen recipient/fee terms. The owner selected processed input plus accepted output, including hidden tokens once; cache hits and rejected speculative tokens are record-only. [Plane #152](https://github.com/hyperme-sh/plane/pull/152) merged the owner contract with complete code/security reviews and green CI. Plane #150 and Host #216 establish trusted runtime counting before Gateway #70 verification and #69 recovery; see [the design](design/trusted-runtime-metering.md). Gateway #70 verified consumption and #69 recovery are implemented in PRs #75 and #76 after Plane #168 / Host #219. Keep digest rollout default-off pending Infra #1748 server configuration and physical qualification; Plane must not compute time-based host payouts for digest leases. The owner selected tenant active operator bans via User service on every authorized read. Plane #109 depends on slice 11's peer inventory/runtime plus User #108 and Events #54; see the private status dependency chain in the design.
+**Design:** Settlement meters defines counts and the owner-selected pricing: existing per-1,000-token rates, prompt counts record-only, unchanged token failure refunds. Plane #107 and Payment #74 provide the owner storage and prepaid allocation. Plane #143 freezes confirmed terms and price, registers them with Payment, forwards counts, and drains pending readings before settlement. Events #50 provides the count-only notification; Payment #111 preserves generic accounting capability behavior. Gateway #68 supplies count production and registers batch IDs before host work. Plane #144 admits those IDs under the current signed ticket, requires current ticket/assignment authority for first quantities and permits only exact stored quantities to replay after expiry/revocation, and coordinates pre-close draining. Security revocation is independent of metering. Payment #113 derives host obligations from committed allocations and frozen recipient/fee terms. The owner selected processed input plus accepted output, including hidden tokens once; cache hits and rejected speculative tokens are record-only. [Plane #152](https://github.com/hyperme-sh/plane/pull/152) merged the owner contract with complete code/security reviews and green CI. Plane #150 and Host #216 establish trusted runtime counting before Gateway #70 verification and #69 recovery; see the design. Gateway #70 verified consumption and #69 recovery are implemented in PRs #75 and #76 after Plane #168 / Host #219. Keep digest rollout default-off pending Infra #1748 server configuration and physical qualification; Plane must not compute time-based host payouts for digest leases. The owner selected tenant active operator bans via User service on every authorized read. Plane #109 depends on slice 11's peer inventory/runtime plus User #108 and Events #54; see the private status dependency chain in the design.
 
 **Done check:** contract tests: a repeated batch id stores one reading; a meter the contract does not name is refused; the status digest schema has no host, lease or prompt fields. Scoped CI smoke: unit and contract CI green in plane, payment-service and gateway. Each owner issue closes on its own merged PR with green CI; any nightly scenario named is registered in the nightly batch and never started by hand.
 
@@ -766,7 +766,7 @@ configuration or seeded fixtures (decision 17).
 
 **Outcome:** A release reaches a small share of traffic first and rolls back without data loss.
 
-The existing canary system stays in use and is fixed rather than replaced ([decision 13](decisions/2026-11-27-v0-design-locks.md#13-keep-and-fix-the-canary-system)). Fixes remove PostgreSQL connection reservations and undeclared rollout fixtures and dependencies.
+The existing canary system stays in use and is fixed rather than replaced ([decision 13](../design/v0-plus-design-paper.md#13-keep-and-fix-the-canary-system)). Fixes remove PostgreSQL connection reservations and undeclared rollout fixtures and dependencies.
 
 1. `data` [hyperme-sh/spanopticon#68](https://github.com/hyperme-sh/spanopticon/issues/68) — revision traffic and one rollout for both tenants (no expand/contract before v1)
 2. `config` [FyberLabs/infra#886](https://github.com/FyberLabs/infra/issues/886) — daily patch tags for static sites and s3r.ch
@@ -823,7 +823,7 @@ The existing canary system stays in use and is fixed rather than replaced ([deci
 | Seller-backed GPU supply (#496) | L per seller / low | Host, marketplace, orchestrator | Start with Salad/Vast operator-owned capacity. Compare total cost, interruptions, startup time, licensing and seller obligations. Resale requires a separately reviewed commercial design. |
 | Event-driven scheduling | M / medium | Scheduler | Define event identity, replay cursor, rate limits and loop prevention before enabling triggers. |
 | Cheap-capacity sniping (#481) | L / low | Scheduler + marketplace | Off by default. Publish market-stability metrics and thresholds, then evaluate fairness, host floors/opt-out, caps, kill switches and non-preemptible commitments. Version assignment does not enable it. |
-| Latency location hypotheses (#361) | M research + L service / low | Bench, infra, host, plane, verification; [latency design](design/latency-location.md) | Continue only if calibrated regions outperform IP hints with measured false-confidence bounds. Never use latency for tax, residence or payout eligibility. |
+| Latency location hypotheses (#361) | M research + L service / low | Bench, infra, host, plane, verification; latency design | Continue only if calibrated regions outperform IP hints with measured false-confidence bounds. Never use latency for tax, residence or payout eligibility. |
 | Capability skill compilation and offline proposals (#474) | L / low | Conductor + bench + Visor | Compare task success, token use, latency and safety refusals against the fixed harness. Apply reviewed note diffs; learned proposals cannot raise physical limits. |
 | Low-risk physical capability pilot | XL / low | Host + Visor + infra | Separate hardware choice, simulation-to-hardware drift study and deterministic safety envelope. No general robot rental commitment. |
 | Platform additions (#498) | M research; implementation sizes below | Existing API/service owners | Pick demand-backed slices; a provider status component is not a product requirement. |
@@ -868,7 +868,7 @@ known. Closing the docs meta issue means the decision is
 tracked here, not that advice or provider permission has been received.
 
 Detailed unresolved questions and decision owners are in the
-[external decision register](external-decision-register.md).
+external decision register.
 
 ## Implementation index
 
@@ -876,12 +876,12 @@ The companion implementation index links owner issues, sizes and dependencies.
 Existing owner issues are reused; new ones describe planned work and do not
 authorize deployment, paid provider calls, repository publication or tag changes.
 
-See [implementation assignments](implementation-assignments.md).
+See implementation assignments.
 
 ## Trusted runtime digest accounting prerequisite
 
 The owner selected actual runtime work including hidden tokens. See
-[the design](design/trusted-runtime-metering.md). Dependency order is
+the design. Dependency order is
 [Plane #150](https://github.com/hyperme-sh/plane/issues/150) (v1 L),
 [Host #216](https://github.com/hyperme-sh/hypermesh-host/issues/216) (v1 L),
 [Gateway #70](https://github.com/hyperme-sh/gateway/issues/70) (v1 L),
@@ -907,7 +907,7 @@ or resume execution. Gateway #70 implements verified runtime consumption,
 key-bound TLS and authenticated owner relay. Plane #168 adds historical owner access through [Plane #169](https://github.com/hyperme-sh/plane/pull/169).
 [Host #219](https://github.com/hyperme-sh/hypermesh-host/issues/219) enforces historical status/retirement channels through
 [Host #220](https://github.com/hyperme-sh/hypermesh-host/pull/220), before Gateway #69 recovery in [Gateway #76](https://github.com/hyperme-sh/gateway/pull/76); Infra #1748 owns profile admission and scheduled platform
-qualification. Digest billing stays disabled. See [the implementation contract](design/trusted-runtime-metering.md#host-implementation-progress).
+qualification. Digest billing stays disabled. See the implementation contract.
 
 
 Trusted-meter preparation update: [Infra #1749](https://github.com/FyberLabs/infra/pull/1749)

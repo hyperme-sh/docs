@@ -70,7 +70,7 @@ international cards and the Stripe Tax fee, and sales tax is its own line where
 the law requires it. Wherever a price is shown, the total with the platform
 fee is shown too. Stripe Connect's account and payout fees come out of host
 earnings, not the renter's price. Fees and who pays each are in
-[Fees](#fees) below. The pricing concepts and the
+Fees below. The pricing concepts and the
 formula are in [How Hypermesh works](product.md#pricing-concepts).
 
 ## Fees

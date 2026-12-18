@@ -3,11 +3,12 @@
 Status: draft 0.3 (pricing decisions recorded 2026-11-27; Connect-only decision recorded 2026-11-30)
 Date: 2026-11-27
 Parent: [public-bundle/payments.md](../public-bundle/payments.md).
-Decisions: [2026-11-27 design locks](../decisions/2026-11-27-v0-design-locks.md), decisions 1 (fiat only), 12 (no payout planner) and 15 (fees and pricing), and the [2026-11-30 Connect-only decision](../decisions/2026-11-30-connect-only-payments.md), which removes Stripe Checkout and the monthly Connect fee estimate.
+Current design context: [v0+ design paper](v0-plus-design-paper.md) and
+[public payments summary](../public-bundle/payments.md) (Connect only; no Checkout).
 
 This page describes how money moves at launch, lists every Stripe fee in that
 flow with who pays it, and records the pricing decisions of 2026-11-27. It replaces the stablecoin fee table and the counsel
-charge-model drafts that used to sit in [payments.md](../payments.md). Fee
+charge-model drafts that used to sit in [payments.md](../public-bundle/payments.md). Fee
 figures are Stripe's US list prices, checked on 2026-11-27 from the pages linked
 in each row. They are not account-specific or negotiated rates. Recheck them
 before a price is published, and reconcile against the fees Stripe actually
@@ -19,12 +20,12 @@ charges once the account is live.
    Connect's card payment flow. There is no Stripe Checkout and no Checkout
    Session. Fyber Labs TN LLC sells the lease. The lease price, the platform
    fee and any sales tax are shown as separate lines before payment
-   ([pricing decisions](#pricing-decisions-2026-11-27)).
+   (pricing decisions).
 2. **Sales tax.** Before payment, payment-service stores a snapshot of the
    renter's billing address. The standalone Stripe Tax API calculates sales tax
    from that snapshot in every US state where the law requires Fyber to collect
    it, and records it; sales tax is its own line
-   ([tax.md, standalone Stripe flow](../tax.md#standalone-stripe-flow),
+   (tax.md, standalone Stripe flow,
    [Stripe Tax pricing](https://stripe.com/tax/pricing)). There is no Checkout
    automatic tax. The CPA confirms tax codes, sourcing and which states require
    collection.
@@ -40,16 +41,16 @@ charges once the account is live.
    choose to skip a payout or take it later. There is no other schedule and no
    minimum. Connect fees are taken from the payout itself (decision 4 below).
    Hypermesh does not plan, batch or send bank payouts
-   ([decision 12](../decisions/2026-11-27-v0-design-locks.md#12-no-payment-payout-planner)).
+   ([decision 12](v0-plus-design-paper.md#12-no-payment-payout-planner)).
 
 The counsel sign-off record for the launch funds flow is
-[the 2026-11-25 funds-flow decision](../decisions/2026-11-25-hypermesh-connect-funds-flow.md),
-also listed in the [external decision register](../external-decision-register.md).
+[the 2026-11-25 funds-flow decision](v0-plus-design-paper.md),
+also listed in the external decision register.
 That record is not edited and remains the counsel sign-off. Its "card checkout
 through Stripe" wording means a card payment through Stripe Connect's card
 payment flow, not Stripe Checkout. Fyber Labs TN LLC sells the lease, as that
 record states. The
-[2026-11-30 Connect-only decision](../decisions/2026-11-30-connect-only-payments.md)
+[2026-11-30 Connect-only decision](v0-plus-design-paper.md)
 removes Stripe Checkout from the flow. The provider, tax and
 production rollout checks stay with their owners, and the production rollout is
 tracked in [Infra #3616](https://github.com/FyberLabs/infra/issues/3616). The
@@ -120,7 +121,7 @@ How refunds move:
 
 - The failure refund applies to the lease price and the platform fee in the
   same proportion. Sales tax on the refunded part is reversed through the Stripe
-  Tax API ([tax.md](../tax.md#standalone-stripe-flow)).
+  Tax API (tax.md).
 - The refund is made on Fyber's charge, so it comes out of Fyber's Stripe
   balance. Card refunds carry no refund fee under standard pricing, but Stripe
   does not return the original processing, Connect or currency conversion fees
@@ -136,7 +137,7 @@ How refunds move:
 - Mismatch refunds (a payment from someone other than the verified payer) keep
   their own admission limit as built: at most two or $50 of potential automatic
   mismatch refunds per person per UTC day, with the third routed to operators
-  ([payments.md](../payments.md#host-payment-contention-implementation)). That
+  ([payments.md](../public-bundle/payments.md#host-payment-contention-implementation)). That
   limit does not apply to failure refunds.
 
 ## Fees
@@ -150,14 +151,14 @@ set in decision 1 below.
 | International card | +1.5% | Card issued outside the US | Renter, as an allowance in the platform fee for every renter (decision 2) | [Stripe pricing](https://stripe.com/pricing) |
 | Currency conversion | +1% | Only when the charge currency must be converted. Charges are USD and settle in USD, so none is expected at launch | Not expected | [Stripe pricing](https://stripe.com/pricing) |
 | Manually entered card | +0.5% | Keyed card entry. The renter payment flow does not use it | Not expected | [Stripe pricing](https://stripe.com/pricing) |
-| Sales tax | State and local rate | Every US state where the law requires Fyber to collect | Renter, separate line | [tax.md](../tax.md) |
+| Sales tax | State and local rate | Every US state where the law requires Fyber to collect | Renter, separate line | tax.md |
 | Stripe Tax, Tax Basic, API integration | 50¢ per transaction where registered, including 10 calculation calls; 5¢ per calculation call above 10 | Charges in states that require collection, where Fyber registers, through the standalone Tax API the design uses | Renter, in the platform fee (decision 3) | [Stripe Tax pricing](https://stripe.com/tax/pricing) |
 | Stripe Tax, Tax Complete | From $90 per month, 1-year contract | Not used for now (decision 3) | Not used | [Stripe Tax pricing](https://stripe.com/tax/pricing) |
 | Connect active account | $2 per host per month in which a payout is sent | Each host paid that month | Host earnings, taken from the payout itself (decision 4) | [Connect pricing](https://stripe.com/connect/pricing) |
 | Connect payout | 0.25% + 25¢ per payout | Each weekly bank payout | Host earnings, taken from the payout itself (decision 4) | [Connect pricing](https://stripe.com/connect/pricing) |
 | Cross-border payout | From 0.25% of payout volume | Hosts outside the US. Launch hosts are US only | Not expected | [Connect pricing](https://stripe.com/connect/pricing), [cross-border payouts](https://docs.stripe.com/connect/cross-border-payouts) |
 | Instant Payouts | 1% of payout volume | Not offered at launch | Not expected | [Connect pricing](https://stripe.com/connect/pricing) |
-| 1099 forms | $2.99 per IRS e-file, $1.49 per state e-file, $2.99 per mailed form | Hosts who need a form | Fyber (decision 5) | [Connect pricing](https://stripe.com/connect/pricing), [tax.md](../tax.md) |
+| 1099 forms | $2.99 per IRS e-file, $1.49 per state e-file, $2.99 per mailed form | Hosts who need a form | Fyber (decision 5) | [Connect pricing](https://stripe.com/connect/pricing), tax.md |
 | Dispute received | $15.00 per dispute, plus network fees in rare cases | Each card dispute | Fyber. Stripe does not let Connect platforms pass dispute fees to connected accounts, and no renter dispute fee is adopted (decision 6) | [Stripe pricing](https://stripe.com/pricing) |
 | Dispute countered | $15.00, returned if the dispute is won | Each dispute answered manually | Fyber | [Stripe pricing](https://stripe.com/pricing) |
 | Dispute appealed | $15.00, not returned | Each appeal | Fyber | [Stripe pricing](https://stripe.com/pricing) |
@@ -293,7 +294,7 @@ terms must not say a $15 dispute fee is charged.
    and does not deduct the fee from a later transfer. The Stripe operation
    that collects the fee from that payout is chosen in the payment-service
    implementation
-   ([Connect-only decision](../decisions/2026-11-30-connect-only-payments.md)).
+   ([Connect-only decision](v0-plus-design-paper.md)).
    Fyber absorbs only the 1099 processing fee.
 5. **1099 fees.** Fyber pays them for now, out of its take. They are decoupled
    from payouts.
@@ -340,7 +341,7 @@ net_payout    = payout_amount − payout_fee
 `platform_fee` is the amount that makes Stripe's card fee on `renter_total`
 equal the fee itself, so Fyber's take and the host share are untouched by card
 costs. It is computed per charge because the 30¢ and 50¢ are per charge. Whether
-the platform fee is itself taxable is a CPA question in [tax.md](../tax.md); if
+the platform fee is itself taxable is a CPA question in tax.md; if
 it is, add its tax to `sales_tax` and use `(1 + tax_rate)` on the whole
 pre-tax amount. The Connect fee is taken from the payout itself; there is no
 monthly hours or payout-count estimate, no forecast setting, and no later
@@ -350,7 +351,7 @@ balance stays on the account until a later weekly payout can. Fyber absorbs
 only the 1099 processing fee. Disputes and kept refund fees come out of Fyber's
 take, as already decided.
 
-The worked example is in [payments.md, Approved pricing math](../payments.md#approved-pricing-math).
+The worked example is in [payments.md, Approved pricing math](../public-bundle/payments.md#approved-pricing-math).
 Wiring the platform fee and Connect fees taken from the payout into the pricing
 engine and payment-service, and removing the Checkout code, is code work outside
 this docs change.

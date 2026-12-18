@@ -2,11 +2,11 @@
 
 Status: proposed.
 Date: 2026-11-29
-Related: [models.md](../models.md), [host-runtimes.md](../host-runtimes.md),
-[hardware-classes.md](../hardware-classes.md),
-[model-admission.md](../model-admission.md),
-[staged production promotion](../deployment/staged-prod-promotion.md),
-[v0 design locks](../decisions/2026-11-27-v0-design-locks.md)
+Related: [models.md](../product/hardware-classes.md), host-runtimes.md,
+hardware-classes.md,
+model-admission.md,
+staged production promotion,
+[v0 design locks](v0-plus-design-paper.md)
 Code: `hyperme-sh/plane` (`products/hypermesh/src/hypermesh_service`)
 
 Plane holds a large model catalog. Each model can run on a set of host
@@ -40,8 +40,8 @@ store.
 |---|---|
 | `id` | Stable slug, for example `llama-cpp-cuda-jetson`, `llama-cpp-vulkan`. |
 | `engine` | Serving engine, for example `llama.cpp`, `vllm`. |
-| `backend` | The `lease_start` backend the host runs it under, from the [backend table](../host-runtimes.md#backend-table): `cuda-jetson`, `llama-cpp-vulkan`, `hip-rocm`, `llama-cpp-cpu`. |
-| `loader` | `oci` or `gguf`, as in [jobs-and-loaders.md](../jobs-and-loaders.md). |
+| `backend` | The `lease_start` backend the host runs it under, from the backend table: `cuda-jetson`, `llama-cpp-vulkan`, `hip-rocm`, `llama-cpp-cpu`. |
+| `loader` | `oci` or `gguf`, as in jobs-and-loaders.md. |
 | `status` | `experimental` or `approved`. |
 | `owner_tenant_id` | Empty for network runners. Set for a renter-supplied runner, which only that renter's private models can use. |
 
@@ -61,7 +61,7 @@ an outside image such as `ghcr.io/ggml-org/llama.cpp:server-vulkan` are both
 valid runner images. There is no digest pinning. A digest may be recorded with
 a build, promotion or bench result to show what a tag resolved to; it never
 selects what runs. Images that `hyperme-sh` publishes follow the
-[staged promotion](../deployment/staged-prod-promotion.md) rules of their
+staged promotion rules of their
 repository.
 
 **Host class** (existing `hypermesh_hardware_classes`, extended)
@@ -91,7 +91,7 @@ tried on hosts for bench runs and private models. Public listing and Full
 Model sales need an `approved` runner and an `approved` version.
 
 Every runner container runs in the existing workload jail
-([model-admission.md](../model-admission.md)). The host also starts it with hard
+(model-admission.md). The host also starts it with hard
 limits: memory capped at the effective memory for that class and runner
 version, within the class headroom, plus caps on PIDs, CPU, writable storage and image
 pull size. Plane does not accept a renter-supplied runner for a host class
@@ -103,7 +103,7 @@ A model variant fits a host class when both are true:
 
 1. A runner version that the variant lists has an image for that class.
 2. For that runner version, the effective memory fits the class memory under
-   the existing rule in [models.md](../models.md#the-rule).
+   the existing rule in [models.md](../product/hardware-classes.md#the-rule).
 
 Fit decides where a model can be tried. It does not by itself make a host
 sellable for that model.

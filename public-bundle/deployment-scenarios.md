@@ -607,7 +607,7 @@ backup jobs are **planned for v1**.
 
 ### Accounting
 
-Use the [self-hosted accounting](#self-hosted-accounting) section. Internal
+Use the self-hosted accounting section. Internal
 token and hour accounting is the default. The selector (`internal ledger`,
 `none`, external billing adapter, crypto receipt) is **planned for v1**.
 

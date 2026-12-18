@@ -7,7 +7,7 @@ Does not replace: [payments.md](../public-bundle/payments.md), [customer-interfa
 
 Shared primitive kit. Audience adapters. Products pick adapters.
 
-Updated 2026-09-27: Hypermesh launch pays in USDC on Base. The renter's SIWE-bound address is the onramp destination, paying address, and refund address; portal login stays Keycloak. [design/payments-usdc-onramp.md](design/payments-usdc-onramp.md). The earlier line "the first dollar is cards" now applies to the test plane only.
+Updated 2026-09-27: Hypermesh launch pays in USDC on Base. The renter's SIWE-bound address is the onramp destination, paying address, and refund address; portal login stays Keycloak. design/payments-usdc-onramp.md. The earlier line "the first dollar is cards" now applies to the test plane only.
 
 ## Kit
 
@@ -29,7 +29,7 @@ Four primitives. Products pick adapters. They do not share a screen.
 | Hypermesh portal humans | Keep Panopticon Keycloak OIDC. SIWE is the later wallet door, linked to the same user. |
 | Hypermesh CLI / visor humans | Native-app OAuth against Panopticon Keycloak. Refresh token in the OS keychain. [customer-interfaces.md](customer-interfaces.md). |
 | Hypermesh agents / scripts | API key. |
-| Visor orchestrator → leased model | Caller key forwarded; model has no IdP. [design/agent-login-flow.md](design/agent-login-flow.md). |
+| Visor orchestrator → leased model | Caller key forwarded; model has no IdP. design/agent-login-flow.md. |
 | Hypermesh hosts | `device_secret`. Host path. |
 | Corp (Odoo, GitLab, agent-portal NextAuth/B2C) | Entra. Out of this kit. |
 
@@ -37,7 +37,7 @@ Keycloak brokers for humans (portal, CLI/visor, and s3r.ch backup) stay the shar
 
 s3r.ch identity is a public wallet-trace graph (wallet session, not email/password or government KYC). That graph is the Hypermesh reuse candidate, not their Gun feed or RSS3 rails.
 
-First SIWE lives in s3r.ch. Later operator productization is parked in [s3rch-panopticon-operator-install.md](s3rch-panopticon-operator-install.md). Wallet door stays parked.
+First SIWE lives in s3r.ch. Later operator productization is parked in s3rch-panopticon-operator-install.md. Wallet door stays parked.
 
 ## Languages
 

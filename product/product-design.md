@@ -12,13 +12,13 @@ Home: [FyberLabs/hypermesh-docs](https://github.com/FyberLabs/hypermesh-docs)
 **Decided** means it was decided in this repo and has not been reversed.
 **Proposed** means it showed up on hyperme.sh or in architecture sketches. Treat those as options, not commitments.
 **Marketing-only** means placeholder copy. Product, legal, and investor material use this repo.
-**Internal** means this repo only. [embodied-pivot.md](embodied-pivot.md) is internal.
+**Internal** means this repo only. embodied-pivot.md is internal.
 
 ## Two products (public)
 
 Two public products stay distinct: P1 is a certified box; P2 is a loaded catalog model. A certified box with a random uncertified model is P1. A catalog model loaded and passing live tests is P2. The homepage sells P2.
 
-**Product 1. Certified hardware lease.** Hosts put a certified machine on the network. Renters who already have weights lease the box and load their own model. This is the Vast.ai-shaped product, with certification as the difference. Capacity lives in [models.md](models.md).
+**Product 1. Certified hardware lease.** Hosts put a certified machine on the network. Renters who already have weights lease the box and load their own model. This is the Vast.ai-shaped product, with certification as the difference. Capacity lives in [models.md](hardware-classes.md).
 
 **Product 2. Certified loaded-model lease.** We pin a model artifact, soak it on a certified hardware class, and renters get an endpoint that already has that model loaded. They do not bring a GGUF. This is a second product. It sits on product 1. It does not replace it.
 
@@ -86,7 +86,7 @@ Certified classes stay separate. This is product 1.
 
 **AGX large class.** NVIDIA AGX Orin 64GB (Dev Kit or module). We already have an early unit, about 260 TOPS on our bench. NVIDIA rates the class at 275 sparse INT8 TOPS and 64GB. Purchase identity is the NVIDIA identity, not a Seeed serial. Kickstarter, if we still do it, is Super J4012.
 
-**Thor class (we run).** Seeed NVIDIA Jetson AGX Thor Developer Kit Bundle, T5000, 128GB, 2070 sparse FP4 TFLOPS. Specs and the embodied use are in [embodied-pivot.md](embodied-pivot.md). Lab kit we operate. TOPS and TFLOPS sit on [models.md](models.md).
+**Thor class (we run).** Seeed NVIDIA Jetson AGX Thor Developer Kit Bundle, T5000, 128GB, 2070 sparse FP4 TFLOPS. Specs and the embodied use are in embodied-pivot.md. Lab kit we operate. TOPS and TFLOPS sit on [models.md](hardware-classes.md).
 
 Seeed is still waiting on us to start the Kickstarter. They now have stock and a better thermal design than the NX-class box we have been running. Kickstarter, if we still do it, is a Seeed-fulfillment Super J4012 bundle.
 
@@ -101,7 +101,7 @@ Checked on seeedstudio.com, 2026-08-21:
 | Robotics | [J4012](https://www.seeedstudio.com/reComputer-Robotics-J4012-p-6505.html) (114110310) | Orin NX 16GB | 157 | $1,649.00 | In stock |
 | Thor bundle | [AGX Thor Dev Kit](https://www.seeedstudio.com/NVIDIAr-Jetson-AGX-Thortm-Developer-Kit-Bundle.html) (E26061802) | T5000 128GB | 2070 FP4 TFLOPS | $5,500.30 | Seeed listing; stock unconfirmed |
 
-Industrial is fanless, DIN/wall mount, TPM connector, wider I/O. It is the 24/7 NX host chassis. It is also the one Seeed says cannot run stably at Super mode on JetPack 6.2. Super is the NX class we certify first. Enroll AGX and Super J4012: [host-enroll.md](host-enroll.md). Super flash: [seeed-host-process.md](seeed-host-process.md). Public page: https://hyperme.sh/hosts.
+Industrial is fanless, DIN/wall mount, TPM connector, wider I/O. It is the 24/7 NX host chassis. It is also the one Seeed says cannot run stably at Super mode on JetPack 6.2. Super is the NX class we certify first. Enroll AGX and Super J4012: [host-enroll.md](../public-bundle/hosts.md). Super flash: seeed-host-process.md. Public page: https://hyperme.sh/hosts.
 
 AGX Orin 32GB is a later class if hosts show up with one. Same family, different cert.
 
@@ -109,9 +109,9 @@ The reboot test system stays in the lab until it holds a multi-hour soak. Until 
 
 ## Models and clusters
 
-Capacity and the product 2 catalog live in [models.md](models.md).
+Capacity and the product 2 catalog live in [models.md](hardware-classes.md).
 
-Product 1 capacity: NX can hold 8B-class Q4. AGX Orin can hold 32B Q4 as the job and 70B Q4 as the stretch. Thor is 128GB and a later soak. TOPS and TFLOPS sit on [models.md](models.md). 70B sits on AGX Orin or Thor. Super J4012 is 8B-class Q4.
+Product 1 capacity: NX can hold 8B-class Q4. AGX Orin can hold 32B Q4 as the job and 70B Q4 as the stretch. Thor is 128GB and a later soak. TOPS and TFLOPS sit on [models.md](hardware-classes.md). 70B sits on AGX Orin or Thor. Super J4012 is 8B-class Q4.
 
 Product 2 catalog: models we have pinned and soaked on a class. First catalog entries should be the Orin soaks (8B Q4 on NX, 32B and 70B Q4 on AGX Orin, plus Whisper and embeddings).
 
@@ -172,13 +172,13 @@ Detail is in [payments.md](../public-bundle/payments.md), including the [host me
 
 **Phase 2.** Product 2 catalog of a few pinned models. Replica sets, same class only. Kickstarter as a Seeed Super J4012 bundle if we still want the campaign. Thor kit in our lab, unlisted.
 
-**Phase 3.** Still-larger machines and the embodied work in [embodied-pivot.md](embodied-pivot.md). Public bot rental only after a paid inference lease exists and we have done one embodied lease ourselves.
+**Phase 3.** Still-larger machines and the embodied work in embodied-pivot.md. Public bot rental only after a paid inference lease exists and we have done one embodied lease ourselves.
 
 The site's plan to become the certification authority for Helium and io.net is a later business, not a launch plan.
 
 ## Stack
 
-Control plane is Panopticon. Design: [panopticon-control-plane.md](panopticon-control-plane.md).
+Control plane is Panopticon. Design: panopticon-control-plane.md.
 
 - Product service: `products/hypermesh/` on [FyberLabs/panopticon](https://github.com/FyberLabs/panopticon). Folder and package are `hypermesh` / `hypermesh_service`.
 - Core already has Keycloak, users/orgs, ACL, Stripe payments (payment-service), API keys, and the `controlplane.events.v1` event envelope through per-service outboxes.
@@ -218,11 +218,11 @@ Keep as proposed, labeled proposed:
 ## Decisions made this pass
 
 1. NX cert class is Super J4012, not Industrial.
-2. Payment (updated 2026-11-12): USD Stripe payments for leases; a USD Connect transfer after a green window creates the host entitlement (`fiat_bank`) for Phase B and launch. The bank payout is weekly on the Connect schedule, with no minimum. Fiat eligibility is US individuals, sole proprietors and companies in all 50 states, including NY and HI. USDC host payouts are after v0 and are not a Phase B blocker. Each enrollment stores one payout method/rule; the environment default affects new enrollments only. Renter USDC pay-in is after v0. No AIL at launch. Take is 12% hourly and 18% certified per-token. [payments.md](../public-bundle/payments.md#rails), [Phase B decision](phase-b-exit-evidence.md#fiat-payout-decision-and-implementation-sequence-2026-10-16).
+2. Payment (updated 2026-11-12): USD Stripe payments for leases; a USD Connect transfer after a green window creates the host entitlement (`fiat_bank`) for Phase B and launch. The bank payout is weekly on the Connect schedule, with no minimum. Fiat eligibility is US individuals, sole proprietors and companies in all 50 states, including NY and HI. USDC host payouts are after v0 and are not a Phase B blocker. Each enrollment stores one payout method/rule; the environment default affects new enrollments only. Renter USDC pay-in is after v0. No AIL at launch. Take is 12% hourly and 18% certified per-token. [payments.md](../public-bundle/payments.md#rails), Phase B decision.
 3. Product 1 hourly. Product 2 tokens plus loaded-hour minimum.
 4. We define and schedule tests. The host agent runs them. No quorum at launch.
 5. First paid renter is product 2 on the AGX Orin we own.
-6. Control plane is Panopticon `products/hypermesh`. One marketplace tenant. [panopticon-control-plane.md](panopticon-control-plane.md).
+6. Control plane is Panopticon `products/hypermesh`. One marketplace tenant. panopticon-control-plane.md.
 
 Overturn any of these in chat and this list updates.
 
@@ -241,4 +241,4 @@ Still needed as docs:
 - Host agent implementation (contract is in the Panopticon doc)
 - Soak numbers from the AGX Orin we own
 
-Until those exist, build against this file, [models.md](models.md), [payments.md](../public-bundle/payments.md), and [panopticon-control-plane.md](panopticon-control-plane.md).
+Until those exist, build against this file, [models.md](hardware-classes.md), [payments.md](../public-bundle/payments.md), and panopticon-control-plane.md.

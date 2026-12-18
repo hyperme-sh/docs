@@ -7,7 +7,7 @@ that collection, consent controls or request handling are deployed. It grants no
 collection permission. Website policy delivery remains in
 [hypermesh #77](https://github.com/hyperme-sh/hypermesh/issues/77).
 
-For Visor crashes only, the [v0 crash amendment](visor-crash-consent.md) permits
+For Visor crashes only, the v0 crash amendment permits
 private local dumps, requires approval of each exact sanitized event and uses
 device-local consent. It supersedes the crash-specific persistence, synchronization
 and retention rules below; raw dumps never upload. Other categories and clients
@@ -15,7 +15,7 @@ retain this baseline.
 
 ## Host analytics amendment
 
-The November 17, 2026 [Host reporting decision](host-crash-reporting.md)
+The November 17, 2026 Host reporting decision
 supersedes the Host-specific optional-consent requirements below: Host analytics
 uses accepted Terms of Service, without another category or per-report prompt.
 Raw dumps stay local, cleanup remains required before raw capture, and collection
@@ -55,7 +55,7 @@ change pricing or deny unrelated service.
 | OS health | Coarse OS/version family, uptime bucket, CPU/memory/disk utilization | Usernames, hostname, process command lines, file paths |
 | Sensors | Temperature, utilization, power and bounded disk-health counters | SMART serial numbers, MAC addresses, precise location, raw device inventories |
 | Service health | Service/version, duration bucket, result class and bounded counters | Request/response bodies, query strings, tokens, cookies, user-entered labels |
-| Crashes | Error code, sanitized stack symbols and release identifier; Visor uses the narrower [fixed event schema](visor-crash-consent.md) | Memory dumps in uploads, source snippets, environment, prompts, file contents, screenshots; only Visor may persist private local dumps under the amendment |
+| Crashes | Error code, sanitized stack symbols and release identifier; Visor uses the narrower fixed event schema | Memory dumps in uploads, source snippets, environment, prompts, file contents, screenshots; only Visor may persist private local dumps under the amendment |
 | Human reports | Explicitly submitted text after preview, category and optional contact route | Automatic attachments, clipboard, filesystem or conversation capture |
 
 Prompt bodies are never part of this telemetry contract. Do not log them by

@@ -3,7 +3,7 @@
 Status: draft 0.1
 Date: 2026-08-22
 Parent: [product-design.md](product-design.md)
-Capacity: [models.md](models.md)
+Capacity: [models.md](hardware-classes.md)
 Pair: [full-model.md](full-model.md)
 
 **Your Model** is product 1. You already have weights. You rent a certified box and load them. BYOM: bring your own model.
