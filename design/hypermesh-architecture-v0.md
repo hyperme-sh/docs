@@ -668,7 +668,7 @@ Registry and README mismatches that must converge on one contract (these stay op
 | TEST README: "The deployed test plane uses Kafka" | `terraform/panopticon/README.md` | F16b | rewrite |
 | Service Bus topic, subscription (max delivery 10) and connection-string secret | `terraform/panopticon/servicebus.tf`, `README.md` | F16, F90 | delete the resources and the Key Vault secret name |
 | Optional Service Bus publisher path | `hyperme-sh/payment-service:src/payment_service/deposit_outbox.py` | F87 | remove the publisher branch and the `build_deposit_relay` condition |
-| acl-service optional `azure-servicebus` package path | `hypermesh-docs/public-bundle/deployment-scenarios.md` | F92 | remove from the README and docs |
+| acl-service optional `azure-servicebus` package path | `public-bundle/deployment-scenarios.md` | F92 | remove from the README and docs |
 
 Further references found in a second pass (all drift to remove, Postgres only):
 
