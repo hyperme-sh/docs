@@ -3,16 +3,13 @@
 Status: draft 0.8
 Date: 2026-08-21
 Owner: Fyber Labs
-Home: [FyberLabs/hypermesh-docs](https://github.com/FyberLabs/hypermesh-docs)
 
-`cchamilt/hypermesh` is the v0 marketing site. This repo is the product source of truth.
+`cchamilt/hypermesh` is the v0 marketing site. This page describes the two public products for outside readers.
 
 ## How to read this
 
-**Decided** means it was decided in this repo and has not been reversed.
-**Proposed** means it showed up on hyperme.sh or in architecture sketches. Treat those as options, not commitments.
-**Marketing-only** means placeholder copy. Product, legal, and investor material use this repo.
-**Internal** means this repo only. embodied-pivot.md is internal.
+**Decided** means product direction recorded here and not reversed in the [v0+ design paper](../design/v0-plus-design-paper.md).
+**Proposed** means it appeared in architecture sketches or the marketing site; treat it as an option until it is reflected in public operator docs.
 
 ## Two products (public)
 
@@ -155,13 +152,13 @@ BYO weights stay on product 1 without a model cert. Quality and safety wait on a
 
 ## Payments
 
-Detail is in [payments.md](../public-bundle/payments.md), including the [host method policy](../public-bundle/payments.md#host-payout-methods). Short version:
+Detail is in [payments.md](../public-bundle/payments.md), including the [host method policy](../public-bundle/payments.md#host-payouts). Short version:
 
 - Lease payments: USD through Stripe in v0; Fyber Labs is merchant of record. The stablecoin payment method (USDC on Base) is after v0.
 - Host payouts: when live payouts open, hosts earn USD payouts to their bank; USDC payouts are after v0. For v0, a USD Connect transfer after a green window creates the entitlement (`fiat_bank`) for Phase B and launch. The bank payout is weekly on the Connect schedule, with no minimum. USDC host payouts are after v0. AIL stays proposed.
 - Card-to-USDC (post-v0): Stripe embedded onramp to the renter's bound wallet; Stripe is merchant of record for that purchase.
 - Product 1 priced hourly. Product 2 priced per 1k tokens plus a loaded-hour minimum.
-- Take: 12% hourly (P1 / Your Model) and 18% certified per-token (P2 / Full Model, including per-token under a P2 lease). Publish lock 2026-10-31. Gross-up on the pre-tax price. The v0 site's 1-2% is dead.
+- Take: platform share of the pre-tax price by gross-up; hourly Your Model and certified per-token quotes are in [payments](../public-bundle/payments.md#take-and-quotes) and [D16](../design/v0-plus-design-paper.md#d16-platform-take-pricing-design) (pricing design, not a fixed public approval).
 - First paid motion: product 2 on the AGX Orin we own.
 
 ## Phasing
@@ -218,7 +215,7 @@ Keep as proposed, labeled proposed:
 ## Decisions made this pass
 
 1. NX cert class is Super J4012, not Industrial.
-2. Payment (updated 2026-11-12): USD Stripe payments for leases; a USD Connect transfer after a green window creates the host entitlement (`fiat_bank`) for Phase B and launch. The bank payout is weekly on the Connect schedule, with no minimum. Fiat eligibility is US individuals, sole proprietors and companies in all 50 states, including NY and HI. USDC host payouts are after v0 and are not a Phase B blocker. Each enrollment stores one payout method/rule; the environment default affects new enrollments only. Renter USDC pay-in is after v0. No AIL at launch. Take is 12% hourly and 18% certified per-token. [payments.md](../public-bundle/payments.md#rails), Phase B decision.
+2. Payment (updated 2026-11-12): USD Stripe payments for leases; a USD Connect transfer after a green window creates the host entitlement (`fiat_bank`) for Phase B and launch. The bank payout is weekly on the Connect schedule, with no minimum. Fiat eligibility is US individuals, sole proprietors and companies in all 50 states, including NY and HI. USDC host payouts are after v0 and are not a Phase B blocker. Each enrollment stores one payout method/rule; the environment default affects new enrollments only. Renter USDC pay-in is after v0. No AIL at launch. Platform take is described in [payments](../public-bundle/payments.md#take-and-quotes).
 3. Product 1 hourly. Product 2 tokens plus loaded-hour minimum.
 4. We define and schedule tests. The host agent runs them. No quorum at launch.
 5. First paid renter is product 2 on the AGX Orin we own.

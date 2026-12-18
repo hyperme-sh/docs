@@ -12,7 +12,7 @@ private hosted backend owns payment-provider IDs, currency calculations, fees,
 tax, settlement and payout state. Stripe remains the hosted payment rail. Internal
 tokens/hours are quota units, not a Fyber currency or redeemable customer wallet.
 
-The `controlplane-accounting` package lives only in the standalone [hyperme-sh/controlplane-accounting](https://github.com/hyperme-sh/controlplane-accounting) repository ([decision 11](v0-plus-design-paper.md#11-controlplane-accounting-has-one-home)). Copies in controlplane-billing, plane or infra are not allowed, and every consumer depends on the standalone package. It owns the protocol, internal and
+The `controlplane-accounting` package lives only in the standalone [hyperme-sh/controlplane-accounting](https://github.com/hyperme-sh/controlplane-accounting) repository ([decision 11](v0-plus-design-paper.md#d8-accounting-repo)). Copies in controlplane-billing, plane or infra are not allowed, and every consumer depends on the standalone package. It owns the protocol, internal and
 none backends, HTTP adapter and fakes. Extract neutral ports from billing first.
 Every call carries tenant and subject scope. Every mutation, including commit,
 release and settlement, takes an idempotency key; reuse with different payloads
@@ -153,10 +153,10 @@ merged preparation PR does not perform them.
 Extraction and the internal/none/HTTP implementations are complete under Billing
 #21/#25. The library lives only in the standalone controlplane-accounting
 repository. The staged copy in private billing, plane's vendored copy and infra's
-publication copy are deleted ([decision 11](v0-plus-design-paper.md#11-controlplane-accounting-has-one-home)). Service containers and this
+publication copy are deleted ([decision 11](v0-plus-design-paper.md#d8-accounting-repo)). Service containers and this
 library's public dependency path are distinct publication boundaries.
 
-Decision 1 covers Fyber's hosted network ([decision 1](v0-plus-design-paper.md#1-payments-are-fiat-only)).
+Decision 1 covers Fyber's hosted network ([decision 1](v0-plus-design-paper.md#d14-payments)).
 Wallet-funded and USDC payments are not in v0 on the hosted network. Hosted
 USDC is planned later work and needs its own design; Payment #100 is
 superseded as a v0 hosted design. The controlplane-sdk wallet, USDC and SIWE

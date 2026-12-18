@@ -16,7 +16,7 @@ The other product is **Full Model**: you request a whole model, we run it. Rente
 
 A reserved hour on a certified class (NX Super J4012, AGX Orin 64GB, later others). The box is yours for the window. You bring the GGUF or engine. We do not hash-cert your file. Purchase identity and host certification still apply to the **machine**.
 
-Priced hourly. Take **12%** of the pre-tax price, by gross-up (publish lock 2026-10-31). A USD Connect transfer after a green certification window creates the host entitlement. Bank payouts are weekly on the Stripe Connect payout schedule, with no minimum (`fiat_bank`). Fiat launch eligibility is US individuals, sole proprietors and companies in all 50 states, subject to Stripe onboarding and payout readiness. USDC host payouts are deferred until enabled for an eligible host in that environment; see [the current payment policy](../public-bundle/payments.md#rails).
+Priced hourly with platform take applied by gross-up; see [payments](../public-bundle/payments.md#take-and-quotes). A USD Connect transfer after a green certification window creates the host entitlement. Bank payouts are weekly on the Stripe Connect payout schedule, with no minimum (`fiat_bank`). Fiat launch eligibility is US individuals, sole proprietors and companies in all 50 states, subject to Stripe onboarding and payout readiness. USDC host payouts are deferred until enabled for an eligible host in that environment; see [host payouts](../public-bundle/payments.md#host-payouts).
 
 This is what hosts join. A host can offer only Your Model (empty certified box). Full Model needs a pinned artifact actually loaded.
 

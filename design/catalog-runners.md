@@ -103,7 +103,7 @@ A model variant fits a host class when both are true:
 
 1. A runner version that the variant lists has an image for that class.
 2. For that runner version, the effective memory fits the class memory under
-   the existing rule in [models.md](../product/hardware-classes.md#the-rule).
+   capacity rules in [How Hypermesh works](../public-bundle/product.md#hardware-classes).
 
 Fit decides where a model can be tried. It does not by itself make a host
 sellable for that model.

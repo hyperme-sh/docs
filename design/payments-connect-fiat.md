@@ -41,7 +41,7 @@ charges once the account is live.
    choose to skip a payout or take it later. There is no other schedule and no
    minimum. Connect fees are taken from the payout itself (decision 4 below).
    Hypermesh does not plan, batch or send bank payouts
-   ([decision 12](v0-plus-design-paper.md#12-no-payment-payout-planner)).
+   ([decision 12](v0-plus-design-paper.md#d14-payments)).
 
 The counsel sign-off record for the launch funds flow is
 [the 2026-11-25 funds-flow decision](v0-plus-design-paper.md),
@@ -137,7 +137,7 @@ How refunds move:
 - Mismatch refunds (a payment from someone other than the verified payer) keep
   their own admission limit as built: at most two or $50 of potential automatic
   mismatch refunds per person per UTC day, with the third routed to operators
-  ([payments.md](../public-bundle/payments.md#host-payment-contention-implementation)). That
+  ([payments.md](../public-bundle/payments.md#integrate)). That
   limit does not apply to failure refunds.
 
 ## Fees
@@ -351,7 +351,7 @@ balance stays on the account until a later weekly payout can. Fyber absorbs
 only the 1099 processing fee. Disputes and kept refund fees come out of Fyber's
 take, as already decided.
 
-The worked example is in [payments.md, Approved pricing math](../public-bundle/payments.md#approved-pricing-math).
+The worked example is in [payments.md, Approved pricing math](../public-bundle/payments.md#take-and-quotes).
 Wiring the platform fee and Connect fees taken from the payout into the pricing
 engine and payment-service, and removing the Checkout code, is code work outside
 this docs change.

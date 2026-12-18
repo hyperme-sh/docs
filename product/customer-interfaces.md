@@ -2,7 +2,7 @@
 
 Status: decided. 2026-08-27.
 Updated: 2026-10-09. v0 payment is USD through Stripe; see [payments.md](../public-bundle/payments.md). The stablecoin payment design is post-v0 and links the retired September 27 specification as history. 2026-09-26: CLI and visor login decided. See design/agent-workspace.md. Orchestrator / model credential path: design/agent-login-flow.md.
-Parent: [voice.md](../design/v0-plus-design-paper.md), router.md, panopticon-control-plane.md
+Parent: [product-design.md](product-design.md), [customer interfaces overview](../public-bundle/product.md)
 Audience: the customer. A person and their tools.
 
 One REST API. Three ways in. One auth plane.

@@ -31,7 +31,7 @@ Done when the box we own does that against Panopticon, not when a README says it
 
 Pin a catalog hash. Measure envelope on the AGX (8B Q4 is the first in-tree id; 32B Q4 is the AGX *job* once it fits the soak). Host certification is a real suite, not a stub. A renter can Checkout and hit a live endpoint.
 
-Lease take is 12% hourly (P1) and 18% certified per-token (P2), publish-locked 2026-10-31. Host payout uses a USD Connect transfer after a green window (`fiat_bank`, updated 2026-10-16); the bank payout is weekly on the Connect schedule, with no minimum. This early milestone may still record an owed share as `payout.due`. That due record is not a completed bank payout. USDC host payouts are after v0.
+Lease pricing uses platform take on the pre-tax price; hourly Your Model and certified per-token quotes are described in [public payments](../public-bundle/payments.md#take-and-quotes) and the [v0+ design paper](../design/v0-plus-design-paper.md#d16-platform-take-pricing-design) (pricing design, not an approved public rate table). Host payout uses a USD Connect transfer after a green window (`fiat_bank`); the bank payout is weekly on the Connect schedule, with no minimum. This early milestone may still record an owed share as `payout.due`. That due record is not a completed bank payout. USDC host payouts are after v0.
 
 ## 0.4 Honest site + Super J4012 in the lab
 
@@ -46,7 +46,7 @@ and the open source package. Keycloak and IPinfo Core decisions are retained;
 Firebase PNV with SignalWire fallback is selected for phone control; Twilio remains an optional example. Delivery and deployment remain
 separate qualification work, not a new v0 acceptance requirement.
 
-Seeed-fulfillment Super J4012 (or our flash of the same SKU) can enroll as product 1. Product 2 catalog is a few pinned models we soaked. Persistence (not in-memory) on the control plane. A host receives the full settled payable through a USD Connect transfer and bank payout (`fiat_bank`), with provider payout observations and failure monitoring recorded under the [current payment policy](../public-bundle/payments.md#rails). USD is the only v0 payout method; USDC payouts are a post-v0 option for eligible hosts once Stripe enables that environment. Missing USDC payout preview access does not block the v0 launch. Live money movement still requires counsel.
+Seeed-fulfillment Super J4012 (or our flash of the same SKU) can enroll as product 1. Product 2 catalog is a few pinned models we soaked. Persistence (not in-memory) on the control plane. A host receives the full settled payable through a USD Connect transfer and bank payout (`fiat_bank`), with provider payout observations and failure monitoring recorded under the [current payment policy](../public-bundle/payments.md#host-payouts). USD is the only v0 payout method; USDC payouts are a post-v0 option for eligible hosts once Stripe enables that environment. Missing USDC payout preview access does not block the v0 launch. Live money movement still requires counsel.
 
 Kickstarter may run here if Seeed is ready and the AGX image is cloneable.
 
@@ -58,7 +58,7 @@ After the AGX test system is stable:
 - Model selection/sizing UI: which catalog ids fit NX vs AGX vs later classes
 - Hardware classes later: discrete NVIDIA, DIY/eBay, leased cloud, then non-NVIDIA when pin-able. hardware-classes.md. Public classes wait on a stable AGX.
 - Sharded one-model-across-boxes: needs 10GbE and a soak. Thor 25GbE is the first serious candidate and stays a lab kit
-- Hosted payments in v0 are fiat only and use Stripe Connect only, with no Stripe Checkout: renters pay by credit card through Stripe Connect's card payment flow, and hosts receive Connect payouts ([Connect-only decision](../design/v0-plus-design-paper.md)). The hosted network has no USDC, wallet, onramp or Base payout rail in v0. Hosted USDC is planned later work and needs its own design before code. The crypto SDK is a separate planned system ([2026-11-27 decisions](../design/v0-plus-design-paper.md#1-payments-are-fiat-only), narrowed 2026-11-29).
+- Hosted payments in v0 are fiat only and use Stripe Connect only, with no Stripe Checkout: renters pay by credit card through Stripe Connect's card payment flow, and hosts receive Connect payouts ([Connect-only decision](../design/v0-plus-design-paper.md)). The hosted network has no USDC, wallet, onramp or Base payout rail in v0. Hosted USDC is planned later work and needs its own design before code. The crypto SDK is a separate planned system ([2026-11-27 decisions](../design/v0-plus-design-paper.md#d14-payments), narrowed 2026-11-29).
 - AIL / subnet: still proposed
 
 ## Later than a version
@@ -87,7 +87,7 @@ Product lock date 2026-11-05. Each roadmap is its own draft. Review is Greenligh
 - Compose early test
 - Production infra build-out. Gap 9 is the production startup fixture requirement ([Infra #882](https://github.com/FyberLabs/infra/issues/882)).
 - Staged production promotion and experiments — until a green nightly batch exists, production promotion is automatic weekly, plus manual at any time; flags and A/B when traffic starts; canary and blue/green later for s3r.ch and the Spanopticon tenants.
-- Scheduler, batching, and future lease reservations. Parent tracking issue [#475](https://github.com/hyperme-sh/hypermesh-docs/issues/475).
+- Scheduler, batching, and future lease reservations. Parent tracking issue #475.
 
 ## Site mapping
 

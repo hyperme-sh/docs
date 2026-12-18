@@ -1,7 +1,7 @@
 # Managed-machine telemetry and intake privacy
 
-Design for [#523](https://github.com/hyperme-sh/hypermesh-docs/issues/523), supporting
-[fleet health #522](https://github.com/hyperme-sh/hypermesh-docs/issues/522).
+Design for #523, supporting
+fleet health #522.
 Operator: **Fyber Labs TN LLC**. This is an implementation contract, not a claim
 that collection, consent controls or request handling are deployed. It grants no
 collection permission. Website policy delivery remains in

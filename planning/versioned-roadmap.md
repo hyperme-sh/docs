@@ -60,7 +60,7 @@ adapters against main. Nobody manually starts or repeats that batch. A green
 unrelated suite does not establish readiness. Nightly failures become new issues;
 they do not hold merges or reopen completed implementation work.
 
-Releases are tags ([decision 16](../design/v0-plus-design-paper.md#16-release-and-compatibility)).
+Releases are tags ([decision 16](../design/v0-plus-design-paper.md#t1-version-ceiling)).
 TEST runs the v0 latest tag of each service, and production promotes tags.
 Compatibility is checked and signed off in the plan before a tag is cut, never
 at deployment or rollout. Before v1 a minor tag may break compatibility of any
@@ -84,7 +84,7 @@ Queues are organized as vertical slices from data to user feature: each slice de
 
 ## Visor crash privacy — v0
 
-[Docs #526](https://github.com/hyperme-sh/hypermesh-docs/issues/526), S, defines the
+Docs #526, S, defines the
 private dump and per-report consent amendment.
 Raw dumps never upload; v0 consent is device-local. Existing client slice
 [Visor #230](https://github.com/hyperme-sh/visor/issues/230) is closed.
@@ -149,7 +149,7 @@ closed #921 stays closed. No collection or digest billing activation is authoriz
 The project playbooks define four selectable
 styles, context-aware chunks, tool choices and worker handoffs for
 [Visor #262](https://github.com/hyperme-sh/hypermesh-visor/issues/262).
-[Docs #553](https://github.com/hyperme-sh/hypermesh-docs/issues/553) delivers the
+Docs #553 delivers the
 specification (M); Conductor L1–L6 and Visor/IDE consumer issues own runtime
 implementation in the linked dependency order. This does not enable execution,
 change package versions or create release authority.
@@ -194,14 +194,14 @@ wallet transactions are enabled by the design.
 
 ## Fiat-only payments and public accounting
 
-Decided 2026-11-27 and narrowed 2026-11-29 ([decisions 1 to 3](../design/v0-plus-design-paper.md#1-payments-are-fiat-only)):
+Decided 2026-11-27 and narrowed 2026-11-29 ([decisions 1 to 3](../design/v0-plus-design-paper.md#d14-payments)):
 decision 1 covers Fyber's hosted network. Since 2026-11-30 hosted payments use
 Stripe Connect only, with no Stripe Checkout ([Connect-only decision](../design/v0-plus-design-paper.md)): renters pay
 in USD by credit card through Stripe Connect's card payment flow and hosts are paid in USD through
 Stripe Connect. The hosted
 network has no wallet-funded USDC, stablecoin Checkout, onramp or Base payout
 rail in v0. Hosted USDC is planned later work and needs its own design before
-code. The SIWE payout-wallet binding stays cut ([decision 3](../design/v0-plus-design-paper.md#3-no-siwe-payout-wallet-binding)).
+code. The SIWE payout-wallet binding stays cut ([decision 3](../design/v0-plus-design-paper.md#t2-siwe-payout-wallet-binding)).
 SIWE sign-in stays for s3r.ch, with its challenges in the Auth Postgres and no
 Redis. The earlier hosted wallet and USDC designs (Payment #100, #102 to #109)
 are superseded as v0 designs; a future hosted USDC design starts fresh. The
@@ -286,7 +286,7 @@ digest. In order:
 
 ### Release and production work
 
-The [2026-11-27 deploy model](../design/v0-plus-design-paper.md#deploy-model) applies to everything in this
+The [2026-11-27 deploy model](../design/v0-plus-design-paper.md) applies to everything in this
 section. Container deploys are decoupled from Terraform and Ansible. Any
 infrastructure change a release needs ships first, harmless to current prod.
 Releases add no state, fixtures, interfaces or rollout requirements the design
@@ -310,7 +310,7 @@ Missing identifiers are configuration inputs, never values to invent.
 
 #### Pre-v1 schema compatibility — struck 2026-11-27
 
-Struck by the [pre-v1 compatibility rule](../design/v0-plus-design-paper.md#pre-v1-compatibility-rule). Before v1 there
+Struck by the [pre-v1 compatibility rule](../design/v0-plus-design-paper.md). Before v1 there
 are no schema-compatibility canaries, interrupted-expansion handling, forward
 repair or code rollback without schema downgrade. [Infra #1960](https://github.com/FyberLabs/infra/issues/1960)
 and its adapters are not v0 work. Canary work continues under
@@ -318,7 +318,7 @@ and its adapters are not v0 work. Canary work continues under
 
 #### Pre-v1 independent patch reconciliation — November 19, 2026
 
-Deferred by [decision 16](../design/v0-plus-design-paper.md#16-release-and-compatibility):
+Deferred by [decision 16](../design/v0-plus-design-paper.md#t1-version-ceiling):
 patch policy is phased in after the official v0 release.
 
 [Infra #1961](https://github.com/FyberLabs/infra/issues/1961) (pre-v1 / L),
@@ -563,13 +563,13 @@ Each slice lists its owner issues in implementation order, data layer first. Iss
 7. `config` [FyberLabs/infra#957](https://github.com/FyberLabs/infra/issues/957) — publish the production static Worker by channel tag, not digest (split out of infra#949)
 8. `config` [FyberLabs/infra#939](https://github.com/FyberLabs/infra/issues/939) — restrict the hyperme.sh origin to Cloudflare (after its DNS record)
 9. `config` [FyberLabs/infra#936](https://github.com/FyberLabs/infra/issues/936) — coturn host firewall, limits and certificate renewal
-10. `docs` [hyperme-sh/hypermesh-docs#509](https://github.com/hyperme-sh/hypermesh-docs/issues/509) — edge-profile and router-credential wording
+10. design tracker issue 509 (private) — edge-profile and router-credential wording
 11. `api` [hyperme-sh/controlplane-api#47](https://github.com/hyperme-sh/controlplane-api/issues/47) — startup check for both secrets; previous-value settings removed
 12. `api` [hyperme-sh/gateway#58](https://github.com/hyperme-sh/gateway/issues/58) — the gateway refuses to start on a missing or weak exchange secret or internal token
 13. `api` [hyperme-sh/controlplane-edge#60](https://github.com/hyperme-sh/controlplane-edge/issues/60) — the edge refuses to start on the same
 14. `config` [FyberLabs/infra#3859](https://github.com/FyberLabs/infra/issues/3859) — exchange secret and internal token stay Key Vault references; staged rotation removed
 
-Dropped by [decision 16](../design/v0-plus-design-paper.md#16-release-and-compatibility): rotation overlap for the exchange secret and internal token ([controlplane-identity#33](https://github.com/hyperme-sh/controlplane-identity/issues/33), [controlplane-api#36](https://github.com/hyperme-sh/controlplane-api/issues/36), [FyberLabs/infra#972](https://github.com/FyberLabs/infra/issues/972)). Before v1 a secret change is a restart with the new value, and downtime under one hour is acceptable. The shipped overlap is removed under [controlplane-identity#44](https://github.com/hyperme-sh/controlplane-identity/issues/44), controlplane-api#47 and infra#3859.
+Dropped by [decision 16](../design/v0-plus-design-paper.md#t1-version-ceiling): rotation overlap for the exchange secret and internal token ([controlplane-identity#33](https://github.com/hyperme-sh/controlplane-identity/issues/33), [controlplane-api#36](https://github.com/hyperme-sh/controlplane-api/issues/36), [FyberLabs/infra#972](https://github.com/FyberLabs/infra/issues/972)). Before v1 a secret change is a restart with the new value, and downtime under one hour is acceptable. The shipped overlap is removed under [controlplane-identity#44](https://github.com/hyperme-sh/controlplane-identity/issues/44), controlplane-api#47 and infra#3859.
 
 **Gaps:** the ticket library, gateway and infra key-delivery follow-ups are listed above. The edge-configuration secrets (`API_KEY_EXCHANGE_JWT_SECRET` and `API_KEYS_INTERNAL_TOKEN`) named in plane#96 are items 11 to 14: infra generates and delivers them by Key Vault reference, and the shared settings, gateway and edge carry the startup check. There is no rotation window.
 
@@ -604,7 +604,7 @@ Dropped by [decision 16](../design/v0-plus-design-paper.md#16-release-and-compat
 4. `events` [hyperme-sh/aiuditor#84](https://github.com/hyperme-sh/aiuditor/issues/84) — outbox in the same transaction (feature-neutral; no other slice needs it first)
 5. `config` [FyberLabs/infra#934](https://github.com/FyberLabs/infra/issues/934) — remove Kafka and Service Bus from TEST and the production scaffold
 6. `config` [FyberLabs/infra#940](https://github.com/FyberLabs/infra/issues/940) — TEST Compose source off the archived repository
-7. `docs` [hyperme-sh/hypermesh-docs#507](https://github.com/hyperme-sh/hypermesh-docs/issues/507) — docs name only the Postgres bus
+7. design tracker issue 507 (private) — docs name only the Postgres bus
 
 **Gaps:** none.
 
@@ -714,7 +714,7 @@ configuration or seeded fixtures (decision 17).
 
 **Outcome:** Two independently deployed planes join, and a renter on one plane leases a host that belongs to the other, with one lease writer.
 
-1. `docs` [hyperme-sh/hypermesh-docs#516](https://github.com/hyperme-sh/hypermesh-docs/issues/516) — design note: multi-plane association and external leasing between independent planes
+1. design tracker issue 516 (private) — design note: multi-plane association and external leasing between independent planes
 2. `data` [hyperme-sh/plane#103](https://github.com/hyperme-sh/plane/issues/103) — peer inventory and grants in Postgres
 3. `config` [hyperme-sh/spanopticon#78](https://github.com/hyperme-sh/spanopticon/issues/78) — peer listener settings and key pins from the generator
 4. `api` [hyperme-sh/plane#104](https://github.com/hyperme-sh/plane/issues/104) — handshake listener in the plane runtime and an operator view of peers
@@ -729,7 +729,7 @@ configuration or seeded fixtures (decision 17).
 
 **Outcome:** A contract can be verified by another plane, and a lease moves between planes with exactly one writer.
 
-1. `docs` [hyperme-sh/hypermesh-docs#517](https://github.com/hyperme-sh/hypermesh-docs/issues/517) — design note: portable signed contract and signed handoff between planes
+1. design tracker issue 517 (private) — design note: portable signed contract and signed handoff between planes
 2. `api` [hyperme-sh/hypermesh-contract-authority#7](https://github.com/hyperme-sh/hypermesh-contract-authority/issues/7) — canonical signed self-use contract and verification
 3. `api` [hyperme-sh/aiuditor#85](https://github.com/hyperme-sh/aiuditor/issues/85) — signed paid contract and binding of an imported contract
 4. `api` [hyperme-sh/plane#106](https://github.com/hyperme-sh/plane/issues/106) — lease handoff with the losing plane stopping first
@@ -742,7 +742,7 @@ configuration or seeded fixtures (decision 17).
 
 **Outcome:** Digest meters are recorded once and settled only when the contract names them, and a private plane exports a redacted status digest.
 
-1. `docs` [hyperme-sh/hypermesh-docs#518](https://github.com/hyperme-sh/hypermesh-docs/issues/518) — design merged in [Docs #541](https://github.com/hyperme-sh/hypermesh-docs/pull/541)
+1. design tracker issue 518 (private) — design merged in Docs #541
 2. `data` [hyperme-sh/plane#107](https://github.com/hyperme-sh/plane/issues/107) — per-lease readings merged in [Plane #142](https://github.com/hyperme-sh/plane/pull/142)
 3. `api` [hyperme-sh/payment-service#74](https://github.com/hyperme-sh/payment-service/issues/74) — implemented in [Payment #110](https://github.com/hyperme-sh/payment-service/pull/110): declared counts and local prepaid allocation
 4. `events` [hyperme-sh/plane#108](https://github.com/hyperme-sh/plane/issues/108) — [Plane #143](https://github.com/hyperme-sh/plane/pull/143) implements authenticated readings and durable forwarding
@@ -766,7 +766,7 @@ configuration or seeded fixtures (decision 17).
 
 **Outcome:** A release reaches a small share of traffic first and rolls back without data loss.
 
-The existing canary system stays in use and is fixed rather than replaced ([decision 13](../design/v0-plus-design-paper.md#13-keep-and-fix-the-canary-system)). Fixes remove PostgreSQL connection reservations and undeclared rollout fixtures and dependencies.
+Canary and blue/green promotion are dropped for now ([temporary limit T5](../design/v0-plus-design-paper.md#t5-canary-and-bluegreen)). Historical notes about fixing a canary system are draft only.
 
 1. `data` [hyperme-sh/spanopticon#68](https://github.com/hyperme-sh/spanopticon/issues/68) — revision traffic and one rollout for both tenants (no expand/contract before v1)
 2. `config` [FyberLabs/infra#886](https://github.com/FyberLabs/infra/issues/886) — daily patch tags for static sites and s3r.ch
