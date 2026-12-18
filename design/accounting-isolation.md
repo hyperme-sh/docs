@@ -134,7 +134,7 @@ session and displays the balance. Portal UI is planned for v1.
    and the remaining Apache repositories under
    [infra#993](https://github.com/FyberLabs/infra/issues/993). Retain contributor
    guidance after removing private content. Review image contents and dependency
-   graphs, not just source files. hypermesh and hypermesh-docs stay private;
+   graphs, not just source files. Some repositories may stay private until publication is authorized;
    public docs come later. Hosted payment and billing stay private.
 
 Simple cleanup owners already have issues: product-template #23, TURN #17,

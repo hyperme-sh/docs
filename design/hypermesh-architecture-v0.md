@@ -993,7 +993,7 @@ Authentication, session issuing, authorization, tenant resolution, lease and con
 | D4 | Roadmap row: Postgres outbox default, Kafka dropped (F15, F88). Decision 2026-11-12: PostgreSQL for all data and events, no Kafka, no Service Bus. Event shape decided as Option B | TEST refresh writes `KAFKA_BOOTSTRAP_SERVERS` and the README says the test plane uses Kafka (F83 to F86, F16b). Plane README names the shared table as default (F14). The scaffold has Service Bus (F16) | target: per-service owner outbox plus HTTP relay. Kafka and Service Bus drawn as drift to remove |
 | D5 | Older roadmap row: public edge on Cloudflare. Decision 2026-11-12: HAProxy is the TLS edge for TEST and standard Compose or Helm, Cloudflare for Fyber prod only | TEST records are DNS-only and HAProxy is the edge (F34, F39, F97). Fyber prod apps are behind Cloudflare (F103). The roadmap text still says Cloudflare for the public edge (F15 file) | target: two profiles. Update the roadmap |
 | D6 | Production roadmap gap 6: hosts are Debian or Arch-family, images are Alpine or Debian, Ubuntu is outside the set for new images. JetPack flash notes stay as written (F143) | TEST VM Ubuntu 24.04. Host agent README requires Ubuntu (F32, F69) | code. JetPack flash is the stated exception |
-| D7 | `multi-plane-spine.md` in hypermesh-docs is the spine entry | It is a stub that cites the archived panopticon repo (F63) | stub |
+| D7 | `multi-plane-spine.md` in the private design archive is the spine entry | It is a stub that cites the archived panopticon repo (F63) | stub |
 | D8 | Plane README pins pricing image under `ghcr.io/fyberlabs/` | Repo is `hyperme-sh/hypermesh-pricing` (F54) | repo |
 | D9 | Events README: payment group `payment-service-controlplane-events`, event `hypermesh.payout.due.v1` | Registry: group `payment-service-lease-outcomes`, no `payout.due` entry (F62) | registry |
 | D10 | Infra README sketches an NSG allow for Service Bus on the production plane | The environment has no NIC and no NSG (F41), and Service Bus is now drift to remove (F90) | delete with the Service Bus resources |
@@ -1019,7 +1019,7 @@ Authentication, session issuing, authorization, tenant resolution, lease and con
 | D30 | Decision 2026-11-12: v0 checkout is USD only through Stripe, and the stablecoin renter method is out of v0. docs #511 marks USDC and stablecoin as post-v0 across the docs. Stablecoin checkout and the USDC config are off by default in code | Payments page says USDC on Base and stablecoin refunds (F73, F74). Plane route `payments/usdc/lease-payments` (F22). Design `payments-usdc-onramp.md` (F13). payment-service `onramp.py`, `usdc_config.py`, `net_usdc_atoms` (F150, F151, F152) | USD checkout and Connect payouts. The route name and `net_usdc_atoms` are a v0 go-live blocker on [payment-service #73](https://github.com/hyperme-sh/payment-service/issues/73), which makes `net_usdc_atoms` and `host_wallet` nullable for USD and Connect obligations. Companions: [plane #102](https://github.com/hyperme-sh/hypermesh-plane/issues/102), [billing #31](https://github.com/hyperme-sh/controlplane-billing/issues/31), [portal #113](https://github.com/hyperme-sh/controlplane-portal/issues/113) (M15) |
 | D31 | Decision 2026-11-12: Cloudflare stays the edge in front of Azure compute. Azure compute does not migrate to Workers. s3r.ch's four Workers (pages and peer, prod and test) stay | `terraform/s3rch` declares `cloudflare_workers_route` and Worker scripts for the peer paths and static pages (F153). Prod static Worker publishing is still outside channel tags | deploy-policy gap, not drift (M16, [infra #949](https://github.com/FyberLabs/infra/issues/949)) |
 
-### 9.1 Spine A to F: status in hypermesh-docs
+### 9.1 Spine A to F: status in the private design archive
 
 `multi-plane-spine.md` was a stub that cited the archived `FyberLabs/panopticon` when this review was written. It now carries the status of each item and the owner repository (update 2026-11-12, docs #508). The table below is the review-time mapping to what the code showed.
 
@@ -1030,7 +1030,7 @@ Authentication, session issuing, authorization, tenant resolution, lease and con
 | C s3r.ch catalog (TURN, oracles, payments) | turn, oracles, payments-access exist as services F28 F29 F30 | built, mock-backed |
 | D portable contract and signed handoff | aiuditor `contract.*` v2 events, self-use contract authority (docs). No handoff code found | Proposed |
 | E settlement meters | `wall_time` and `capacity_block` are in the contract authority and the plane (update 2026-11-12). `token_digest_count` and `prompt_digest_count` not found | partly built |
-| F doc home | status page in hypermesh-docs (update 2026-11-12) | built |
+| F doc home | status page in the private design archive (update 2026-11-12) | built |
 
 ### 9.2 Named exceptions (decisions 2026-11-12 and 2026-11-14, not drift)
 
@@ -1057,9 +1057,9 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F10 | Compose sets a flag that enables an in-source ticket key fallback | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | an in-source fallback key could issue and verify tickets |
 | F11 | Lease moves paid to starting on the payment event | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `` moves the lease `paid` → `starting` `` |
 | F12 | Plane take default is 800 basis points | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `default to 800` |
-| F13 | Payments design states 12 and 18 percent and default-off live transfers | README | `historical private doc:design/payments-usdc-onramp.md` | `Live transfers remain default-off and require written counsel approval.` |
+| F13 | Payments design states 12 and 18 percent and default-off live transfers | README | `private design archive:design/payments-usdc-onramp.md` | `Live transfers remain default-off and require written counsel approval.` |
 | F14 | Plane README names the shared Postgres table as default bus (drift against Option B) | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `controlplane_events` |
-| F15 | Roadmap row names the claimed outbox as default | README | `historical private doc:prod-infra-buildout-roadmap-2026-11-05.md` | `Default bus is the Postgres outbox` |
+| F15 | Roadmap row names the claimed outbox as default | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `Default bus is the Postgres outbox` |
 | F16 | Service Bus scaffold, one subscription, 10 deliveries (drift to remove) | config | `FyberLabs/infra:terraform/panopticon/servicebus.tf` | `max_delivery_count = 10` |
 | F16b | TEST plane uses Kafka (drift to remove) | README | `FyberLabs/infra:terraform/panopticon/README.md` | `The deployed test plane uses Kafka.` |
 | F17 | Deployed environment is test only | README | `FyberLabs/infra:terraform/panopticon/README.md` | `the deployed environment is test-only` |
@@ -1096,7 +1096,7 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F48 | Device secret hm_dev_ | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `hm_dev_` |
 | F49 | Site token hm_site_ | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `hm_site_` |
 | F50 | Router pull uses hm_gw_ | README | `hyperme-sh/hypermesh-gateway:README.md` | `hm_gw_` |
-| F51 | Older docs name the router credential hm_rtr_ | README | `historical private doc:scale-wiring.md` | `` Router identity `hm_rtr_` `` |
+| F51 | Older docs name the router credential hm_rtr_ | README | `private design archive:scale-wiring.md` | `` Router identity `hm_rtr_` `` |
 | F52 | Shared secrets named in the edge config | README | `hyperme-sh/controlplane-edge:README.md` | `API_KEY_EXCHANGE_JWT_SECRET` |
 | F53 | Owner Compose carries a separate secret per link | config | `FyberLabs/infra:terraform/panopticon-test/owner-compose/compose.yaml` | `plane_event_token` |
 | F54 | Pricing release opens a PR against the panopticon compose | README | `hyperme-sh/hypermesh-pricing:README.md` | `panopticon compose` |
@@ -1109,23 +1109,23 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F60b | controlplane-tenancy sets tenant DB variable and writes membership rows | README | `hyperme-sh/controlplane-tenancy:README.md` | `writes and reads membership rows` |
 | F61 | controlplane-db keeps a frozen mixed migration chain | README | `hyperme-sh/controlplane-db:README.md` | `` The frozen mixed Alembic chain through `0053_onboarding_runs` `` |
 | F62 | Registry reserves accounting events and lists group names | code | `hyperme-sh/controlplane-events:src/controlplane_events/schemas/registry.json` | `"payment.hypermesh.lease.outcome": "payment-service-lease-outcomes"` |
-| F63 | Spine doc is a stub | README | `historical private doc:multi-plane-spine.md` | `Status: stub. Cite only.` |
+| F63 | Spine doc is a stub | README | `private design archive:multi-plane-spine.md` | `Status: stub. Cite only.` |
 | F64 | Production release reconcile runs every 15 minutes | config | `FyberLabs/infra:.github/workflows/release-reconcile.yml` | `cron: '7,22,37,52 * * * *'` |
 | F65 | Daily stable-tag job is not built yet, and several sites deploy production on merge | issue | `FyberLabs/infra#886` | `A scheduled daily job in this repository cuts the next stable patch tag` |
 | F66 | Edge routes storage objects to a storage-only process | README | `hyperme-sh/controlplane-edge:README.md` | `CPEDGE_STORAGE_SERVICE_URL` |
 | F67 | Edge access events are best effort | README | `hyperme-sh/controlplane-edge:README.md` | `best effort` |
-| F68 | Staged promotion: canary beside the live colour, then automatic cutover | README | `historical private doc:deployment/staged-prod-promotion.md` | `The tagged release starts on a new color beside the live color.` |
+| F68 | Staged promotion: canary beside the live colour, then automatic cutover | README | `private design archive:deployment/staged-prod-promotion.md` | `The tagged release starts on a new color beside the live color.` |
 | F69 | Host agent requires Ubuntu | README | `hyperme-sh/hypermesh-host:README.md` | `Ubuntu` |
 | F70 | Gateway posts usage counters back | README | `hyperme-sh/hypermesh-gateway:README.md` | `Usage counters` |
 | F71 | Offline host fails the lease | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `host_offline` |
 | F72 | Plane README covers devices, leases, tickets, grants, payouts and releases | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `hm_site_` |
-| F73 | Failure refund rule: more than 30% used refunds the unused share, 30% or less refunds in full | README | `historical private doc:public-bundle/payments.md` | `More than 30% used: the renter is refunded the unused share.` |
-| F74 | Payments page still describes a stablecoin renter method (drift under the USD-only v0 decision) | README | `historical private doc:public-bundle/payments.md` | `Renters pay for a lease in USDC on Base through Stripe.` |
+| F73 | Failure refund rule: more than 30% used refunds the unused share, 30% or less refunds in full | README | `private design archive:public-bundle/payments.md` | `More than 30% used: the renter is refunded the unused share.` |
+| F74 | Payments page still describes a stablecoin renter method (drift under the USD-only v0 decision) | README | `private design archive:public-bundle/payments.md` | `Renters pay for a lease in USDC on Base through Stripe.` |
 | F75 | Shared Key Vault and foundation | config | `FyberLabs/infra:terraform/foundation/README.md` | `kv-fyber` |
 | F76 | Config synced to GitHub secrets and Key Vault | README | `FyberLabs/infra:README.md` | `sync-keyvault-secrets` |
-| F77 | Production roadmap gap 3 selects a production image by immutable digest | README | `historical private doc:prod-infra-buildout-roadmap-2026-11-05.md` | `select an already-qualified image by immutable digest` |
+| F77 | Production roadmap gap 3 selects a production image by immutable digest | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `select an already-qualified image by immutable digest` |
 | F78 | Host generates its WireGuard key locally | README | `hyperme-sh/hypermesh-host:README.md` | `WireGuard key` |
-| F79 | Verification owns its tables | README | `quoted in hypermesh-docs/open-services.md` | `owns its PostgreSQL` |
+| F79 | Verification owns its tables | README | `quoted in the private design archive/open-services.md` | `owns its PostgreSQL` |
 | F80 | TEST deploy logic is in large scripts, two compose generations | config | `FyberLabs/infra:terraform/panopticon-test/files/` | `"path":"terraform/panopticon-test/files/refresh-test.sh"` |
 | F81 | DB dump and restore-check timers exist on the TEST VM | config | `FyberLabs/infra:terraform/panopticon-test/files/` | `panopticon-pg-backup.timer` |
 | F82 | auth-service stores SIWE challenges in Redis and binds the address (observed 2026-11-12; no longer a named exception, moving to Postgres per [auth-service#59](https://github.com/hyperme-sh/auth-service/issues/59)) | README | `hyperme-sh/auth-service:README.md` | `SIWE challenges live in Redis` |
@@ -1134,21 +1134,21 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F85 | TEST sizing text names Redis and Kafka in the stack (both are to be removed) | config | `FyberLabs/infra:terraform/panopticon-test/variables.tf` | `Postgres + Redis + Kafka +` |
 | F86 | TEST reconcile treats Kafka as a stateful service | code | `FyberLabs/infra:terraform/panopticon-test/files/plane-reconcile.py` | `acme\|certbot\|minio\|rabbit\|nats\|kafka\|zookeeper` |
 | F87 | payment-service still has a Service Bus publisher path | code | `hyperme-sh/payment-service:src/payment_service/deposit_outbox.py` | `ServiceBusTenantEventPublisher` |
-| F88 | Cleanup roadmap: no Kafka in Compose, events are the Postgres outbox | README | `historical private doc:compose-early-test-cleanup-roadmap-2026-11-05.md` | `No Kafka service in the Compose file. Domain events are the Postgres outbox.` |
-| F89 | Outbox tables live in the owning service schema and the relay claims rows there | README | `historical private doc:compose-early-test-cleanup-roadmap-2026-11-05.md` | `The outbox tables live in the owning service's schema.` |
+| F88 | Cleanup roadmap: no Kafka in Compose, events are the Postgres outbox | README | `private design archive:compose-early-test-cleanup-roadmap-2026-11-05.md` | `No Kafka service in the Compose file. Domain events are the Postgres outbox.` |
+| F89 | Outbox tables live in the owning service schema and the relay claims rows there | README | `private design archive:compose-early-test-cleanup-roadmap-2026-11-05.md` | `The outbox tables live in the owning service's schema.` |
 | F90 | Infra README: Service Bus is a future option | README | `FyberLabs/infra:terraform/panopticon/README.md` | `Service Bus is a future option, not part of the initial production design.` |
-| F91 | Deployment doc: PostgreSQL is the event log and the self-hosted default | README | `historical private doc:public-bundle/deployment-scenarios.md` | `The self-hosted default is PostgreSQL.` |
-| F92 | Deployment doc: acl-service has an optional Service Bus package path | README | `historical private doc:public-bundle/deployment-scenarios.md` | `acl-service needs the` |
-| F93 | Prod target: one logical database per service on Flexible Server | README | `historical private doc:prod-infra-buildout-roadmap-2026-11-05.md` | `One logical database per service` |
-| F94 | Prod launch database is private and non-HA | README | `historical private doc:prod-infra-buildout-roadmap-2026-11-05.md` | `Start with a private, non-HA production Flexible Server.` |
-| F95 | Per-service pool limits must fit the server connection budget | README | `historical private doc:prod-infra-buildout-roadmap-2026-11-05.md` | `Connection pools have explicit per-service limits` |
-| F96 | Prod RPO 4 hours and RTO 2 hours | README | `historical private doc:prod-infra-buildout-roadmap-2026-11-05.md` | `recovery point objective (RPO) is **4 hours**` |
+| F91 | Deployment doc: PostgreSQL is the event log and the self-hosted default | README | `private design archive:public-bundle/deployment-scenarios.md` | `The self-hosted default is PostgreSQL.` |
+| F92 | Deployment doc: acl-service has an optional Service Bus package path | README | `private design archive:public-bundle/deployment-scenarios.md` | `acl-service needs the` |
+| F93 | Prod target: one logical database per service on Flexible Server | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `One logical database per service` |
+| F94 | Prod launch database is private and non-HA | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `Start with a private, non-HA production Flexible Server.` |
+| F95 | Per-service pool limits must fit the server connection budget | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `Connection pools have explicit per-service limits` |
+| F96 | Prod RPO 4 hours and RTO 2 hours | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `recovery point objective (RPO) is **4 hours**` |
 | F97 | Canonical HAProxy terminates TLS on :443 | config | `FyberLabs/infra:terraform/panopticon-test/files/canonical-haproxy.cfg` | `bind :443 ssl crt /etc/haproxy/certs/ alpn h2,http/1.1` |
 | F98 | Canonical HAProxy appends X-Forwarded-For and sets proto and port, no header strip | config | `FyberLabs/infra:terraform/panopticon-test/files/canonical-haproxy.cfg` | `http-request set-header X-Forwarded-Proto https` |
 | F99 | Canonical HAProxy backends are plain HTTP on loopback | config | `FyberLabs/infra:terraform/panopticon-test/files/canonical-haproxy.cfg` | `server cpedge 127.0.0.1:18000 check` |
-| F100 | No public Compose or Helm chart yet, generated manifest has no ingress | README | `historical private doc:public-bundle/deployment-scenarios.md` | `It creates no ingress,` |
+| F100 | No public Compose or Helm chart yet, generated manifest has no ingress | README | `private design archive:public-bundle/deployment-scenarios.md` | `It creates no ingress,` |
 | F101 | coturn terminates its own TLS from ACME (named exception) | README | `FyberLabs/infra:terraform/panopticon-test/README.md` | `TLS from ACME` |
-| F102 | Monitoring list includes database saturation and oldest pending event | README | `historical private doc:prod-infra-buildout-roadmap-2026-11-05.md` | `oldest pending event` |
+| F102 | Monitoring list includes database saturation and oldest pending event | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `oldest pending event` |
 | F103 | Cloudflare proxy terminates TLS for s3r.ch prod | config | `FyberLabs/infra:terraform/s3rch/main.tf` | `TLS at Cloudflare` |
 | F104 | Owner Compose services call each other over https with a private CA | config | `FyberLabs/infra:terraform/panopticon-test/owner-compose/compose.yaml` | `USER_SERVICE_URL: https://user:8000` |
 | F105 | s3r.ch TURN VM: SSH only from allowed CIDRs, other ports from the internet | config | `FyberLabs/infra:terraform/s3rch/turn_server.tf` | `TCP 22 var.turn_ssh_allowed_cidrs only` |
@@ -1171,28 +1171,28 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F122 | A historical plane test copy under infra builds a Service Bus payment consumer. The plane source location was not read | code | `FyberLabs/infra:terraform/panopticon-test/owner-compose/historical/plane-tests/test_guard_background_work.py` | `build_service_bus_payment_consumer` |
 | F123 | payment-service access events use the Service Bus publisher type | code | `hyperme-sh/payment-service:src/payment_service/access_events.py` | `ServiceBusTenantEventPublisher` |
 | F124 | payment-service accounting API reads the Service Bus connection string | code | `hyperme-sh/payment-service:src/payment_service/accounting_api.py` | `AZURE_SERVICE_BUS_CONNECTION_STRING` |
-| F125 | Scale wiring doc: domain events stay on Service Bus | README | `historical private doc:scale-wiring.md` | `Domain events stay Azure Service Bus` |
-| F126 | Control plane doc: production bus is Service Bus | README | `historical private doc:panopticon-control-plane.md` | `Production bus is Service Bus` |
-| F127 | Analytics doc: phase 1 bus is Service Bus | README | `historical private doc:analytics.md` | `Phase 1 bus is Azure Service Bus` |
-| F128 | Public control-plane doc: hosted plane bus is Service Bus Standard | README | `historical private doc:public-bundle/control-plane.md` | `is Azure Service Bus Standard` |
-| F129 | Jobs and loaders doc lists Kafka for event types | README | `historical private doc:jobs-and-loaders.md` | `` Eight `event_type`s on `controlplane.events.v1`. `` |
-| F130 | Router door doc names Service Bus with the product event bus | README | `historical private doc:router-door.md` | `` Azure Monitor / Service Bus / existing `hypermesh.*` events `` |
-| F131 | Product design doc says core already has Kafka for events | README | `historical private doc:product-design.md` | `` Kafka `controlplane.events.v1` `` |
-| F132 | Owner rule: do not pin running services to versions, SHAs or digests | README | `historical private doc:AGENTS.md` | `Do not pin running services to versions, commit SHAs or image digests` |
+| F125 | Scale wiring doc: domain events stay on Service Bus | README | `private design archive:scale-wiring.md` | `Domain events stay Azure Service Bus` |
+| F126 | Control plane doc: production bus is Service Bus | README | `private design archive:panopticon-control-plane.md` | `Production bus is Service Bus` |
+| F127 | Analytics doc: phase 1 bus is Service Bus | README | `private design archive:analytics.md` | `Phase 1 bus is Azure Service Bus` |
+| F128 | Public control-plane doc: hosted plane bus is Service Bus Standard | README | `private design archive:public-bundle/control-plane.md` | `is Azure Service Bus Standard` |
+| F129 | Jobs and loaders doc lists Kafka for event types | README | `private design archive:jobs-and-loaders.md` | `` Eight `event_type`s on `controlplane.events.v1`. `` |
+| F130 | Router door doc names Service Bus with the product event bus | README | `private design archive:router-door.md` | `` Azure Monitor / Service Bus / existing `hypermesh.*` events `` |
+| F131 | Product design doc says core already has Kafka for events | README | `private design archive:product-design.md` | `` Kafka `controlplane.events.v1` `` |
+| F132 | Owner rule: do not pin running services to versions, SHAs or digests | README | `private design archive:AGENTS.md` | `Do not pin running services to versions, commit SHAs or image digests` |
 | F133 | Startup fixture scripts have a unit-test workflow | config | `FyberLabs/infra:.github/workflows/startup-identity-contracts.yml` | `python3 -m unittest discover -s scripts/startup-identity` |
 | F134 | Nightly integration batch: one daily run, one concurrency group, cancels a superseded run | config | `FyberLabs/infra:.github/workflows/nightly-integration.yml` | `cron: '23 6 * * *'` |
 | F135 | Nightly harness has its own unit and lint workflow | config | `FyberLabs/infra:.github/workflows/nightly-framework-tests.yml` | `python3 -m unittest discover -s scripts/nightly` |
-| F136 | Definition of done: the nightly batch is not a closing condition | README | `historical private doc:definition-of-done.md` | `The nightly batch is not a closing condition.` |
-| F137 | One shared scheduler microservice is planned for conductor and visor | README | `historical private doc:scheduler-future-leases-roadmap-2026-11-10.md` | `One scheduler microservice on hyperme.sh is shared by conductor and visor.` |
-| F138 | Neutral accounting design: opaque references and integer quantities | README | `historical private doc:design/accounting-isolation.md` | `Open services exchange opaque accounting references and integer quantities.` |
+| F136 | Definition of done: the nightly batch is not a closing condition | README | `private design archive:definition-of-done.md` | `The nightly batch is not a closing condition.` |
+| F137 | One shared scheduler microservice is planned for conductor and visor | README | `private design archive:scheduler-future-leases-roadmap-2026-11-10.md` | `One scheduler microservice on hyperme.sh is shared by conductor and visor.` |
+| F138 | Neutral accounting design: opaque references and integer quantities | README | `private design archive:design/accounting-isolation.md` | `Open services exchange opaque accounting references and integer quantities.` |
 | F139 | Spanopticon is templates for independently owned service planes | README | `hyperme-sh/spanopticon:README.md` | `Documentation and deployment templates for independently owned service planes.` |
 | F140 | Spanopticon README still describes a digest-supplied image | README | `hyperme-sh/spanopticon:README.md` | `an image you supply by immutable SHA-256 digest` |
 | F141 | Startup fixtures: infra owns configuration and fixture reset, not user records | issue | `FyberLabs/infra#882` | `Own only deployment configuration and fixture setup/readiness/reset, not application user records.` |
 | F142 | Dispatch index for the v0 owner slices and the nightly registration | issue | `FyberLabs/infra#921` | `Dispatch index for **42 owner slices**` |
-| F143 | Production roadmap gap 6: Ubuntu is outside the set for new images | README | `historical private doc:prod-infra-buildout-roadmap-2026-11-05.md` | `Ubuntu is outside that set for new images added under this build.` |
-| F144 | Versioned roadmap: the generator still rejected tags at the audit | README | `historical private doc:versioned-roadmap.md` | `still rejecting tags` |
+| F143 | Production roadmap gap 6: Ubuntu is outside the set for new images | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `Ubuntu is outside that set for new images added under this build.` |
+| F144 | Versioned roadmap: the generator still rejected tags at the audit | README | `private design archive:versioned-roadmap.md` | `still rejecting tags` |
 | F145 | Spanopticon generator change accepts explicit tags in the configured registry | issue | `hyperme-sh/spanopticon#74` | `The active generator accepts explicit tags only in the configured registry/repository` |
-| F146 | Production roadmap gap 4: renter HTTPS terminates on Azure | README | `historical private doc:prod-infra-buildout-roadmap-2026-11-05.md` | `Renter HTTPS terminates on Azure.` |
+| F146 | Production roadmap gap 4: renter HTTPS terminates on Azure | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `Renter HTTPS terminates on Azure.` |
 | F147 | payment-service creates payout obligations and allocations from a delivered plane lease-outcome event, in one transaction | code | `hyperme-sh/payment-service:src/payment_service/obligations.py` | `Payment-owned obligation accounting from authenticated plane outcome facts.` |
 | F148 | HTTP inbox that applies the relayed plane lease outcome, answering after commit | code | `hyperme-sh/payment-service:src/payment_service/outcome_api.py` | `@router.post("/payments/internal/lease-outcomes"` |
 | F149 | Deposit success is committed in the transaction and the event goes to the owner-local outbox | code | `hyperme-sh/payment-service:src/payment_service/deposit_outbox.py` | `Deposit success is always transactional; optional Service Bus delivery follows.` |
@@ -1226,7 +1226,7 @@ Depth key: **A** README, file tree and at least one code or config file read. **
 | hyperme-sh/hypermesh-pricing, hypermesh-orchestrator, hypermesh-conductor | B | pricing and routing |
 | hyperme-sh/controlplane-portal | B | portal and deploy README |
 | hyperme-sh/hypermesh-cli | B | client |
-| hyperme-sh/hypermesh-docs | A | AGENTS.md, the voice check script, spine stub, roadmaps, payments, scheduler, accounting, staged promotion and definition-of-done pages read |
+| private design archive | A | AGENTS.md, the voice check script, spine stub, roadmaps, payments, scheduler, accounting, staged promotion and definition-of-done pages read |
 | hyperme-sh/spanopticon | B | README, `docs/architecture.md`, `docs/runtime-contract.md` and the minimum profile read. Generator and service source not read |
 | hyperme-sh/hypermesh | B | tree and README read, not mapped to a runtime service in this pass |
 | hyperme-sh/verification | C | read through quotes in other docs |
@@ -1261,7 +1261,7 @@ Depth key: **A** README, file tree and at least one code or config file read. **
 
 Dispatch index: [FyberLabs/infra#921](https://github.com/FyberLabs/infra/issues/921). Where an issue already exists it is linked and no new one is proposed. Items without a link are unfiled drafts.
 
-1. Move the spine bodies out of the archived panopticon repo into `hypermesh-docs` and replace the stub (F63). Filed: docs #508.
+1. Move the spine bodies out of the archived panopticon repo into the public docs tree and replace the stub (F63). Filed: docs #508.
 2. Remove Kafka and Service Bus (H5, section 5.2, F83 to F87, F111 to F131). Filed: [infra #934](https://github.com/FyberLabs/infra/issues/934), [payment-service #68](https://github.com/hyperme-sh/payment-service/issues/68), [plane #95](https://github.com/hyperme-sh/hypermesh-plane/issues/95), docs #507.
 3. Make the owner outbox the one event contract. Decision (2026-11-12): each service writes its outbox in the same transaction as the state change, an authenticated HTTP relay delivers the event, and the consumer's event_inbox dedupes by event id (section 5.4). The shared `controlplane_events` log is retired as a pattern, including as a lab default. Filed: docs #510. Rewrite the plane and events READMEs that still name the shared log (F14, F18, D28), then fix the registry: add `payout.due`, one `payment.succeeded` version, one payment consumer group name and one owner name for plane events (F62, D2, D9, D13). Filed: [controlplane-events #44](https://github.com/hyperme-sh/controlplane-events/issues/44). Outbox writes in the same transaction as the state change: [user-service #95](https://github.com/hyperme-sh/user-service/issues/95), [acl-service #74](https://github.com/hyperme-sh/acl-service/issues/74), [ai-service #29](https://github.com/hyperme-sh/ai-service/issues/29), [aiuditor #84](https://github.com/hyperme-sh/aiuditor/issues/84), [marketplace-service #27](https://github.com/hyperme-sh/marketplace-service/issues/27), [auth-service #53](https://github.com/hyperme-sh/auth-service/issues/53), [controlplane-core #53](https://github.com/hyperme-sh/controlplane-core/issues/53), [plane #101](https://github.com/hyperme-sh/hypermesh-plane/issues/101), [payment-service #72](https://github.com/hyperme-sh/payment-service/issues/72).
 4. **Resolved 2026-11-14:** Redis is no longer a named exception. SIWE challenges move to the Auth service's Postgres ([auth-service#59](https://github.com/hyperme-sh/auth-service/issues/59)) and payout-address challenges to the Payment service's Postgres ([payment-service#97](https://github.com/hyperme-sh/payment-service/issues/97)). Redis is dropped from production and may return if a real need appears. Still open in this item: confirm the s3r.ch Gun and Blob scope (D20). Filed: [auth-service #52](https://github.com/hyperme-sh/auth-service/issues/52) (the Redis comparison, closed).
@@ -1291,7 +1291,7 @@ Linked prior findings: [infra #921](https://github.com/FyberLabs/infra/issues/92
 
 ## 13. Planned work from the docs (Proposed)
 
-This section draws work that the design pages and open issues describe and the code does not yet have. Everything here is Proposed unless a row says it exists. Sources are the design pages in `hypermesh-docs`, the dispatch index [infra #921](https://github.com/FyberLabs/infra/issues/921) and the linked owner issues. Nothing here is a requirement of this file.
+This section draws work that the design pages and open issues describe and the code does not yet have. Everything here is Proposed unless a row says it exists. Sources are the design pages in private design archive, the dispatch index [infra #921](https://github.com/FyberLabs/infra/issues/921) and the linked owner issues. Nothing here is a requirement of this file.
 
 ### 13.1 Staged production promotion, daily tags and flags
 

@@ -257,7 +257,7 @@ expand this increment.
 
 | Work | Size / confidence | Owner and dependency | Completion and practicality |
 |---|---|---|---|
-| Accounting isolation and open-source preparation (#483) | XL / medium; interface L, each consumer M–L, small cleanup S | Accounting design; billing owns extraction, payment-service owns hosted adapter; public images and remaining Apache repositories are [infra#993](https://github.com/FyberLabs/infra/issues/993) | Practical with explicit neutral units and idempotency. Consumer imports, container images and credentials must be checked individually. A docs merge does not publish repositories or images. hypermesh and hypermesh-docs stay private; public docs come later. |
+| Accounting isolation and open-source preparation (#483) | XL / medium; interface L, each consumer M–L, small cleanup S | Accounting design; billing owns extraction, payment-service owns hosted adapter; public images and remaining Apache repositories are [infra#993](https://github.com/FyberLabs/infra/issues/993) | Practical with explicit neutral units and idempotency. Consumer imports, container images and credentials must be checked individually. A docs merge does not publish repositories or images. Additional repositories may stay private until publication is authorized. |
 | Service channel migration (#486) | L / high; each validator/consumer M | Spanopticon, host, plane, AIuditor, user-service, pricing, shared release tooling; migration order | Fix validators before teaching tag support as available. Keep the cross-repo migration open in its implementation home. |
 | Release admission and artifact qualification (#329) | L / medium | Spanopticon and shared workflows; release work | Preserve current package versions. Historical component counts are not current release completion. Qualify fresh artifacts without requiring an earlier stable release. |
 | Production startup configuration (#385) | L / high | Infra owns setup/reset; identity, tenancy and app owners own grants | Deterministic organizations, immutable external subject binding, idempotent retries, no matching-email elevation. Implement before production use; close code issue on merge. |
@@ -530,7 +530,7 @@ Each slice lists its owner issues in implementation order, data layer first. Iss
 2. `data` [hyperme-sh/payment-service#73](https://github.com/hyperme-sh/payment-service/issues/73) — obligation accepts a USD host with no wallet or USDC atoms (slice 1, item 6)
 3. `api` [hyperme-sh/plane#100](https://github.com/hyperme-sh/plane/issues/100) — lease outcome facts handed to payment-service (slice 1)
 4. `ops` [FyberLabs/infra#726](https://github.com/FyberLabs/infra/issues/726) — host-owner sandbox settlement in TEST (slice 1)
-5. `ui` [hyperme-sh/hypermesh#46](https://github.com/hyperme-sh/hypermesh/issues/46) — host payout copy: USD bank payouts only (docs change is hypermesh-docs#511)
+5. `ui` [hyperme-sh/hypermesh#46](https://github.com/hyperme-sh/hypermesh/issues/46) — host payout copy: USD bank payouts only (docs change tracked separately)
 
 **Gaps:** no separate new issue. The host payout pages and the Connect transfer code exist; the missing piece is the optional wallet and atoms, which is in payment#73.
 
@@ -662,7 +662,7 @@ Dropped by [decision 16](../design/v0-plus-design-paper.md#t1-version-ceiling): 
 
 #### Slice 10: Public container images and Apache repositories
 
-**Outcome:** After accounting isolation, the remaining planned Apache repositories are ready to go public, and service container images can be published on channel or version tags. Publication itself is authorized separately and is tracked in [FyberLabs/infra#993](https://github.com/FyberLabs/infra/issues/993). hypermesh and hypermesh-docs stay private; public docs come later. Hosted payment and billing stay private.
+**Outcome:** After accounting isolation, the remaining planned Apache repositories are ready to go public, and service container images can be published on channel or version tags. Publication itself is authorized separately and is tracked in [FyberLabs/infra#993](https://github.com/FyberLabs/infra/issues/993). Additional repositories may stay private until publication is authorized. Hosted payment and billing stay private.
 
 1. `data` [hyperme-sh/product-template#23](https://github.com/hyperme-sh/product-template/issues/23) — closed earlier preparation; remaining publication is #993
 2. `data` [hyperme-sh/turn#17](https://github.com/hyperme-sh/turn/issues/17) — independent container and repository readiness
