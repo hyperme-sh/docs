@@ -2,11 +2,11 @@
 
 Status: proposed.
 Date: 2026-11-29
-Related: [models.md](../product/hardware-classes.md), host-runtimes.md,
-hardware-classes.md,
-model-admission.md,
-staged production promotion,
-[v0 design locks](v0-plus-design-paper.md)
+Related: [hardware classes](../product/hardware-classes.md),
+[product overview](../public-bundle/product.md),
+[hosts](../public-bundle/hosts.md),
+[production compute and edge](../architecture/production-compute-and-edge.md),
+[v0+ design paper](v0-plus-design-paper.md)
 Code: `hyperme-sh/plane` (`products/hypermesh/src/hypermesh_service`)
 
 Plane holds a large model catalog. Each model can run on a set of host
@@ -41,7 +41,7 @@ store.
 | `id` | Stable slug, for example `llama-cpp-cuda-jetson`, `llama-cpp-vulkan`. |
 | `engine` | Serving engine, for example `llama.cpp`, `vllm`. |
 | `backend` | The `lease_start` backend the host runs it under, from the backend table: `cuda-jetson`, `llama-cpp-vulkan`, `hip-rocm`, `llama-cpp-cpu`. |
-| `loader` | `oci` or `gguf`, as in jobs-and-loaders.md. |
+| `loader` | `oci` or `gguf` for container or GGUF artifacts. |
 | `status` | `experimental` or `approved`. |
 | `owner_tenant_id` | Empty for network runners. Set for a renter-supplied runner, which only that renter's private models can use. |
 
@@ -58,11 +58,9 @@ change needs a new minor version.
 
 Images can come from any registry. `ghcr.io/hyperme-sh/llama-runtime` and
 an outside image such as `ghcr.io/ggml-org/llama.cpp:server-vulkan` are both
-valid runner images. There is no digest pinning. A digest may be recorded with
-a build, promotion or bench result to show what a tag resolved to; it never
-selects what runs. Images that `hyperme-sh` publishes follow the
-staged promotion rules of their
-repository.
+valid runner images. Deployments select explicit tags; a recorded digest is
+provenance only. Images that `hyperme-sh` publishes follow each repository's
+release and promotion policy.
 
 **Host class** (existing `hypermesh_hardware_classes`, extended)
 
@@ -90,8 +88,8 @@ about what it records. An `experimental` runner, or a `testing` version, can be
 tried on hosts for bench runs and private models. Public listing and Full
 Model sales need an `approved` runner and an `approved` version.
 
-Every runner container runs in the existing workload jail
-(model-admission.md). The host also starts it with hard
+Every runner container runs inside the host workload jail described in
+[hosts](../public-bundle/hosts.md). The host also starts it with hard
 limits: memory capped at the effective memory for that class and runner
 version, within the class headroom, plus caps on PIDs, CPU, writable storage and image
 pull size. Plane does not accept a renter-supplied runner for a host class

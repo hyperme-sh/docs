@@ -7,6 +7,7 @@ cd "$(dirname "$0")/.."
 pattern='Research Bot|Developer Bot|Product Developer|Soft Soft|Hard OK|Fast-Grok|Ready-to-Paste|Cursor Composer|If you are an AI|chris@192\.168\.6\.50|Chris/Product lock|Do not amend|Do not invent|ATAK|tennesseewindage\.com|Tennessee Windage|Light ?Fight|LightIFF|Owner: Chris|Chris lock'
 matches="$(git grep -niE "$pattern" -- \
   ':!scripts/check-public-voice.sh' \
+  ':!scripts/validate-roadmap.py' \
   || true)"
 if [ -n "$matches" ]; then
   printf '%s\n' "$matches"

@@ -20,3 +20,5 @@ jobs:
         run: bash scripts/check-public-voice.sh
       - name: Markdown heading anchors
         run: python3 scripts/validate-markdown-anchors.py
+      - name: Roadmap table guard
+        run: python3 scripts/validate-roadmap.py

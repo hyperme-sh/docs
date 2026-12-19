@@ -5,7 +5,7 @@ Date: 2026-11-12
 Updated: 2026-12-11. Production topology: [production compute and edge](../architecture/production-compute-and-edge.md). This file is a draft map and may lag implementation.
 Owner: Fyber Labs
 Placement: draft architecture map in the public Hypermesh docs repository. It may lag production and the [v0+ design paper](v0-plus-design-paper.md).
-Parent: [roadmap.md](../planning/roadmap.md), open-services.md, customer-interfaces.md, prod-infra-buildout-roadmap-2026-11-05.md, [versioned-roadmap.md](../planning/versioned-roadmap.md)
+Parent: [roadmap.md](../planning/roadmap.md), [customer-interfaces.md](../product/customer-interfaces.md), [production compute and edge](../architecture/production-compute-and-edge.md), [v0+ design paper](v0-plus-design-paper.md)
 Does not replace: those files. Where this file and a source repository disagree, the repository wins and the drift is listed in section 9.
 
 ## 0. Purpose, method and how to read this
@@ -30,9 +30,9 @@ Section 13 draws planned work that the design pages and issues describe and the 
 
 ### Decisions applied to this file (2026-12-10)
 
-The [production compute and edge snapshot](../architecture/production-compute-and-edge.md) describes Fyber production topology where this file still describes an older scaffold. In short: stateless owner HTTP services (including Keycloak with `KC_CACHE=ispn` + `JDBC_PING` and AIuditor) run on **ACA Consumption** in a **VNet-internal** `cae-pano-prod-owners` environment (internal app ingress for east-west; **external app ingress on the internal environment** for VNet callers such as Edge HAProxy and gateway), with tag-only `image:vX.Y.Z` rollouts; **HAProxy**, **coturn**, and **gateway** share the **Edge scaling unit** (`B2s_v2` + `0→N` `D4s` VMSS, Standard LB, wgctrl, probes and rollout alert suppression); public HTTPS on 443 is limited to the listed marketing sites plus `auth`, `portal`, and `gateway.hyperme.sh`; host/conductor transport is **UDP 51820** through the LB with **HTTPS/WebSocket WG fallback on 443**; coturn uses the locked STUN/TURN/TURNS/relay port surface including HAProxy 443 SNI passthrough.
+The [production compute and edge snapshot](../architecture/production-compute-and-edge.md) describes Fyber production topology where this file still describes an older scaffold. In short: stateless owner HTTP services (including Keycloak with `KC_CACHE=ispn` + `JDBC_PING` and AIuditor) run on **ACA Consumption** in a **VNet-internal** `cae-pano-prod-owners` environment (internal app ingress for east-west; **external app ingress on the internal environment** for VNet callers such as Edge HAProxy and gateway), with tag-only `image:vX.Y.Z` rollouts; **HAProxy**, **coturn**, and **gateway** share the **Edge scaling unit** (`B2s_v2` + `0→N` `D4s` VMSS, Standard LB, wgctrl, probes and rollout alert suppression); public HTTPS on 443 is limited to the listed marketing sites plus `auth`, `portal`, and `gateway.hyperme.sh`; host/conductor transport is **UDP 51820** through the LB with **HTTPS/WebSocket WG fallback on 443**; coturn uses the defined STUN/TURN/TURNS/relay port surface including HAProxy 443 SNI passthrough.
 
-Current design summaries live in the [v0+ design paper](v0-plus-design-paper.md). The bullet list that used to live here described November 2026 draft locks; several items are superseded (for example Connect-only without Checkout, pooled Postgres, canary dropped for now, and upgradeable ticket signing). Keep this section only as a pointer to the design paper.
+Current design summaries live in the [v0+ design paper](v0-plus-design-paper.md). The bullet list that used to live here described November 2026 draft decisions; several items are superseded (for example Connect-only without Checkout, pooled Postgres, canary dropped for now, and upgradeable ticket signing). Keep this section only as a pointer to the design paper.
 
 ### Decisions applied to this file (2026-11-12)
 
@@ -366,7 +366,7 @@ Credential families, one line each (all from the code and READMEs in section 10)
 | `hm_rtr_` | named in deny-lists and in docs as the router credential | not found in the plane or gateway code | host, CLI and visor refuse it as a caller key | F47, F51 (drift, see section 9) |
 | `hm1.` ticket | Ed25519 may be used today; legacy shared-key verification still in code until removal lands; signing is upgradeable per the [v0+ design paper](v0-plus-design-paper.md). Binds lease, device, gateway, tenant, WireGuard address, purpose, expiry | hypermesh-service | gateway, locally | F09 |
 | SIWE wallet proof | EIP-4361 challenge (10-minute TTL, consumed once; in Redis today, in the Auth Postgres after [auth-service#59](https://github.com/hyperme-sh/auth-service/issues/59)), address stored by `/auth/siwe/bind` | auth-service verifies | payout address binding only | F82 |
-| SEA pubkey and SIWE (s3r.ch) | account identity and wallet login; s3r.ch sessions are asymmetric-signed JWTs with the SEA key as subject and a `purpose` claim (decision 17) | s3r.ch client and session manager | s3r.ch app | [s3r.ch #277](https://github.com/FyberLabs/s3r.ch/issues/277), [#278](https://github.com/FyberLabs/s3r.ch/issues/278) |
+| SEA pubkey and SIWE (s3r.ch) | Account identity and wallet login. s3r.ch and Squad keep their own sessions; signing algorithm is left open with a 256-bit minimum per the [v0+ design paper](v0-plus-design-paper.md). | s3r.ch client and session manager | s3r.ch app | [s3r.ch #277](https://github.com/FyberLabs/s3r.ch/issues/277), [#278](https://github.com/FyberLabs/s3r.ch/issues/278) |
 | Internal tokens | `X-Internal-Token`, tenant-owner token, payment-internal token, event producer tokens | per deployment | per service | F52, F53 |
 
 ### 3.1 Edge profiles and TLS terminators
@@ -376,7 +376,7 @@ Decision (2026-11-12). There are two edge profiles and exactly one TLS owner in 
 | | Standard and TEST (Compose, Helm) | Fyber production |
 |---|---|---|
 | TLS terminator | HAProxy (`bind :443 ssl crt ...`, F97) | Cloudflare (F103) |
-| Origin lock | not applicable, HAProxy is the perimeter and its NSG is open by design (F32) | origin accepts Cloudflare only: Cloudflare IPs or NSG, plus a header check. Tied to [infra #741](https://github.com/FyberLabs/infra/issues/741). s3r.ch prod has default Deny plus a header check (F37, verify the condition). hyperme.sh has none (F38) |
+| HTTP origin restriction | not applicable, HAProxy is the perimeter and its NSG is open by design (F32) | origin accepts Cloudflare only: Cloudflare IPs or NSG, plus a header check. Tied to [infra #741](https://github.com/FyberLabs/infra/issues/741). s3r.ch prod has default Deny plus a header check (F37, verify the condition). hyperme.sh has none (F38) |
 | Forwarded headers services trust | HAProxy normalizes them. Today it appends `X-Forwarded-For`, sets proto and port, and has no rule that removes client-supplied `X-Forwarded-For`, `X-Forwarded-Host` or `X-Real-IP` (F98). `X-Tenant-ID` is not a forwarding header: clients send it on purpose and the edge matches it to the credential's tenant (F01), so HAProxy leaves it alone | Cloudflare headers. No service-side trusted-proxy rule found |
 | Service transport | plain HTTP on loopback or an internal network (F99), mTLS where needed | same behind the origin |
 | Chart or bundle | Compose exists. No public Compose or Helm chart yet, and the generated manifest has no ingress (F100) | n/a |
@@ -511,7 +511,7 @@ sequenceDiagram
   Pay->>Stripe: weekly bank payout at or above 5 dollars
 ```
 
-Sources: F11, F12, F19, F20, F21, F71, F147, F148 and the payment figures in `prod-infra-buildout-roadmap-2026-11-05.md`. Live transfers are default-off and need counsel approval (F13 notes the policy).
+Sources: F11, F12, F19, F20, F21, F71, F147, F148 and the payment figures in [payments-connect-fiat.md](payments-connect-fiat.md). Live transfers are default-off and need counsel approval (F13 notes the policy).
 
 **Payment rail in v0 (decision 2026-11-12): USD checkout through Stripe, plus Connect USD payouts.** A renter pays for a lease in USD through Stripe Checkout, and the charge settles to the platform Stripe balance in USD. Hosts are paid in USD through Stripe Connect to a bank account. The stablecoin renter payment method has been out of v0 for about two months, and so has the onramp top-up. No other payment rail is drawn. docs #511 marks USDC and stablecoin as post-v0 across the docs. Stablecoin checkout and the USDC config are off by default in code. These still describe stablecoin and are drift under the decision (D30, M15): `public-bundle/payments.md` says renters pay in USDC on Base through Stripe (F74), the payments design is `design/payments-usdc-onramp.md` (F13), and payment-service still carries `onramp.py` (sandbox top-ups, off unless an env flag is set) and a `usdc_config.py` guard whose message says to use Stripe stablecoin payments (F150, F151). The `payments/usdc/lease-payments` route name (F22) and `net_usdc_atoms` (F152) are a v0 go-live blocker on [payment-service #73](https://github.com/hyperme-sh/payment-service/issues/73), which makes `net_usdc_atoms` and `host_wallet` nullable for USD and Connect obligations. Companions: [plane #102](https://github.com/hyperme-sh/hypermesh-plane/issues/102) moves to `/payments/usd/lease-payments` with USD as the default currency, [billing #31](https://github.com/hyperme-sh/controlplane-billing/issues/31) adds the checkout URL and status, and [portal #113](https://github.com/hyperme-sh/controlplane-portal/issues/113) adds the Pay button and return URL. An optional USDC host payout is not part of v0.
 
@@ -680,7 +680,7 @@ Further references found in a second pass (all drift to remove, Postgres only):
 | infra | legacy `docker-compose.vm.yaml` under `owner-compose/operator-smoke/legacy-deployment/` | F119 | remove the Service Bus settings |
 | plane | `azure-servicebus` dependency, `scripts/check-release-transport.py`, the Service Bus payment consumer builder (seen in a historical test copy under infra, plane source location not read) | F120 to F122 | remove ([plane #95](https://github.com/hyperme-sh/hypermesh-plane/issues/95)) |
 | payment-service | `access_events.py`, `accounting_api.py`, and the deposit outbox | F87, F123, F124 | remove ([payment-service #68](https://github.com/hyperme-sh/payment-service/issues/68)) |
-| docs | `scale-wiring.md`, `panopticon-control-plane.md`, `analytics.md`, `product-design.md`, `jobs-and-loaders.md`, `router-door.md`, `public-bundle/control-plane.md` | F125 to F131 | align (docs #507) |
+| docs | Older internal wiring notes (retired); align `product/product-design.md` and `public-bundle/control-plane.md` to Postgres-only events | F125 to F131 | align (docs #507) |
 
 Removal tracker: [infra #934](https://github.com/FyberLabs/infra/issues/934) for infra, the two issues above for plane and payment-service, docs #507 for docs.
 
@@ -715,7 +715,7 @@ Both shapes already exist in code (section 5). Decision (2026-11-12): Option B, 
 
 ## 6. Deploy and infrastructure topology
 
-Two edge profiles. Profile A (TEST and every standard Compose or Helm deployment) keeps HAProxy as the TLS edge. Profile B (Fyber production) is locked by [2026-12-10 production architecture](../architecture/production-compute-and-edge.md): Cloudflare is the public edge; owner HTTP services sit on internal ACA Consumption (`cae-pano-prod-owners`); HAProxy, coturn, and gateway share the Edge scaling unit behind a Standard Azure Load Balancer. Azure compute does not migrate to Workers. s3r.ch runs four Cloudflare Workers (pages and peer, prod and test) and they stay. Worker canary, rollback and prod static publishing by channel tag are a deploy-policy gap (M16, [infra #949](https://github.com/FyberLabs/infra/issues/949)), not drift. PostgreSQL is the only datastore and event transport in both. Red boxes are drift to remove. Orange dashed boxes are named exceptions. Dashed grey boxes are Proposed or not yet deployed in code.
+Two edge profiles. Profile A (TEST and every standard Compose or Helm deployment) keeps HAProxy as the TLS edge. Profile B (Fyber production) follows [2026-12-10 production architecture](../architecture/production-compute-and-edge.md): Cloudflare is the public edge; owner HTTP services sit on internal ACA Consumption (`cae-pano-prod-owners`); HAProxy, coturn, and gateway share the Edge scaling unit behind a Standard Azure Load Balancer. Azure compute does not migrate to Workers. s3r.ch runs four Cloudflare Workers (pages and peer, prod and test) and they stay. Worker canary, rollback and prod static publishing by channel tag are a deploy-policy gap (M16, [infra #949](https://github.com/FyberLabs/infra/issues/949)), not drift. PostgreSQL is the only datastore and event transport in both. Red boxes are drift to remove. Orange dashed boxes are named exceptions. Dashed grey boxes are Proposed or not yet deployed in code.
 
 ```mermaid
 flowchart TB
@@ -737,12 +737,12 @@ flowchart TB
     stdc["Standard Compose or Helm bundle<br/>HAProxy in front of plain-HTTP services<br/>no public chart yet, planned for v1"]
   end
 
-  subgraph PB["Profile B: Fyber production (locked 2026-12-10)"]
+  subgraph PB["Profile B: Fyber production (2026-12-10)"]
     cfp["Cloudflare public edge: HTTPS 443<br/>sites, auth, portal, gateway.hyperme.sh<br/>Workers for s3r.ch pages and peer"]
     wk["s3r.ch Workers, four scripts<br/>GAP: canary, rollback, channel tags (infra 949)"]
     edgeu["Edge scaling unit<br/>B2s_v2 plus 0 to N D4s VMSS, Standard LB<br/>coturn plus gateway plus HAProxy<br/>UDP 51820 WG, TURN ports, 443 tunnel fallback<br/>wgctrl peer sync, probes plus rollout alert mask"]
     edgehap["Edge HAProxy HTTP frontends<br/>auth, portal, gateway on 443"]
-    lock["Origin lock HTTP only: CF IPs or NSG plus header check<br/>tie to infra 741"]
+    originHttp["HTTP origin restriction: CF IPs or NSG plus header check<br/>tie to infra 741"]
     sw["s3r.ch web app B1<br/>ip_restriction default Deny plus header check"]
     sp["peer app and prod peer edge"]
     hw["Marketing sites on App Service<br/>fyberlabs, hyperme.sh, s3r.ch, windage, brewnix"]
@@ -773,11 +773,11 @@ flowchart TB
   hapx --> vm
   users --> cfp
   cfp --> wk
-  cfp --> lock
-  lock --> edgehap
-  lock --> sw
-  lock --> sp
-  lock --> hw
+  cfp --> originHttp
+  originHttp --> edgehap
+  originHttp --> sw
+  originHttp --> sp
+  originHttp --> hw
   edgehap --> edgeu
   edgehap --> owners
   users -.->|"UDP 51820, STUN/TURN direct"| edgeu
@@ -799,14 +799,14 @@ flowchart TB
   class edgeu exc
 ```
 
-Sources: F17, F31 to F45, F64, F75, F76, F83, F93, F94, F97 to F101, F103, and [2026-12-10 production architecture](../architecture/production-compute-and-edge.md). Production **topology** is locked; rollout, DNS cutover, and release authority remain gated as in the production roadmap (F17). The diagram mixes code-grounded TEST (Profile A) with the locked production target (Profile B). Production CI paths are drawn from workflow files that exist.
+Sources: F17, F31 to F45, F64, F75, F76, F83, F93, F94, F97 to F101, F103, and [2026-12-10 production architecture](../architecture/production-compute-and-edge.md). Production **topology** is fixed in design; rollout, DNS cutover, and release authority remain gated as in the production roadmap (F17). The diagram mixes code-grounded TEST (Profile A) with the production target (Profile B). Production CI paths are drawn from workflow files that exist.
 
 What each profile requires:
 
 | | Profile A (TEST, standard) | Profile B (Fyber prod) |
 |---|---|---|
 | TLS edge | HAProxy | Cloudflare public; Edge HAProxy terminates origin TLS for auth, portal, gateway |
-| Origin lock | none, HAProxy is the perimeter | Cloudflare only for **HTTP/HTTPS** origins: IPs or NSG plus header check (infra #741). WireGuard, STUN/TURN, TURNS SNI passthrough, and relay UDP use direct Edge/LB rules, not the HTTP lock |
+| HTTP origin restriction | none, HAProxy is the perimeter | Cloudflare only for **HTTP/HTTPS** origins: IPs or NSG plus header check (infra #741). WireGuard, STUN/TURN, TURNS SNI passthrough, and relay UDP use direct Edge/LB rules, not the HTTP origin restriction |
 | Owner APIs | Compose on TEST VM | VNet-internal ACA (`cae-pano-prod-owners`); VNet-reachable app ingress, not public internet |
 | Data plane | gateway container on TEST VM | gateway (+ HAProxy, coturn) on Edge VMSS; UDP 51820 via Standard LB; WG on 443 fallback |
 | Forwarded headers | HAProxy replaces client-supplied `X-Forwarded-For`, `X-Forwarded-Host` and `X-Real-IP` before services see them (not done today, F98). `X-Tenant-ID` is kept | Cloudflare sets them, origin trusts only Cloudflare ranges |
@@ -814,16 +814,16 @@ What each profile requires:
 | Events | Postgres outbox | Postgres outbox |
 | Backup | TEST: dump and restore-check timers only (F81), no VM vault, data disk rebuilt blank (F35) | RPO 4 hours and RTO 2 hours are targets (F96). Restore not yet rehearsed because the server is off |
 
-Profile B origin-lock coverage. The Cloudflare-only lock applies to **HTTP/HTTPS** routes only (not WireGuard, STUN/TURN, or TURNS SNI passthrough on the Edge unit):
+Profile B HTTP origin coverage. The Cloudflare-only restriction applies to **HTTP/HTTPS** routes only (not WireGuard, STUN/TURN, or TURNS SNI passthrough on the Edge unit):
 
 | Fyber prod origin | Platform | Lock today | Target |
 |---|---|---|---|
 | s3r.ch web app | App Service B1 | `ip_restriction` default Deny plus a header check (F37, verify the condition) | verify, then keep |
 | s3r.ch peer app and prod peer edge | App Service | not read | same rule as the web app |
 | hyperme.sh web app | App Service, shared S1 plan | none (F38) | restrict to Cloudflare after its DNS record is proxied ([infra #939](https://github.com/FyberLabs/infra/issues/939)) |
-| Owner HTTP services (plane, payment, auth, …) | ACA `cae-pano-prod-owners` (locked target) | implementation in progress | Internal environment; **external app ingress on that environment** so Edge and portal on the VNet can call owners. No internet-published ACA URL |
-| `auth.hyperme.sh`, `portal.hyperme.sh`, `gateway.hyperme.sh` | Edge HAProxy HTTP frontends on the scaling unit | locked | Cloudflare → Edge HAProxy → internal backends or gateway containers. `gateway.hyperme.sh` DNS in Terraform |
-| Edge WireGuard, STUN/TURN, relay UDP | Standard LB and instance public IPs on the scaling unit | not the HTTP origin lock | Direct NSG and LB rules; traffic does not pass through Cloudflare's HTTP proxy |
+| Owner HTTP services (plane, payment, auth, …) | ACA `cae-pano-prod-owners` (production target) | implementation in progress | Internal environment; **external app ingress on that environment** so Edge and portal on the VNet can call owners. No internet-published ACA URL |
+| `auth.hyperme.sh`, `portal.hyperme.sh`, `gateway.hyperme.sh` | Edge HAProxy HTTP frontends on the scaling unit | production | Cloudflare → Edge HAProxy → internal backends or gateway containers. `gateway.hyperme.sh` DNS in Terraform |
+| Edge WireGuard, STUN/TURN, relay UDP | Standard LB and instance public IPs on the scaling unit | not the HTTP origin restriction | Direct NSG and LB rules; traffic does not pass through Cloudflare's HTTP proxy |
 
 Locked 2026-12-10 ([production architecture](../architecture/production-compute-and-edge.md)): public HTTPS is limited to the marketing sites, `auth.hyperme.sh`, `portal.hyperme.sh`, and `gateway.hyperme.sh` (renter API and HTTPS-proxied WireGuard fallback). Decision 14 of 2026-11-27 is superseded for placement; Cloudflare remains the public edge.
 
@@ -854,7 +854,7 @@ Rows marked DECIDED were settled by the 2026-11-12 decisions. `Owners` lists eve
 | Responsibility | Owners found | Count | Verdict |
 |---|---|---|---|
 | TLS termination | **Decision: one owner per profile.** HAProxy for TEST and every standard Compose or Helm deployment (F97). Cloudflare for Fyber prod only (F103). **Named exception: coturn** terminates its own TLS and is exposed directly, behind NSG and host firewall, rate limits and short-lived credentials (F101, F31, F105 to F110). **Drift to remove, each with its path:** per-service uvicorn TLS in `FyberLabs/infra:terraform/panopticon-test/owner-compose/compose.yaml` (F36, F104). App Service own TLS for portal.test, `panopticon-test/README.md` (F39). Second HAProxy generation, legacy `haproxy.cfg` beside `canonical-haproxy.cfg` (F80). | 1 per profile, 1 exception, 3 drift | DECIDED. Remove the three drift terminators and harden the coturn exception (section 3.1). `https_only` on Fyber prod App Services is the accepted origin leg behind Cloudflare. |
-| Origin lock | **Fyber prod only (decision 2026-11-12):** Cloudflare IPs or NSG plus a header check. s3r.ch prod: App Service `ip_restriction` default Deny plus header check F37 (verify the condition, [infra #741](https://github.com/FyberLabs/infra/issues/741)). hyperme.sh site: none found F38. Standard and TEST: not applicable, HAProxy is the perimeter and the TEST NSG is open by design F32. | 1 per Fyber prod app | GAP on hyperme.sh. Verify s3r.ch. |
+| HTTP origin restriction | **Fyber prod only (decision 2026-11-12):** Cloudflare IPs or NSG plus a header check. s3r.ch prod: App Service `ip_restriction` default Deny plus header check F37 (verify the condition, [infra #741](https://github.com/FyberLabs/infra/issues/741)). hyperme.sh site: none found F38. Standard and TEST: not applicable, HAProxy is the perimeter and the TEST NSG is open by design F32. | 1 per Fyber prod app | GAP on hyperme.sh. Verify s3r.ch. |
 | Forwarded-header normalization | **Standard and TEST (decision 2026-11-12): HAProxy.** Canonical HAProxy appends `X-Forwarded-For` with `option forwardfor` and sets proto and port, and it has no rule that removes client-supplied `X-Forwarded-For`, `X-Forwarded-Host` or `X-Real-IP` F98. `X-Tenant-ID` is a legitimate client header that the edge matches to the credential's tenant F01, so it stays. Fyber prod: Cloudflare sets its headers. No trusted-proxy setting was found in the service files read. | 1 target owner | WEAK. HAProxy replaces the three forwarding headers ([infra #937](https://github.com/FyberLabs/infra/issues/937)) and services add a trusted-proxy rule. |
 | Authentication (who is calling) | Keycloak RS256 F25. auth-service session issuing F25. edge middleware F01 F02. gateway local JWT decode and live key recheck F08. api-keys-service F27. identity library F25 F60. plane agent auth for `hm_dev_`, `hm_site_`, `hm_gw_` F48 F49 F50. | 7 | DUPLICATED. Three separate verifiers of the same exchange JWT (edge, gateway, services via the identity library). |
 | Session or token issuing | auth-service (tenant-session, host-setup, 900 s) F25. edge via identity library (API-key exchange, 300 s HS256) F25 F52. Keycloak F25. plane (`hm1.` tickets, device secrets, site tokens, gateway secret) F09 F48 F49 F50. s3r.ch app (SEA, SIWE) [s3r.ch #278](https://github.com/FyberLabs/s3r.ch/issues/278). | 5 | DUPLICATED. Five issuers, five signing secrets, five lifetimes. |
@@ -904,7 +904,7 @@ flowchart LR
     m5["M5 acl-service mixed duties"]
     m6["M6 credential and event name drift"]
     m7["M7 take and fee drift"]
-    m8["M8 Fyber prod origin lock: hyperme.sh none, s3r.ch verify"]
+    m8["M8 Fyber prod HTTP origin restriction: hyperme.sh none, s3r.ch verify"]
     m9["M9 one CI deploy lane"]
     m10["M10 Ubuntu on TEST VM and host agent vs roadmap gap 6"]
     m11["M11 TEST deploy logic lives in large scripts,<br/>two stack generations"]
@@ -956,7 +956,7 @@ flowchart LR
 | M5 | Med | acl-service stores Casbin tenant policy, SociACL witness, share, recovery and keyring state, and contact-lane ciphertext queues. See [SociACL #156](https://github.com/FyberLabs/SociACL/issues/156). | three duties, one datastore | F58 |
 | M6 | Med | `hm_rtr_` is in docs and in the host deny-list while code uses `hm_gw_`. `payment.succeeded` is v1 in READMEs, v3 existing and v4 reserved in the registry. | naming drift | F47 F50 F51 F62 |
 | M7 | Med | Take is 8 percent after Stripe in plane env and 12 percent hourly and 18 percent per-token in the payments design. payment-service hard-codes 1200 and 1800 basis points (D1). The single-source requirement is tracked on [payment-service #71](https://github.com/hyperme-sh/payment-service/issues/71) and [plane #97](https://github.com/hyperme-sh/hypermesh-plane/issues/97). | money configuration drift | F12 F13 |
-| M8 | Med | Fyber prod origin lock (decision 2026-11-12: Cloudflare IPs or NSG plus a header check, tied to [infra #741](https://github.com/FyberLabs/infra/issues/741), closed). s3r.ch prod has default Deny plus a header check and the header condition still needs verifying. hyperme.sh has no `ip_restriction` block ([infra #939](https://github.com/FyberLabs/infra/issues/939)). The Container Apps prod plane has no origin lock yet because nothing is deployed there (table in section 6). Standard and TEST need no origin lock because HAProxy is their perimeter. | gap on one Fyber prod app, one to verify, one Proposed | F37 F38 F41 F103 |
+| M8 | Med | Fyber prod HTTP origin restriction (decision 2026-11-12: Cloudflare IPs or NSG plus a header check, tied to [infra #741](https://github.com/FyberLabs/infra/issues/741), closed). s3r.ch prod has default Deny plus a header check and the header condition still needs verifying. hyperme.sh has no `ip_restriction` block ([infra #939](https://github.com/FyberLabs/infra/issues/939)). The Container Apps prod plane has no HTTP origin restriction yet because nothing is deployed there (table in section 6). Standard and TEST need no HTTP origin restriction because HAProxy is their perimeter. | gap on one Fyber prod app, one to verify, one Proposed | F37 F38 F41 F103 |
 | M9 | Med | Terraform, Ansible and release reconcile are serialised in one `deploy` concurrency group on self-hosted runners with `queue: max`. A stuck apply blocks every release. | single lane | F44 F45 |
 | M10 | Med | The TEST VM image is Ubuntu 24.04 and the host agent README says it requires Ubuntu (F32, F69). Production roadmap gap 6 says hosts in this build are Debian or Arch-family, container images are Alpine or Debian, and Ubuntu is outside that set for new images (F143). Gap 6 keeps the JetPack flash notes for the guided hardware classes as written: that NVIDIA image is Ubuntu-based, so Ubuntu on customer hosts through that flash is a stated exception. Internal VMs and new images are outside the set and gap 6 names no exception for them. | policy drift, one stated exception | F32 F69 F143 |
 | M11 | Med | TEST deploy and reconcile logic is in very large scripts under `terraform/panopticon-test/files/`: `refresh-test.sh` (80 KB), `canonical-generation.py` (70 KB), `plane-reconcile.py` (66 KB), `plane-channel.py` (23 KB). A second "canonical generation" stack (`docker-compose.canonical-gateway.yaml`, `canonical-haproxy.cfg`) sits beside the legacy `docker-compose.test.yaml` stack. Section 2.1 draws the legacy stack. | hidden coupling, logic outside any service test suite | F80 |
@@ -974,7 +974,7 @@ flowchart LR
 1. **Data plane carries control-plane policy.** `hypermesh-gateway` holds verbs (52 KB), safety (43 KB), routes (45 KB), account closure, ledger, retained privacy and training modules next to the ticket check (F59). The ticket check is the only job the layer needs.
 2. **No single authorization decision point.** Seven components authorize (section 7). A new service has no rule for which one to ask.
 3. **Event layer: drift against one owner-outbox contract, and money state that follows events.** Decision (2026-11-12): Option B is a per-service outbox, an authenticated HTTP relay and the consumer's event_inbox. The shared log is retired as a pattern, including as a lab default (docs #510). Today Kafka and Service Bus references remain in infra and code (F83 to F87), code and READMEs still name the shared log (F14, F19), and the registry and READMEs disagree on names, versions and consumer groups (F62). Nothing stops a service from picking its own path. Two money paths also derive state from an event, against the ACID-first rule: the payout obligation (H8) and lease confirmation (H9).
-4. **Perimeter layer: more than one TLS owner per profile.** Decision: HAProxy for TEST and standard deployments, Cloudflare for Fyber prod only, and coturn as the one named exception. Found: three extra terminators (per-service TLS, App Service on portal.test, a second HAProxy generation, F36 F39 F80), no forwarded-header strip in HAProxy (F98), no rate limit at HAProxy (F97), and no origin lock on hyperme.sh (F38). The coturn exception is only partly protected: no host firewall, rate or allocation limits found (M14).
+4. **Perimeter layer: more than one TLS owner per profile.** Decision: HAProxy for TEST and standard deployments, Cloudflare for Fyber prod only, and coturn as the one named exception. Found: three extra terminators (per-service TLS, App Service on portal.test, a second HAProxy generation, F36 F39 F80), no forwarded-header strip in HAProxy (F98), no rate limit at HAProxy (F97), and no HTTP origin restriction on hyperme.sh (F38). The coturn exception is only partly protected: no host firewall, rate or allocation limits found (M14).
 5. **Config and secrets layer has four sources.** One source of truth is needed before production exists (section 7).
 6. **Test coverage on the money layer.** Payment CI is disabled pending qualification (F24).
 7. **Datastore layer has no production instance and no tested restore.** Production targets a pooled owners Flexible Server with a Plane-owned Hypermesh database (older draft: one logical database per service). PostgreSQL is the only store for data and events; Redis is dropped (decision 2026-11-14) and the remaining exceptions are VictoriaMetrics with VictoriaLogs and coturn. TEST is one instance with a disk rebuilt blank, and the production server is off (H7).
@@ -993,7 +993,7 @@ Authentication, session issuing, authorization, tenant resolution, lease and con
 | D4 | Roadmap row: Postgres outbox default, Kafka dropped (F15, F88). Decision 2026-11-12: PostgreSQL for all data and events, no Kafka, no Service Bus. Event shape decided as Option B | TEST refresh writes `KAFKA_BOOTSTRAP_SERVERS` and the README says the test plane uses Kafka (F83 to F86, F16b). Plane README names the shared table as default (F14). The scaffold has Service Bus (F16) | target: per-service owner outbox plus HTTP relay. Kafka and Service Bus drawn as drift to remove |
 | D5 | Older roadmap row: public edge on Cloudflare. Decision 2026-11-12: HAProxy is the TLS edge for TEST and standard Compose or Helm, Cloudflare for Fyber prod only | TEST records are DNS-only and HAProxy is the edge (F34, F39, F97). Fyber prod apps are behind Cloudflare (F103). The roadmap text still says Cloudflare for the public edge (F15 file) | target: two profiles. Update the roadmap |
 | D6 | Production roadmap gap 6: hosts are Debian or Arch-family, images are Alpine or Debian, Ubuntu is outside the set for new images. JetPack flash notes stay as written (F143) | TEST VM Ubuntu 24.04. Host agent README requires Ubuntu (F32, F69) | code. JetPack flash is the stated exception |
-| D7 | `multi-plane-spine.md` in the private design archive is the spine entry | It is a stub that cites the archived panopticon repo (F63) | stub |
+| D7 | `multi-plane-spine.md` in this public docs repository is the spine entry | It is a stub that cites the archived panopticon repo (F63) | stub |
 | D8 | Plane README pins pricing image under `ghcr.io/fyberlabs/` | Repo is `hyperme-sh/hypermesh-pricing` (F54) | repo |
 | D9 | Events README: payment group `payment-service-controlplane-events`, event `hypermesh.payout.due.v1` | Registry: group `payment-service-lease-outcomes`, no `payout.due` entry (F62) | registry |
 | D10 | Infra README sketches an NSG allow for Service Bus on the production plane | The environment has no NIC and no NSG (F41), and Service Bus is now drift to remove (F90) | delete with the Service Bus resources |
@@ -1013,13 +1013,13 @@ Authentication, session issuing, authorization, tenant resolution, lease and con
 | D24 | Spanopticon README: the generator takes an image by immutable digest (F140) | Versioned roadmap: the 2026-11-12 audit found `scripts/new_plane.py` still rejecting tags (F144). `spanopticon#74` (closed) adds tag acceptance for the configured registry (F145). Which version is on main was not checked | channel tags. Update the README |
 | D25 | Production roadmap and staged promotion design: a daily job cuts the next stable patch tag | `release-reconcile.yml` runs every 15 minutes and there is no daily tagger yet ([infra #886](https://github.com/FyberLabs/infra/issues/886) is open) (F64, F65) | code |
 | D26 | Daily-tag model: every merge deploys TEST and production follows a tag | Per infra #886 (checked 2026-11-12): hyperme.sh, brewnix.com and one managed customer site deploy production on every merge to `main`, and the repo-access production path deploys a digest pin (F65) | code, as drift |
-| D27 | Docs name Service Bus or Kafka as the event bus: `scale-wiring.md`, `panopticon-control-plane.md`, `analytics.md`, `product-design.md`, `jobs-and-loaders.md`, `router-door.md`, `public-bundle/control-plane.md` (F125 to F131) | Direction: PostgreSQL only. Infra, plane and payment-service also carry Service Bus or Kafka (F111 to F124, section 5.2) | target: Postgres outbox. Align the docs (docs #507) |
+| D27 | Some older docs named Service Bus or Kafka as the event bus (F125 to F131) | Direction: PostgreSQL only. Infra, plane and payment-service also carry Service Bus or Kafka (F111 to F124, section 5.2) | target: Postgres outbox. Align the public docs (docs #507) |
 | D28 | Decision (2026-11-12): Option B. Per-service outbox, authenticated HTTP relay, consumer event_inbox deduped by event id. The shared `controlplane_events` log is retired as a pattern, including as a lab default (docs #510) | Plane README names `controlplane_events` as the default bus (F14). Events README leads with the shared-log API (F18). The registry names no delivery shape (F62) | target: Option B. Retire the shared log and converge READMEs and registry ([controlplane-events #44](https://github.com/hyperme-sh/controlplane-events/issues/44), docs #510). The payment deposit outbox and owner Compose already use the owner outbox (F20, F149) |
 | D29 | Decision (2026-11-12): money state commits only in the owning service's ACID transaction. Events go per-service outbox, then an authenticated HTTP relay, then the consumer's event_inbox, deduped by event id | `apply_lease_outcome` creates the payout allocation and obligation from the delivered plane outcome event (F147, F148). The plane README moves the lease `paid` to `starting` on the payment event (F11) | Decision (2026-11-12), follow-up 22. High until the code matches: [payment-service #71](https://github.com/hyperme-sh/payment-service/issues/71), [plane #100](https://github.com/hyperme-sh/hypermesh-plane/issues/100) |
 | D30 | Decision 2026-11-12: v0 checkout is USD only through Stripe, and the stablecoin renter method is out of v0. docs #511 marks USDC and stablecoin as post-v0 across the docs. Stablecoin checkout and the USDC config are off by default in code | Payments page says USDC on Base and stablecoin refunds (F73, F74). Plane route `payments/usdc/lease-payments` (F22). Design `payments-usdc-onramp.md` (F13). payment-service `onramp.py`, `usdc_config.py`, `net_usdc_atoms` (F150, F151, F152) | USD checkout and Connect payouts. The route name and `net_usdc_atoms` are a v0 go-live blocker on [payment-service #73](https://github.com/hyperme-sh/payment-service/issues/73), which makes `net_usdc_atoms` and `host_wallet` nullable for USD and Connect obligations. Companions: [plane #102](https://github.com/hyperme-sh/hypermesh-plane/issues/102), [billing #31](https://github.com/hyperme-sh/controlplane-billing/issues/31), [portal #113](https://github.com/hyperme-sh/controlplane-portal/issues/113) (M15) |
 | D31 | Decision 2026-11-12: Cloudflare stays the edge in front of Azure compute. Azure compute does not migrate to Workers. s3r.ch's four Workers (pages and peer, prod and test) stay | `terraform/s3rch` declares `cloudflare_workers_route` and Worker scripts for the peer paths and static pages (F153). Prod static Worker publishing is still outside channel tags | deploy-policy gap, not drift (M16, [infra #949](https://github.com/FyberLabs/infra/issues/949)) |
 
-### 9.1 Spine A to F: status in the private design archive
+### 9.1 Spine A to F: status in this public docs repository
 
 `multi-plane-spine.md` was a stub that cited the archived `FyberLabs/panopticon` when this review was written. It now carries the status of each item and the owner repository (update 2026-11-12, docs #508). The table below is the review-time mapping to what the code showed.
 
@@ -1030,7 +1030,7 @@ Authentication, session issuing, authorization, tenant resolution, lease and con
 | C s3r.ch catalog (TURN, oracles, payments) | turn, oracles, payments-access exist as services F28 F29 F30 | built, mock-backed |
 | D portable contract and signed handoff | aiuditor `contract.*` v2 events, self-use contract authority (docs). No handoff code found | Proposed |
 | E settlement meters | `wall_time` and `capacity_block` are in the contract authority and the plane (update 2026-11-12). `token_digest_count` and `prompt_digest_count` not found | partly built |
-| F doc home | status page in the private design archive (update 2026-11-12) | built |
+| F doc home | status page in this public docs repository (update 2026-11-12) | built |
 
 ### 9.2 Named exceptions (decisions 2026-11-12 and 2026-11-14, not drift)
 
@@ -1057,9 +1057,9 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F10 | Compose sets a flag that enables an in-source ticket key fallback | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | an in-source fallback key could issue and verify tickets |
 | F11 | Lease moves paid to starting on the payment event | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `` moves the lease `paid` → `starting` `` |
 | F12 | Plane take default is 800 basis points | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `default to 800` |
-| F13 | Payments design states 12 and 18 percent and default-off live transfers | README | `private design archive:design/payments-usdc-onramp.md` | `Live transfers remain default-off and require written counsel approval.` |
+| F13 | Payments design states 12 and 18 percent and default-off live transfers | README | `hyperme-sh/docs:design/payments-connect-fiat.md` | `Live transfers remain default-off and require written counsel approval.` |
 | F14 | Plane README names the shared Postgres table as default bus (drift against Option B) | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `controlplane_events` |
-| F15 | Roadmap row names the claimed outbox as default | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `Default bus is the Postgres outbox` |
+| F15 | Roadmap row names the claimed outbox as default | README | `hyperme-sh/docs:architecture/production-compute-and-edge.md` | `Default bus is the Postgres outbox` |
 | F16 | Service Bus scaffold, one subscription, 10 deliveries (drift to remove) | config | `FyberLabs/infra:terraform/panopticon/servicebus.tf` | `max_delivery_count = 10` |
 | F16b | TEST plane uses Kafka (drift to remove) | README | `FyberLabs/infra:terraform/panopticon/README.md` | `The deployed test plane uses Kafka.` |
 | F17 | Deployed environment is test only | README | `FyberLabs/infra:terraform/panopticon/README.md` | `the deployed environment is test-only` |
@@ -1082,7 +1082,7 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F34 | HAProxy terminates TLS for api, chat and auth | README | `FyberLabs/infra:terraform/panopticon-test/README.md` | `HAProxy-only` |
 | F35 | Data disk is created empty | README | `FyberLabs/infra:terraform/panopticon-test/README.md` | `rebuilt blank` |
 | F36 | Owner Compose serves TLS in each service | config | `FyberLabs/infra:terraform/panopticon-test/owner-compose/compose.yaml` | `ssl-keyfile` |
-| F37 | s3r.ch prod origin lock | config | `FyberLabs/infra:terraform/s3rch/main.tf` | `x_azure_fdid` |
+| F37 | s3r.ch prod HTTP origin restriction | config | `FyberLabs/infra:terraform/s3rch/main.tf` | `x_azure_fdid` |
 | F38 | hyperme.sh web app block | config | `FyberLabs/infra:terraform/hyperme/main.tf` | `azurerm_linux_web_app` |
 | F39 | portal.test is DNS-only | README | `FyberLabs/infra:terraform/panopticon-test/README.md` | `proxied = false` |
 | F40 | s3r.ch Squad pilot storage, to delete (decision 17) | config | `FyberLabs/infra:terraform/s3rch/squad_pilot.tf` | `squad_pilot` |
@@ -1096,7 +1096,7 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F48 | Device secret hm_dev_ | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `hm_dev_` |
 | F49 | Site token hm_site_ | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `hm_site_` |
 | F50 | Router pull uses hm_gw_ | README | `hyperme-sh/hypermesh-gateway:README.md` | `hm_gw_` |
-| F51 | Older docs name the router credential hm_rtr_ | README | `private design archive:scale-wiring.md` | `` Router identity `hm_rtr_` `` |
+| F51 | Older docs name the router credential hm_rtr_ | README | `hyperme-sh/docs:public-bundle/control-plane.md` | `` Router identity `hm_rtr_` `` |
 | F52 | Shared secrets named in the edge config | README | `hyperme-sh/controlplane-edge:README.md` | `API_KEY_EXCHANGE_JWT_SECRET` |
 | F53 | Owner Compose carries a separate secret per link | config | `FyberLabs/infra:terraform/panopticon-test/owner-compose/compose.yaml` | `plane_event_token` |
 | F54 | Pricing release opens a PR against the panopticon compose | README | `hyperme-sh/hypermesh-pricing:README.md` | `panopticon compose` |
@@ -1109,23 +1109,23 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F60b | controlplane-tenancy sets tenant DB variable and writes membership rows | README | `hyperme-sh/controlplane-tenancy:README.md` | `writes and reads membership rows` |
 | F61 | controlplane-db keeps a frozen mixed migration chain | README | `hyperme-sh/controlplane-db:README.md` | `` The frozen mixed Alembic chain through `0053_onboarding_runs` `` |
 | F62 | Registry reserves accounting events and lists group names | code | `hyperme-sh/controlplane-events:src/controlplane_events/schemas/registry.json` | `"payment.hypermesh.lease.outcome": "payment-service-lease-outcomes"` |
-| F63 | Spine doc is a stub | README | `private design archive:multi-plane-spine.md` | `Status: stub. Cite only.` |
+| F63 | Spine doc is a stub | README | `hyperme-sh/docs:design/hypermesh-architecture-v0.md` | `Status: stub. Cite only.` |
 | F64 | Production release reconcile runs every 15 minutes | config | `FyberLabs/infra:.github/workflows/release-reconcile.yml` | `cron: '7,22,37,52 * * * *'` |
 | F65 | Daily stable-tag job is not built yet, and several sites deploy production on merge | issue | `FyberLabs/infra#886` | `A scheduled daily job in this repository cuts the next stable patch tag` |
 | F66 | Edge routes storage objects to a storage-only process | README | `hyperme-sh/controlplane-edge:README.md` | `CPEDGE_STORAGE_SERVICE_URL` |
 | F67 | Edge access events are best effort | README | `hyperme-sh/controlplane-edge:README.md` | `best effort` |
-| F68 | Staged promotion: canary beside the live colour, then automatic cutover | README | `private design archive:deployment/staged-prod-promotion.md` | `The tagged release starts on a new color beside the live color.` |
+| F68 | Staged promotion: canary beside the live colour, then automatic cutover | README | `hyperme-sh/docs:architecture/production-compute-and-edge.md` | `The tagged release starts on a new color beside the live color.` |
 | F69 | Host agent requires Ubuntu | README | `hyperme-sh/hypermesh-host:README.md` | `Ubuntu` |
 | F70 | Gateway posts usage counters back | README | `hyperme-sh/hypermesh-gateway:README.md` | `Usage counters` |
 | F71 | Offline host fails the lease | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `host_offline` |
 | F72 | Plane README covers devices, leases, tickets, grants, payouts and releases | README | `hyperme-sh/hypermesh-plane:products/hypermesh/README.md` | `hm_site_` |
-| F73 | Failure refund rule: more than 30% used refunds the unused share, 30% or less refunds in full | README | `private design archive:public-bundle/payments.md` | `More than 30% used: the renter is refunded the unused share.` |
-| F74 | Payments page still describes a stablecoin renter method (drift under the USD-only v0 decision) | README | `private design archive:public-bundle/payments.md` | `Renters pay for a lease in USDC on Base through Stripe.` |
+| F73 | Failure refund rule: more than 30% used refunds the unused share, 30% or less refunds in full | README | `hyperme-sh/docs:public-bundle/payments.md` | `More than 30% used: the renter is refunded the unused share.` |
+| F74 | Payments page still describes a stablecoin renter method (drift under the USD-only v0 decision) | README | `hyperme-sh/docs:public-bundle/payments.md` | `Renters pay for a lease in USDC on Base through Stripe.` |
 | F75 | Shared Key Vault and foundation | config | `FyberLabs/infra:terraform/foundation/README.md` | `kv-fyber` |
 | F76 | Config synced to GitHub secrets and Key Vault | README | `FyberLabs/infra:README.md` | `sync-keyvault-secrets` |
-| F77 | Production roadmap gap 3 selects a production image by immutable digest | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `select an already-qualified image by immutable digest` |
+| F77 | Production roadmap gap 3 selects a production image by immutable digest | README | `hyperme-sh/docs:architecture/production-compute-and-edge.md` | `select an already-qualified image by immutable digest` |
 | F78 | Host generates its WireGuard key locally | README | `hyperme-sh/hypermesh-host:README.md` | `WireGuard key` |
-| F79 | Verification owns its tables | README | `quoted in the private design archive/open-services.md` | `owns its PostgreSQL` |
+| F79 | Verification owns its tables | README | `hyperme-sh/verification:README.md` | `owns its PostgreSQL` |
 | F80 | TEST deploy logic is in large scripts, two compose generations | config | `FyberLabs/infra:terraform/panopticon-test/files/` | `"path":"terraform/panopticon-test/files/refresh-test.sh"` |
 | F81 | DB dump and restore-check timers exist on the TEST VM | config | `FyberLabs/infra:terraform/panopticon-test/files/` | `panopticon-pg-backup.timer` |
 | F82 | auth-service stores SIWE challenges in Redis and binds the address (observed 2026-11-12; no longer a named exception, moving to Postgres per [auth-service#59](https://github.com/hyperme-sh/auth-service/issues/59)) | README | `hyperme-sh/auth-service:README.md` | `SIWE challenges live in Redis` |
@@ -1134,21 +1134,21 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F85 | TEST sizing text names Redis and Kafka in the stack (both are to be removed) | config | `FyberLabs/infra:terraform/panopticon-test/variables.tf` | `Postgres + Redis + Kafka +` |
 | F86 | TEST reconcile treats Kafka as a stateful service | code | `FyberLabs/infra:terraform/panopticon-test/files/plane-reconcile.py` | `acme\|certbot\|minio\|rabbit\|nats\|kafka\|zookeeper` |
 | F87 | payment-service still has a Service Bus publisher path | code | `hyperme-sh/payment-service:src/payment_service/deposit_outbox.py` | `ServiceBusTenantEventPublisher` |
-| F88 | Cleanup roadmap: no Kafka in Compose, events are the Postgres outbox | README | `private design archive:compose-early-test-cleanup-roadmap-2026-11-05.md` | `No Kafka service in the Compose file. Domain events are the Postgres outbox.` |
-| F89 | Outbox tables live in the owning service schema and the relay claims rows there | README | `private design archive:compose-early-test-cleanup-roadmap-2026-11-05.md` | `The outbox tables live in the owning service's schema.` |
+| F88 | Cleanup roadmap: no Kafka in Compose, events are the Postgres outbox | README | `hyperme-sh/docs:public-bundle/deployment-scenarios.md` | `No Kafka service in the Compose file. Domain events are the Postgres outbox.` |
+| F89 | Outbox tables live in the owning service schema and the relay claims rows there | README | `hyperme-sh/docs:public-bundle/deployment-scenarios.md` | `The outbox tables live in the owning service's schema.` |
 | F90 | Infra README: Service Bus is a future option | README | `FyberLabs/infra:terraform/panopticon/README.md` | `Service Bus is a future option, not part of the initial production design.` |
-| F91 | Deployment doc: PostgreSQL is the event log and the self-hosted default | README | `private design archive:public-bundle/deployment-scenarios.md` | `The self-hosted default is PostgreSQL.` |
-| F92 | Deployment doc: acl-service has an optional Service Bus package path | README | `private design archive:public-bundle/deployment-scenarios.md` | `acl-service needs the` |
-| F93 | Older draft README: one logical database per service on Flexible Server (superseded — Plane owns Hypermesh DB) | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `One logical database per service` |
-| F94 | Prod launch database is private and non-HA | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `Start with a private, non-HA production Flexible Server.` |
-| F95 | Per-service pool limits must fit the server connection budget | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `Connection pools have explicit per-service limits` |
-| F96 | Prod RPO 4 hours and RTO 2 hours | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `recovery point objective (RPO) is **4 hours**` |
+| F91 | Deployment doc: PostgreSQL is the event log and the self-hosted default | README | `hyperme-sh/docs:public-bundle/deployment-scenarios.md` | `The self-hosted default is PostgreSQL.` |
+| F92 | Deployment doc: acl-service has an optional Service Bus package path | README | `hyperme-sh/docs:public-bundle/deployment-scenarios.md` | `acl-service needs the` |
+| F93 | Older draft README: one logical database per service on Flexible Server (superseded — Plane owns Hypermesh DB) | README | `hyperme-sh/docs:architecture/production-compute-and-edge.md` | `One logical database per service` |
+| F94 | Prod launch database is private and non-HA | README | `hyperme-sh/docs:architecture/production-compute-and-edge.md` | `Start with a private, non-HA production Flexible Server.` |
+| F95 | Per-service pool limits must fit the server connection budget | README | `hyperme-sh/docs:architecture/production-compute-and-edge.md` | `Connection pools have explicit per-service limits` |
+| F96 | Prod RPO 4 hours and RTO 2 hours | README | `hyperme-sh/docs:architecture/production-compute-and-edge.md` | `recovery point objective (RPO) is **4 hours**` |
 | F97 | Canonical HAProxy terminates TLS on :443 | config | `FyberLabs/infra:terraform/panopticon-test/files/canonical-haproxy.cfg` | `bind :443 ssl crt /etc/haproxy/certs/ alpn h2,http/1.1` |
 | F98 | Canonical HAProxy appends X-Forwarded-For and sets proto and port, no header strip | config | `FyberLabs/infra:terraform/panopticon-test/files/canonical-haproxy.cfg` | `http-request set-header X-Forwarded-Proto https` |
 | F99 | Canonical HAProxy backends are plain HTTP on loopback | config | `FyberLabs/infra:terraform/panopticon-test/files/canonical-haproxy.cfg` | `server cpedge 127.0.0.1:18000 check` |
-| F100 | No public Compose or Helm chart yet, generated manifest has no ingress | README | `private design archive:public-bundle/deployment-scenarios.md` | `It creates no ingress,` |
+| F100 | No public Compose or Helm chart yet, generated manifest has no ingress | README | `hyperme-sh/docs:public-bundle/deployment-scenarios.md` | `It creates no ingress,` |
 | F101 | coturn terminates its own TLS from ACME (named exception) | README | `FyberLabs/infra:terraform/panopticon-test/README.md` | `TLS from ACME` |
-| F102 | Monitoring list includes database saturation and oldest pending event | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `oldest pending event` |
+| F102 | Monitoring list includes database saturation and oldest pending event | README | `hyperme-sh/docs:architecture/production-compute-and-edge.md` | `oldest pending event` |
 | F103 | Cloudflare proxy terminates TLS for s3r.ch prod | config | `FyberLabs/infra:terraform/s3rch/main.tf` | `TLS at Cloudflare` |
 | F104 | Owner Compose services call each other over https with a private CA | config | `FyberLabs/infra:terraform/panopticon-test/owner-compose/compose.yaml` | `USER_SERVICE_URL: https://user:8000` |
 | F105 | s3r.ch TURN VM: SSH only from allowed CIDRs, other ports from the internet | config | `FyberLabs/infra:terraform/s3rch/turn_server.tf` | `TCP 22 var.turn_ssh_allowed_cidrs only` |
@@ -1171,28 +1171,28 @@ Paths use `owner/repo:path`. The snippet is a quoted fragment from the file that
 | F122 | A historical plane test copy under infra builds a Service Bus payment consumer. The plane source location was not read | code | `FyberLabs/infra:terraform/panopticon-test/owner-compose/historical/plane-tests/test_guard_background_work.py` | `build_service_bus_payment_consumer` |
 | F123 | payment-service access events use the Service Bus publisher type | code | `hyperme-sh/payment-service:src/payment_service/access_events.py` | `ServiceBusTenantEventPublisher` |
 | F124 | payment-service accounting API reads the Service Bus connection string | code | `hyperme-sh/payment-service:src/payment_service/accounting_api.py` | `AZURE_SERVICE_BUS_CONNECTION_STRING` |
-| F125 | Scale wiring doc: domain events stay on Service Bus | README | `private design archive:scale-wiring.md` | `Domain events stay Azure Service Bus` |
-| F126 | Control plane doc: production bus is Service Bus | README | `private design archive:panopticon-control-plane.md` | `Production bus is Service Bus` |
-| F127 | Analytics doc: phase 1 bus is Service Bus | README | `private design archive:analytics.md` | `Phase 1 bus is Azure Service Bus` |
-| F128 | Public control-plane doc: hosted plane bus is Service Bus Standard | README | `private design archive:public-bundle/control-plane.md` | `is Azure Service Bus Standard` |
-| F129 | Jobs and loaders doc lists Kafka for event types | README | `private design archive:jobs-and-loaders.md` | `` Eight `event_type`s on `controlplane.events.v1`. `` |
-| F130 | Router door doc names Service Bus with the product event bus | README | `private design archive:router-door.md` | `` Azure Monitor / Service Bus / existing `hypermesh.*` events `` |
-| F131 | Product design doc says core already has Kafka for events | README | `private design archive:product-design.md` | `` Kafka `controlplane.events.v1` `` |
-| F132 | Owner rule: do not pin running services to versions, SHAs or digests | README | `private design archive:AGENTS.md` | `Do not pin running services to versions, commit SHAs or image digests` |
+| F125 | Scale wiring doc: domain events stay on Service Bus | README | `hyperme-sh/docs:public-bundle/control-plane.md` | `Domain events stay Azure Service Bus` |
+| F126 | Control plane doc: production bus is Service Bus | README | `hyperme-sh/docs:public-bundle/control-plane.md` | `Production bus is Service Bus` |
+| F127 | Analytics doc: phase 1 bus is Service Bus | README | `hyperme-sh/docs:design/managed-telemetry-privacy.md` | `Phase 1 bus is Azure Service Bus` |
+| F128 | Public control-plane doc: hosted plane bus is Service Bus Standard | README | `hyperme-sh/docs:public-bundle/control-plane.md` | `is Azure Service Bus Standard` |
+| F129 | Jobs and loaders doc lists Kafka for event types | README | `hyperme-sh/docs:design/catalog-runners.md` | `` Eight `event_type`s on `controlplane.events.v1`. `` |
+| F130 | Router door doc names Service Bus with the product event bus | README | `hyperme-sh/docs:public-bundle/inference-gateway.md` | `` Azure Monitor / Service Bus / existing `hypermesh.*` events `` |
+| F131 | Product design doc says core already has Kafka for events | README | `hyperme-sh/docs:product/product-design.md` | `` Kafka `controlplane.events.v1` `` |
+| F132 | Owner rule: do not pin running services to versions, SHAs or digests | README | `FyberLabs/infra:AGENTS.md` | `Do not pin running services to versions, commit SHAs or image digests` |
 | F133 | Startup fixture scripts have a unit-test workflow | config | `FyberLabs/infra:.github/workflows/startup-identity-contracts.yml` | `python3 -m unittest discover -s scripts/startup-identity` |
 | F134 | Nightly integration batch: one daily run, one concurrency group, cancels a superseded run | config | `FyberLabs/infra:.github/workflows/nightly-integration.yml` | `cron: '23 6 * * *'` |
 | F135 | Nightly harness has its own unit and lint workflow | config | `FyberLabs/infra:.github/workflows/nightly-framework-tests.yml` | `python3 -m unittest discover -s scripts/nightly` |
-| F136 | Definition of done: the nightly batch is not a closing condition | README | `private design archive:definition-of-done.md` | `The nightly batch is not a closing condition.` |
-| F137 | One shared scheduler microservice is planned for conductor and visor | README | `private design archive:scheduler-future-leases-roadmap-2026-11-10.md` | `One scheduler microservice on hyperme.sh is shared by conductor and visor.` |
-| F138 | Neutral accounting design: opaque references and integer quantities | README | `private design archive:design/accounting-isolation.md` | `Open services exchange opaque accounting references and integer quantities.` |
+| F136 | Definition of done: the nightly batch is not a closing condition | README | `FyberLabs/infra:AGENTS.md` | `The nightly batch is not a closing condition.` |
+| F137 | One shared scheduler microservice is planned for conductor and visor | README | `hyperme-sh/docs:design/orchestrator-v1-agent-routing.md` | `One scheduler microservice on hyperme.sh is shared by conductor and visor.` |
+| F138 | Neutral accounting design: opaque references and integer quantities | README | `hyperme-sh/docs:design/accounting-isolation.md` | `Open services exchange opaque accounting references and integer quantities.` |
 | F139 | Spanopticon is templates for independently owned service planes | README | `hyperme-sh/spanopticon:README.md` | `Documentation and deployment templates for independently owned service planes.` |
 | F140 | Spanopticon README still describes a digest-supplied image | README | `hyperme-sh/spanopticon:README.md` | `an image you supply by immutable SHA-256 digest` |
 | F141 | Startup fixtures: infra owns configuration and fixture reset, not user records | issue | `FyberLabs/infra#882` | `Own only deployment configuration and fixture setup/readiness/reset, not application user records.` |
 | F142 | Dispatch index for the v0 owner slices and the nightly registration | issue | `FyberLabs/infra#921` | `Dispatch index for **42 owner slices**` |
-| F143 | Production roadmap gap 6: Ubuntu is outside the set for new images | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `Ubuntu is outside that set for new images added under this build.` |
-| F144 | Versioned roadmap: the generator still rejected tags at the audit | README | `private design archive:versioned-roadmap.md` | `still rejecting tags` |
+| F143 | Production roadmap gap 6: Ubuntu is outside the set for new images | README | `hyperme-sh/docs:architecture/production-compute-and-edge.md` | `Ubuntu is outside that set for new images added under this build.` |
+| F144 | Versioned roadmap: the generator still rejected tags at the audit | README | `hyperme-sh/docs:planning/roadmap.md` | `still rejecting tags` |
 | F145 | Spanopticon generator change accepts explicit tags in the configured registry | issue | `hyperme-sh/spanopticon#74` | `The active generator accepts explicit tags only in the configured registry/repository` |
-| F146 | Production roadmap gap 4: renter HTTPS terminates on Azure | README | `private design archive:prod-infra-buildout-roadmap-2026-11-05.md` | `Renter HTTPS terminates on Azure.` |
+| F146 | Production roadmap gap 4: renter HTTPS terminates on Azure | README | `hyperme-sh/docs:architecture/production-compute-and-edge.md` | `Renter HTTPS terminates on Azure.` |
 | F147 | payment-service creates payout obligations and allocations from a delivered plane lease-outcome event, in one transaction | code | `hyperme-sh/payment-service:src/payment_service/obligations.py` | `Payment-owned obligation accounting from authenticated plane outcome facts.` |
 | F148 | HTTP inbox that applies the relayed plane lease outcome, answering after commit | code | `hyperme-sh/payment-service:src/payment_service/outcome_api.py` | `@router.post("/payments/internal/lease-outcomes"` |
 | F149 | Deposit success is committed in the transaction and the event goes to the owner-local outbox | code | `hyperme-sh/payment-service:src/payment_service/deposit_outbox.py` | `Deposit success is always transactional; optional Service Bus delivery follows.` |
@@ -1226,7 +1226,7 @@ Depth key: **A** README, file tree and at least one code or config file read. **
 | hyperme-sh/hypermesh-pricing, hypermesh-orchestrator, hypermesh-conductor | B | pricing and routing |
 | hyperme-sh/controlplane-portal | B | portal and deploy README |
 | hyperme-sh/hypermesh-cli | B | client |
-| private design archive | A | AGENTS.md, the voice check script, spine stub, roadmaps, payments, scheduler, accounting, staged promotion and definition-of-done pages read |
+| hyperme-sh/docs | A | Public architecture, payments, deployment, accounting design, and planning pages read for this audit |
 | hyperme-sh/spanopticon | B | README, `docs/architecture.md`, `docs/runtime-contract.md` and the minimum profile read. Generator and service source not read |
 | hyperme-sh/hypermesh | B | tree and README read, not mapped to a runtime service in this pass |
 | hyperme-sh/verification | C | read through quotes in other docs |
@@ -1270,7 +1270,7 @@ Dispatch index: [FyberLabs/infra#921](https://github.com/FyberLabs/infra/issues/
 7. coturn hardening (M14, named exception): host firewall behind the NSG, quota and bandwidth limits, no public admin port, certbot port 80 only in renewal windows, the s3r.ch TURN host in the patching lane, and a credential lifetime and rotation step. Filed: [infra #936](https://github.com/FyberLabs/infra/issues/936). It does not reopen the closed NSG inventory issue (#215).
 7a. One TLS edge per profile (section 3.1): HAProxy in the Compose bundle and the planned Helm chart (F100), remove per-service TLS in owner Compose (F36), move portal.test behind HAProxy (F39), delete the legacy HAProxy config (F80). Filed: [infra #938](https://github.com/FyberLabs/infra/issues/938).
 8. HAProxy forwarded headers: replace client-supplied `X-Forwarded-For`, `X-Forwarded-Host` and `X-Real-IP` from the connection, and add a trusted-proxy rule in services (F98, M13). Do not strip `X-Tenant-ID`: callers such as s3r.ch send it on purpose and the edge matches it to the credential's tenant (F01). Filed: [infra #937](https://github.com/FyberLabs/infra/issues/937).
-9. Fyber prod origin lock: restrict the hyperme.sh app to Cloudflare once its DNS record is proxied (F38). Filed: [infra #939](https://github.com/FyberLabs/infra/issues/939). Still unfiled: verify the s3r.ch header condition (F37; [infra #741](https://github.com/FyberLabs/infra/issues/741) is closed, so this is unfiled) and write the same lock for the Container Apps prod plane (section 6, Proposed). Decide the Cloudflare question for the gateway chat hostname (F146).
+9. Fyber prod HTTP origin restriction: restrict the hyperme.sh app to Cloudflare once its DNS record is proxied (F38). Filed: [infra #939](https://github.com/FyberLabs/infra/issues/939). Still unfiled: verify the s3r.ch header condition (F37; [infra #741](https://github.com/FyberLabs/infra/issues/741) is closed, so this is unfiled) and write the same restriction for the Container Apps prod plane (section 6, Proposed). Decide the Cloudflare question for the gateway chat hostname (F146).
 10. Ticket and key custody: move toward verify-only keys at the gateway (asymmetric signing is one option; algorithm is not fixed in the [v0+ design paper](v0-plus-design-paper.md)). Remove the legacy shared symmetric ticket key ([ticket#36](https://github.com/hyperme-sh/ticket/issues/36), [gateway#109](https://github.com/hyperme-sh/gateway/issues/109), [plane#346](https://github.com/hyperme-sh/plane/issues/346)). Older draft text mandated Ed25519-only with no overlap; treat that as superseded. Move the signing key and the gateway WireGuard key out of env and the plane database into Key Vault references (H1). Filed: [plane #96](https://github.com/hyperme-sh/hypermesh-plane/issues/96).
 11. Move verbs, safety, ledger, closure, history and training code out of the gateway process (H2, section 8.1). Unfiled.
 12. Run the payment-service background loops in a separate worker process and add contract tests for Stripe webhook dedupe and the plane settle call (H6). Filed: [payment-service #69](https://github.com/hyperme-sh/payment-service/issues/69), [payment-service #70](https://github.com/hyperme-sh/payment-service/issues/70).
@@ -1291,7 +1291,7 @@ Linked prior findings: [infra #921](https://github.com/FyberLabs/infra/issues/92
 
 ## 13. Planned work from the docs (Proposed)
 
-This section draws work that the design pages and open issues describe and the code does not yet have. Everything here is Proposed unless a row says it exists. Sources are the design pages in private design archive, the dispatch index [infra #921](https://github.com/FyberLabs/infra/issues/921) and the linked owner issues. Nothing here is a requirement of this file.
+This section draws work that the design pages and open issues describe and the code does not yet have. Everything here is Proposed unless a row says it exists. Sources are the design pages in hyperme-sh/docs, the dispatch index [infra #921](https://github.com/FyberLabs/infra/issues/921) and the linked owner issues. Nothing here is a requirement of this file.
 
 ### 13.1 Staged production promotion, daily tags and flags
 
@@ -1321,7 +1321,7 @@ flowchart LR
 | Spanopticon prod mechanism | Container Apps revision traffic weights, one rollout for all hosted tenants | infra #846 |
 | Flags and A/B | OpenFeature SDK with a self-hosted GrowthBook provider, sticky assignment that ignores which colour served the request, first-party pseudonymous events | [infra #845](https://github.com/FyberLabs/infra/issues/845), [s3r.ch #337](https://github.com/FyberLabs/s3r.ch/issues/337), [hypermesh #66](https://github.com/hyperme-sh/hypermesh/issues/66), [portal #98](https://github.com/hyperme-sh/controlplane-portal/issues/98) |
 
-Fragility this exposes: the canary signal comes from Azure Monitor queries, not from events (F68). The reconciler and every future colour must keep the origin lock (section 6). Release selection by digest in the production roadmap conflicts with the channel rule (D23). Several static sites deploy production on every merge today (D26).
+Fragility this exposes: the canary signal comes from Azure Monitor queries, not from events (F68). The reconciler and every future colour must keep the HTTP origin restriction (section 6). Release selection by digest in the production roadmap conflicts with the channel rule (D23). Several static sites deploy production on every merge today (D26).
 
 ### 13.2 Production startup fixtures
 
@@ -1375,7 +1375,7 @@ This is the intended single meter for the five metering writers in section 7. Th
 
 ### 13.5 Service channels
 
-TEST services follow a moving channel and take independent compatible patches. Exact versions and digests identify downloadable bundles and verification records, not running services (F132, F144).
+TEST services follow a moving channel and take independent compatible patches. Downloadable bundles are identified by tags; an optional digest is provenance only and does not select what runs (F132, F144).
 
 | Slice | State in the dispatch index | Issue |
 |---|---|---|

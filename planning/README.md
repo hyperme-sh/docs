@@ -1,7 +1,7 @@
 # Planning and roadmaps
 
-Delivery sequencing for Hypermesh. These documents describe product increments
-(v0, v1, v2), not individual package tags or publication authority.
+Delivery horizons for Hypermesh (v0, v1, post-v1) describe product increments,
+not individual package tags or publication authority.
 
 Standing release and deploy rules are in
 [FyberLabs/infra `AGENTS.md`](https://github.com/FyberLabs/infra/blob/main/AGENTS.md).
@@ -12,13 +12,10 @@ Current architecture limits and v0 cuts are in the
 
 | Document | Purpose |
 | --- | --- |
-| [versioned-roadmap.md](versioned-roadmap.md) | Current v0/v1/v2 delivery sequencing and implementation queue |
-| [roadmap-v0-2026-09-28.md](roadmap-v0-2026-09-28.md) | v0 work packages and phases (extends the version story) |
-| [roadmap.md](roadmap.md) | Historical version story (background; sequencing defers to versioned roadmap) |
+| [roadmap.md](roadmap.md) | Customer-facing feature list by horizon (v0, v1, post-v1) |
 
-Detailed acceptance and issue links inside the versioned roadmap point at
-service repositories and FyberLabs/infra. They are maintained for engineering
-visibility and may be revised without a full public rewrite.
+Issue-level status and acceptance tests are maintained in each owning service
+repository and in FyberLabs/infra for platform work.
 
 ## Related design
 
