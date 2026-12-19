@@ -13,10 +13,18 @@ REQUIRED_COLUMNS = ["Feature ID", "Horizon", "Feature", "Status", "Owning Repo",
 HORIZONS = {"v0", "v1", "post-v1"}
 STATUSES = {"planned", "in-progress", "shipped", "parked"}
 FEATURE_ID = re.compile(r"^[A-Z]{2,5}-\d{3}$")
+_DATE_IN_TEXT = r"\b20\d{2}-\d{2}\b"
+_INTERNAL_TERMS = (
+    r"\block\b|frozen|Codex|Soft Soft|Greenlight|Sign-off|hypermesh-docs"
+)
+_MARKUP = r"```|^\s*[-*]\s"
+FORBIDDEN_IN_PROSE = re.compile(
+    rf"({_INTERNAL_TERMS}|{_DATE_IN_TEXT}|{_MARKUP})",
+    re.IGNORECASE | re.MULTILINE,
+)
 FORBIDDEN_IN_FEATURE = re.compile(
-    r"(\block\b|frozen|Codex|Soft Soft|Greenlight|Sign-off|hypermesh-docs|2026-|#\d+)"
-    r"|```|^\s*[-*]\s",
-    re.IGNORECASE,
+    rf"({_INTERNAL_TERMS}|{_DATE_IN_TEXT}|#\d+|{_MARKUP})",
+    re.IGNORECASE | re.MULTILINE,
 )
 TABLE_ROW = re.compile(r"^\|(.+)\|\s*$")
 
@@ -37,10 +45,14 @@ def main() -> int:
             in_table = True
             table_lines.append(stripped)
         else:
-            if in_table and stripped == "":
-                in_table = False
-            if not in_table and stripped:
+            in_table = False
+            if stripped:
                 non_table.append(stripped)
+
+    errors: list[str] = []
+    for prose in non_table:
+        if FORBIDDEN_IN_PROSE.search(prose):
+            errors.append(f"Intro line contains disallowed internal terms or markup: {prose!r}")
 
     if len(non_table) > 20:
         print(
@@ -62,7 +74,6 @@ def main() -> int:
         print("Found:", header_cells, file=sys.stderr)
         return 1
 
-    errors: list[str] = []
     seen_ids: dict[str, int] = {}
     data_rows = [r for r in table_lines[2:] if not re.match(r"^\|[-:\s|]+\|$", r)]
 
