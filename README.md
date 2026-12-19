@@ -1,1 +1,29 @@
-# docs
+# Hypermesh public docs
+
+Public design and operator documentation for [Hypermesh](https://hyperme.sh).
+
+**Operating rules** for Fyber engineering are maintained in
+[FyberLabs/infra `AGENTS.md`](https://github.com/FyberLabs/infra/blob/main/AGENTS.md).
+This repository describes product design and how to use Hypermesh; it is not
+the rules home. If a design document disagrees with infra `AGENTS.md`, the rule
+governs operation until both are aligned.
+
+## Start here
+
+| Topic | Where |
+| --- | --- |
+| How Hypermesh works (products, certification, pricing concepts) | [public-bundle/product.md](public-bundle/product.md) |
+| Control plane API, gateway, hosts, payments, deployment | [public-bundle/README.md](public-bundle/README.md) |
+| Current design determinations and temporary v0 limits (not rules) | [design/v0-plus-design-paper.md](design/v0-plus-design-paper.md) |
+| Production compute and edge shape | [architecture/production-compute-and-edge.md](architecture/production-compute-and-edge.md) |
+| Service map and data flows (draft architecture) | [design/hypermesh-architecture-v0.md](design/hypermesh-architecture-v0.md) |
+| Delivery roadmaps and version story | [planning/README.md](planning/README.md) |
+| Product definitions (Your Model, Full Model) | product/ |
+
+## Related repositories
+
+| Repository | Role |
+| --- | --- |
+| [Spanopticon](https://github.com/hyperme-sh/spanopticon) | Plane templates and the manifest generator. |
+| [FyberLabs/infra](https://github.com/FyberLabs/infra) | Infrastructure, fixtures, and operating rules. |
+| Each Hypermesh service repository | Code, package version, and service README. |
