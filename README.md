@@ -17,7 +17,7 @@ governs operation until both are aligned.
 | Current design determinations and temporary v0 limits (not rules) | [design/v0-plus-design-paper.md](design/v0-plus-design-paper.md) |
 | Production compute and edge shape | [architecture/production-compute-and-edge.md](architecture/production-compute-and-edge.md) |
 | Service map and data flows (draft architecture) | [design/hypermesh-architecture-v0.md](design/hypermesh-architecture-v0.md) |
-| Delivery roadmaps and version story | [planning/README.md](planning/README.md) |
+| Public feature roadmap (v0, v1, post-v1) | [planning/roadmap.md](planning/roadmap.md) |
 | Product definitions (Your Model, Full Model) | product/ |
 
 ## Related repositories

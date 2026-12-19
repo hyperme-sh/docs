@@ -7,7 +7,7 @@ Does not replace: [payments.md](../public-bundle/payments.md), [customer-interfa
 
 Shared primitive kit. Audience adapters. Products pick adapters.
 
-Updated 2026-09-27: Hypermesh launch pays in USDC on Base. The renter's SIWE-bound address is the onramp destination, paying address, and refund address; portal login stays Keycloak. design/payments-usdc-onramp.md. The earlier line "the first dollar is cards" now applies to the test plane only.
+Updated for v0: launch leases pay in USD through Stripe; portal login stays Keycloak. Wallet-first SIWE and stablecoin pay-in are post-v0 options documented in [payments-connect-fiat](../design/payments-connect-fiat.md).
 
 ## Kit
 
@@ -25,11 +25,11 @@ Four primitives. Products pick adapters. They do not share a screen.
 
 | Who | How |
 |---|---|
-| s3r.ch | **Wallet first:** SIWE is primary login (`FyberLabs/s3r.ch` `lib/identity/`). **OAuth backup:** same Panopticon Keycloak realm and brokers as Hypermesh (Microsoft Entra, GitHub, Google). Link `sub` ↔ checksummed address; Gun / forum owner stays the address. Not coded yet — [s3r.ch oauth-idp.md](https://github.com/FyberLabs/s3r.ch/blob/master/docs/oauth-idp.md). |
-| Hypermesh portal humans | Keep Panopticon Keycloak OIDC. SIWE is the later wallet door, linked to the same user. |
-| Hypermesh CLI / visor humans | Native-app OAuth against Panopticon Keycloak. Refresh token in the OS keychain. [customer-interfaces.md](customer-interfaces.md). |
+| s3r.ch | **Wallet first:** SIWE is primary login (`FyberLabs/s3r.ch` `lib/identity/`). **OAuth backup:** same Hypermesh Keycloak realm and brokers (Microsoft Entra, GitHub, Google). Link `sub` ↔ checksummed address; Gun / forum owner stays the address. Not coded yet — [s3r.ch oauth-idp.md](https://github.com/FyberLabs/s3r.ch/blob/master/docs/oauth-idp.md). |
+| Hypermesh portal humans | Keycloak OIDC. SIWE is the later wallet door, linked to the same user. |
+| Hypermesh CLI / visor humans | Native-app OAuth against Keycloak. Refresh token in the OS keychain. [customer-interfaces.md](customer-interfaces.md). |
 | Hypermesh agents / scripts | API key. |
-| Visor orchestrator → leased model | Caller key forwarded; model has no IdP. design/agent-login-flow.md. |
+| Visor orchestrator → leased model | Caller key forwarded; model has no IdP. [Squad agent workers](../design/squad-agent-workers.md). |
 | Hypermesh hosts | `device_secret`. Host path. |
 | Corp (Odoo, GitLab, agent-portal NextAuth/B2C) | Entra. Out of this kit. |
 

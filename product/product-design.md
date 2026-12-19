@@ -175,10 +175,10 @@ The site's plan to become the certification authority for Helium and io.net is a
 
 ## Stack
 
-Control plane is Panopticon. Design: panopticon-control-plane.md.
+The control plane is a Spanopticon service plane: see [control plane](../public-bundle/control-plane.md) and [planes](../public-bundle/planes.md).
 
-- Product service: `products/hypermesh/` on [FyberLabs/panopticon](https://github.com/FyberLabs/panopticon). Folder and package are `hypermesh` / `hypermesh_service`.
-- Core already has Keycloak, users/orgs, ACL, Stripe payments (payment-service), API keys, and the `controlplane.events.v1` event envelope through per-service outboxes.
+- Plane runtime lives in [hyperme-sh/hypermesh-plane](https://github.com/hyperme-sh/hypermesh-plane) (`hypermesh_service`).
+- Core services include Keycloak, users and organizations, ACL, Stripe payments (payment-service), API keys, and per-service outbox events relayed over HTTP.
 - Host agent (proposed Go) stays out of that repo. It enrolls, heartbeats, runs the host-certification suite, applies the tunnel.
 - Tunnel: WireGuard or equivalent. Control plane allocates, agent applies.
 - Lease pay: USD through Stripe, Fyber Labs merchant of record. Host payout: a USD Connect transfer after a green certification window creates the entitlement (`fiat_bank`). The bank payout is weekly on the Connect schedule, with no minimum. USDC host payouts are after v0. Record `payout.due` even if the transfer is later.
@@ -219,13 +219,13 @@ Keep as proposed, labeled proposed:
 3. Product 1 hourly. Product 2 tokens plus loaded-hour minimum.
 4. We define and schedule tests. The host agent runs them. No quorum at launch.
 5. First paid renter is product 2 on the AGX Orin we own.
-6. Control plane is Panopticon `products/hypermesh`. One marketplace tenant. panopticon-control-plane.md.
+6. Control plane is the Hypermesh plane on Spanopticon templates. One marketplace tenant. [control-plane.md](../public-bundle/control-plane.md).
 
 Overturn any of these in chat and this list updates.
 
 ## Next
 
-Product, payment, and Panopticon mapping are good enough to build the product service against.
+Product and payment mapping are good enough to build the plane service against.
 
 Still later (other files):
 
@@ -235,7 +235,7 @@ Still needed as docs:
 
 - Certification spec for hardware and for loaded models
 - Lease protocol (offer, accept, settle, dispute) at the wire level
-- Host agent implementation (contract is in the Panopticon doc)
+- Host agent implementation (contract is in [hosts.md](../public-bundle/hosts.md))
 - Soak numbers from the AGX Orin we own
 
-Until those exist, build against this file, [models.md](hardware-classes.md), [payments.md](../public-bundle/payments.md), and panopticon-control-plane.md.
+Until those exist, build against this file, [hardware-classes.md](hardware-classes.md), [payments.md](../public-bundle/payments.md), and [control-plane.md](../public-bundle/control-plane.md).

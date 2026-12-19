@@ -2,7 +2,7 @@
 
 Updated 2026-12-17
 
-Parent: [versioned-roadmap.md](../planning/versioned-roadmap.md), [Squad agent workers](squad-agent-workers.md), [Conductor remote-agent ingress](https://github.com/hyperme-sh/hypermesh-conductor/blob/main/docs/remote-agent-prompt-ingress.md).
+Parent: [roadmap.md](../planning/roadmap.md), [Squad agent workers](squad-agent-workers.md), [Conductor remote-agent ingress](https://github.com/hyperme-sh/hypermesh-conductor/blob/main/docs/remote-agent-prompt-ingress.md).
 
 ## Relationship to older notes
 
@@ -53,7 +53,7 @@ Older text implied the orchestrator owned host-market **pricing and timing**, v1
 | Source | Was | v1 truth |
 | --- | --- | --- |
 | Older private orchestrator operations notes | Host-market pricing and timing | Capacity placement and lease/ticket preparation only |
-| [versioned-roadmap.md](../planning/versioned-roadmap.md) (v1 table) | Orchestrator as a rule-set client with server-side price caps | Rule sets and price caps belong to the **scheduler** and Conductor policy; orchestrator v1 is placement-only |
+| Prior v1 queue notes (retired narrative roadmap) | Orchestrator as a rule-set client with server-side price caps | Rule sets and price caps belong to the **scheduler** and Conductor policy; orchestrator v1 is placement-only |
 
 ## Vertical slices
 
