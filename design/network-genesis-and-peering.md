@@ -80,9 +80,8 @@ keys remain authoritative.
 All signature envelopes are **algorithm-agile**:
 
 - Every envelope carries an `alg` tag; verifiers reject unknown algorithms.
-- Minimum security strength is **256-bit** classical equivalence.
-- Default signing is **ES384**; **ES256** is used where WebCrypto or wallet
-  stacks require it.
+- Minimum key size is **256-bit** (**ES384** default; **ES256** where WebCrypto
+  or wallet stacks require it).
 - A **`coSig` extension hook** reserves hybrid post-quantum co-signing (for
   example ML-DSA alongside ECDSA) without changing `NetworkId` or peering grant
   keys.
@@ -179,7 +178,7 @@ Deliver in dependency order. Sizes are engineering scope (see
 | 4 | M | [hyperme-sh/plane](https://github.com/hyperme-sh/plane) | Peering record persistence, admission checks on `(tenant_id, peer_network_id)`, and bundled operator peering CLI. |
 | 5 | M | [hyperme-sh/controlplane-portal](https://github.com/hyperme-sh/controlplane-portal) | Admin peering UI reading and writing the same signed artifacts as the CLI. |
 | 6 | M | [FyberLabs/s3r.ch](https://github.com/FyberLabs/s3r.ch) | Browser-only genesis, GunDB namespace partitioning, IndexedDB monotonic floors, and fork-freeze behavior. |
-| 7 | M | [hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon) + [hyperme-sh/docs](https://github.com/hyperme-sh/docs) + [hypermesh-contract-authority](https://github.com/hyperme-sh/hypermesh-contract-authority) | Integration lane green on `main`, public docs aligned, and contract-authority hooks where durable peering attestations are required. |
+| 7 | M | [hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon) + [hyperme-sh/docs](https://github.com/hyperme-sh/docs) + [hyperme-sh/contract-authority](https://github.com/hyperme-sh/contract-authority) | Integration lane green on `main`, public docs aligned, and contract-authority hooks where durable peering attestations are required. |
 
 A slice is complete when contract tests pass and the relevant Spanopticon
 integration scenario is green on `main`.
