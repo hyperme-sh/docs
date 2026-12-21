@@ -1,8 +1,8 @@
 # Hypermesh public roadmap
 
-This table lists customer-facing capabilities we are working toward. **v0** finishes core Azure production deployment, payments, and service stability so a renter can pay for and use a certified model on real hardware. **v1** adds scheduling, fleet policy, and multi-agent workflows once the foundation is live. **post-v1** items stay parked until user feedback or new services justify them.
+This table lists customer-facing capabilities we are working toward. **v0** finishes core Azure production deployment, payments, and service stability so a renter can pay for and use a certified model on real hardware. **pre-v1** covers hardening and release automation that lands after the v0 bar but before v1 scheduling depth. **v1** adds scheduling, fleet policy, and multi-agent workflows once the foundation is live. **post-v1** items stay parked until user feedback or new services justify them.
 
-Detailed discovery, acceptance tests, and issue status live in each **owning repository** (linked in the table) and in the design pages under `design/` and `public-bundle/`.
+Sizing, priorities, and vertical-slice conventions are in [sizing-and-slices.md](sizing-and-slices.md). Detailed discovery, acceptance tests, and issue status live in each **owning repository** (linked in the table) and in the design pages under `design/` and `public-bundle/`.
 
 Horizons are product increments, not individual container tags. Standing deploy rules for Fyber engineering are in [FyberLabs/infra AGENTS.md](https://github.com/FyberLabs/infra/blob/main/AGENTS.md).
 
@@ -12,32 +12,32 @@ Horizons are product increments, not individual container tags. Standing deploy 
 | HM-002 | v0 | Unified edge scaling unit: HAProxy, coturn, and gateway behind Cloudflare for public HTTPS. | in-progress | FyberLabs/infra | [architecture/production-compute-and-edge.md](../architecture/production-compute-and-edge.md) |
 | HM-003 | v0 | USD card lease checkout through Stripe Connect with idempotent payment commits. | in-progress | hyperme-sh/payment-service | [public-bundle/payments.md](../public-bundle/payments.md) |
 | HM-004 | v0 | Per-service Postgres outbox and HTTP relay replace shared Kafka or Service Bus paths. | in-progress | hyperme-sh/controlplane-events | [design/hypermesh-architecture-v0.md](../design/hypermesh-architecture-v0.md) |
-| HM-005 | v0 | Production startup fixtures: deterministic orgs, identity grants, and safe reset. | planned | FyberLabs/infra | https://github.com/FyberLabs/infra/issues/882 |
+| HM-005 | v0 | Production startup fixtures: deterministic orgs, identity grants, and safe reset. | shipped | FyberLabs/infra | [public-bundle/deployment-scenarios.md](../public-bundle/deployment-scenarios.md) |
 | HM-006 | v0 | Service channel image tags for deploys; bundles verified by tag with optional digest provenance. | in-progress | hyperme-sh/spanopticon | [design/v0-plus-design-paper.md](../design/v0-plus-design-paper.md) |
 | HM-007 | v0 | s3r.ch sign-in: SEA identity, wallet login, and configured identity providers. | in-progress | FyberLabs/s3r.ch | [design/v0-plus-design-paper.md](../design/v0-plus-design-paper.md) |
-| HM-008 | v0 | Host enrollment, heartbeat, certification suite, and WireGuard tunnel apply. | in-progress | hyperme-sh/hypermesh-host | [public-bundle/hosts.md](../public-bundle/hosts.md) |
-| HM-009 | v0 | Paid inference through the gateway with lease tickets, safety policy, and usage reporting. | in-progress | hyperme-sh/hypermesh-gateway | [public-bundle/inference-gateway.md](../public-bundle/inference-gateway.md) |
+| HM-008 | v0 | Host enrollment, heartbeat, certification suite, and WireGuard tunnel apply. | in-progress | hyperme-sh/host | [public-bundle/hosts.md](../public-bundle/hosts.md) |
+| HM-009 | v0 | Paid inference through the gateway with lease tickets, safety policy, and usage reporting. | in-progress | hyperme-sh/gateway | [public-bundle/inference-gateway.md](../public-bundle/inference-gateway.md) |
 | HM-010 | v0 | Plane lease lifecycle from offer through outcome and host payout entitlement. | in-progress | hyperme-sh/plane | [public-bundle/product.md](../public-bundle/product.md) |
 | HM-011 | v0 | Self-hosted Spanopticon compute profile an independent operator can install. | in-progress | hyperme-sh/spanopticon | [public-bundle/deployment-scenarios.md](../public-bundle/deployment-scenarios.md) |
-| HM-012 | v0 | Portal pay button, lease return flow, and operator-facing status. | planned | hyperme-sh/controlplane-portal | https://github.com/hyperme-sh/controlplane-portal/issues/93 |
-| HM-013 | v0 | Sanitized host crash reporting with local consent; no raw uploads by default. | in-progress | hyperme-sh/hypermesh-host | [design/managed-telemetry-privacy.md](../design/managed-telemetry-privacy.md) |
+| HM-012 | v0 | Portal pay button, lease return flow, and operator-facing status. | in-progress | hyperme-sh/controlplane-portal | https://github.com/hyperme-sh/controlplane-portal/issues/240 |
+| HM-013 | v0 | Sanitized host crash reporting with local consent; no raw uploads by default. | in-progress | hyperme-sh/host | [design/managed-telemetry-privacy.md](../design/managed-telemetry-privacy.md) |
 | HM-014 | v0 | Catalog runner registry: approved runtime images per host class and model variant. | planned | hyperme-sh/plane | [design/catalog-runners.md](../design/catalog-runners.md) |
-| HM-015 | v0 | Neutral accounting library and hosted payment adapter split for open-source consumers. | planned | hyperme-sh/controlplane-billing | [design/accounting-isolation.md](../design/accounting-isolation.md) |
-| HM-016 | v0 | Cloudflare-only HTTP origins for Fyber production apps behind the edge unit. | in-progress | FyberLabs/infra | https://github.com/FyberLabs/infra/issues/741 |
+| HM-015 | v0 | Neutral accounting library and hosted payment adapter split for open-source consumers. | in-progress | hyperme-sh/controlplane-billing | [design/accounting-isolation.md](../design/accounting-isolation.md) |
+| HM-016 | v0 | Cloudflare-only HTTP origins for Fyber production apps behind the edge unit. | in-progress | FyberLabs/infra | [architecture/production-compute-and-edge.md](../architecture/production-compute-and-edge.md) |
 | HM-017 | v0 | Contact verification and onboarding risk checks with isolated Postgres. | in-progress | hyperme-sh/verification | [public-bundle/control-plane.md](../public-bundle/control-plane.md) |
 | HM-018 | v0 | Nightly integration scenarios registered against main without manual reruns. | in-progress | hyperme-sh/spanopticon | [architecture/delivery-shapes.md](../architecture/delivery-shapes.md) |
 | HM-019 | v0 | Full Model and Your Model certification on AGX and NX classes we have soaked. | planned | hyperme-sh/plane | [product/full-model.md](../product/full-model.md) |
 | HM-020 | v0 | Honest marketing site aligned to measured hardware and catalog claims. | planned | hyperme-sh/docs | [product/product-design.md](../product/product-design.md) |
-| HM-021 | v1 | Durable scheduler queue with exact-time and recurring reservation windows. | planned | hyperme-sh/hypermesh-orchestrator | https://github.com/hyperme-sh/hypermesh-orchestrator/issues/475 |
-| HM-022 | v1 | Orchestrator v1 placement API for remote agents on hosts or cloud workers. | planned | hyperme-sh/hypermesh-orchestrator | [design/orchestrator-v1-agent-routing.md](../design/orchestrator-v1-agent-routing.md) |
-| HM-023 | v1 | Squad-owned multi-agent task handoffs and shared leases on user keys. | planned | hyperme-sh/hypermesh-conductor | [design/squad-agent-workers.md](../design/squad-agent-workers.md) |
+| HM-021 | v1 | Durable scheduler queue with exact-time and recurring reservation windows. | planned | hyperme-sh/orchestrator | [design/scheduler-future-leases.md](../design/scheduler-future-leases.md) |
+| HM-022 | v1 | Orchestrator v1 placement API for remote agents on hosts or cloud workers. | planned | hyperme-sh/orchestrator | [design/orchestrator-v1-agent-routing.md](../design/orchestrator-v1-agent-routing.md) |
+| HM-023 | v1 | Squad-owned multi-agent task handoffs and shared leases on user keys. | planned | hyperme-sh/conductor | [design/squad-agent-workers.md](../design/squad-agent-workers.md) |
 | HM-024 | v1 | Multi-plane peer grants so renters can lease hosts on another plane. | planned | hyperme-sh/plane | https://github.com/hyperme-sh/plane/issues/1 |
-| HM-025 | v1 | Fleet class and network policies for Jetson, Strix Halo, and Mac hosts. | planned | hyperme-sh/hypermesh-host | [product/hardware-classes.md](../product/hardware-classes.md) |
-| HM-026 | v1 | Direct external inference using organization credentials and provider billing. | parked | hyperme-sh/hypermesh-conductor | — |
-| HM-027 | v1 | Visor companion nest with isolated desktops for up to four agents. | planned | hyperme-sh/hypermesh-visor | https://github.com/hyperme-sh/hypermesh-visor/issues/88 |
-| HM-028 | v1 | Production canary and blue-green rollouts with automatic rollback signals. | planned | FyberLabs/infra | https://github.com/FyberLabs/infra/issues/949 |
-| HM-029 | v1 | Settlement meters and prepaid allocation tied to signed lease contracts. | planned | hyperme-sh/payment-service | https://github.com/hyperme-sh/payment-service/issues/74 |
-| HM-030 | v1 | Rule-set clients for Conductor and Visor with server-side spend caps. | planned | hyperme-sh/hypermesh-conductor | [design/orchestrator-v1-agent-routing.md](../design/orchestrator-v1-agent-routing.md) |
+| HM-025 | v1 | Fleet class and network policies for Jetson, Strix Halo, and Mac hosts. | planned | hyperme-sh/host | [product/hardware-classes.md](../product/hardware-classes.md) |
+| HM-026 | v1 | Direct external inference using organization credentials and provider billing. | parked | hyperme-sh/conductor | — |
+| HM-027 | v1 | Visor companion nest with isolated desktops for up to four agents. | planned | hyperme-sh/visor | [design/rnd-backlog.md](../design/rnd-backlog.md#visor-companion-nest) |
+| HM-028 | pre-v1 | Production canary and blue-green rollouts with automatic rollback signals. | parked | FyberLabs/infra | [design/v0-plus-design-paper.md](../design/v0-plus-design-paper.md#t5-canary-and-bluegreen) |
+| HM-029 | v1 | Settlement meters and prepaid allocation tied to signed lease contracts. | in-progress | hyperme-sh/payment-service | [design/rnd-backlog.md](../design/rnd-backlog.md) |
+| HM-030 | v1 | Rule-set clients for Conductor and Visor with server-side spend caps. | planned | hyperme-sh/conductor | [design/orchestrator-v1-agent-routing.md](../design/orchestrator-v1-agent-routing.md) |
 | HM-031 | post-v1 | Stablecoin renter pay-in and on-ramp after USD v0 is stable. | parked | hyperme-sh/payment-service | [design/payments-connect-fiat.md](../design/payments-connect-fiat.md) |
 | HM-032 | post-v1 | USDC host payouts where Stripe enables the payout environment. | parked | hyperme-sh/payment-service | [public-bundle/payments.md](../public-bundle/payments.md) |
 | HM-033 | post-v1 | Public bot rental after paid inference leases are proven in production. | parked | hyperme-sh/docs | [product/product-design.md](../product/product-design.md) |
@@ -48,3 +48,6 @@ Horizons are product increments, not individual container tags. Standing deploy 
 | HM-038 | post-v1 | Embodied hardware leases and robotics pivot beyond inference-only v0. | parked | hyperme-sh/docs | — |
 | HM-039 | post-v1 | Model sizing UI that recommends catalog models per host class. | parked | hyperme-sh/plane | — |
 | HM-040 | post-v1 | Kickstarter or Seeed fulfillment bundles after cloneable AGX images exist. | parked | hyperme-sh/docs | — |
+| HM-041 | v0 | Plane data-boundary consolidation: shared service persistence behind Plane APIs and migrations. | in-progress | hyperme-sh/plane | [architecture/delivery-shapes.md](../architecture/delivery-shapes.md) |
+| HM-042 | v0 | Automated release tagging and semver container promotion across service repositories. | in-progress | FyberLabs/infra | https://github.com/FyberLabs/infra/issues/4997 |
+| HM-043 | v0 | Trusted model packaging and supervised local inference runtimes for catalog pulls. | planned | hyperme-sh/host | [design/rnd-backlog.md](../design/rnd-backlog.md) |
