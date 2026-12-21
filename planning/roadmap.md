@@ -17,21 +17,21 @@ Horizons are product increments, not individual container tags. Standing deploy 
 | HM-007 | v0 | s3r.ch sign-in: SEA identity, wallet login, and configured identity providers. | in-progress | FyberLabs/s3r.ch | [design/v0-plus-design-paper.md](../design/v0-plus-design-paper.md) |
 | HM-008 | v0 | Host enrollment, heartbeat, certification suite, and WireGuard tunnel apply. | in-progress | hyperme-sh/hypermesh-host | [public-bundle/hosts.md](../public-bundle/hosts.md) |
 | HM-009 | v0 | Paid inference through the gateway with lease tickets, safety policy, and usage reporting. | in-progress | hyperme-sh/hypermesh-gateway | [public-bundle/inference-gateway.md](../public-bundle/inference-gateway.md) |
-| HM-010 | v0 | Plane lease lifecycle from offer through outcome and host payout entitlement. | in-progress | hyperme-sh/hypermesh-plane | [public-bundle/product.md](../public-bundle/product.md) |
+| HM-010 | v0 | Plane lease lifecycle from offer through outcome and host payout entitlement. | in-progress | hyperme-sh/plane | [public-bundle/product.md](../public-bundle/product.md) |
 | HM-011 | v0 | Self-hosted Spanopticon compute profile an independent operator can install. | in-progress | hyperme-sh/spanopticon | [public-bundle/deployment-scenarios.md](../public-bundle/deployment-scenarios.md) |
 | HM-012 | v0 | Portal pay button, lease return flow, and operator-facing status. | planned | hyperme-sh/controlplane-portal | https://github.com/hyperme-sh/controlplane-portal/issues/93 |
 | HM-013 | v0 | Sanitized host crash reporting with local consent; no raw uploads by default. | in-progress | hyperme-sh/hypermesh-host | [design/managed-telemetry-privacy.md](../design/managed-telemetry-privacy.md) |
-| HM-014 | v0 | Catalog runner registry: approved runtime images per host class and model variant. | planned | hyperme-sh/hypermesh-plane | [design/catalog-runners.md](../design/catalog-runners.md) |
+| HM-014 | v0 | Catalog runner registry: approved runtime images per host class and model variant. | planned | hyperme-sh/plane | [design/catalog-runners.md](../design/catalog-runners.md) |
 | HM-015 | v0 | Neutral accounting library and hosted payment adapter split for open-source consumers. | planned | hyperme-sh/controlplane-billing | [design/accounting-isolation.md](../design/accounting-isolation.md) |
 | HM-016 | v0 | Cloudflare-only HTTP origins for Fyber production apps behind the edge unit. | in-progress | FyberLabs/infra | https://github.com/FyberLabs/infra/issues/741 |
 | HM-017 | v0 | Contact verification and onboarding risk checks with isolated Postgres. | in-progress | hyperme-sh/verification | [public-bundle/control-plane.md](../public-bundle/control-plane.md) |
-| HM-018 | v0 | Nightly integration scenarios registered against main without manual reruns. | in-progress | FyberLabs/infra | https://github.com/FyberLabs/infra/issues/922 |
-| HM-019 | v0 | Full Model and Your Model certification on AGX and NX classes we have soaked. | planned | hyperme-sh/hypermesh-plane | [product/full-model.md](../product/full-model.md) |
+| HM-018 | v0 | Nightly integration scenarios registered against main without manual reruns. | in-progress | hyperme-sh/spanopticon | [architecture/delivery-shapes.md](../architecture/delivery-shapes.md) |
+| HM-019 | v0 | Full Model and Your Model certification on AGX and NX classes we have soaked. | planned | hyperme-sh/plane | [product/full-model.md](../product/full-model.md) |
 | HM-020 | v0 | Honest marketing site aligned to measured hardware and catalog claims. | planned | hyperme-sh/docs | [product/product-design.md](../product/product-design.md) |
 | HM-021 | v1 | Durable scheduler queue with exact-time and recurring reservation windows. | planned | hyperme-sh/hypermesh-orchestrator | https://github.com/hyperme-sh/hypermesh-orchestrator/issues/475 |
 | HM-022 | v1 | Orchestrator v1 placement API for remote agents on hosts or cloud workers. | planned | hyperme-sh/hypermesh-orchestrator | [design/orchestrator-v1-agent-routing.md](../design/orchestrator-v1-agent-routing.md) |
 | HM-023 | v1 | Squad-owned multi-agent task handoffs and shared leases on user keys. | planned | hyperme-sh/hypermesh-conductor | [design/squad-agent-workers.md](../design/squad-agent-workers.md) |
-| HM-024 | v1 | Multi-plane peer grants so renters can lease hosts on another plane. | planned | hyperme-sh/hypermesh-plane | https://github.com/hyperme-sh/hypermesh-plane/issues/103 |
+| HM-024 | v1 | Multi-plane peer grants so renters can lease hosts on another plane. | planned | hyperme-sh/plane | https://github.com/hyperme-sh/plane/issues/1 |
 | HM-025 | v1 | Fleet class and network policies for Jetson, Strix Halo, and Mac hosts. | planned | hyperme-sh/hypermesh-host | [product/hardware-classes.md](../product/hardware-classes.md) |
 | HM-026 | v1 | Direct external inference using organization credentials and provider billing. | parked | hyperme-sh/hypermesh-conductor | — |
 | HM-027 | v1 | Visor companion nest with isolated desktops for up to four agents. | planned | hyperme-sh/hypermesh-visor | https://github.com/hyperme-sh/hypermesh-visor/issues/88 |
@@ -42,9 +42,9 @@ Horizons are product increments, not individual container tags. Standing deploy 
 | HM-032 | post-v1 | USDC host payouts where Stripe enables the payout environment. | parked | hyperme-sh/payment-service | [public-bundle/payments.md](../public-bundle/payments.md) |
 | HM-033 | post-v1 | Public bot rental after paid inference leases are proven in production. | parked | hyperme-sh/docs | [product/product-design.md](../product/product-design.md) |
 | HM-034 | post-v1 | Social discovery on s3r.ch without pooled wallets between users. | parked | FyberLabs/s3r.ch | — |
-| HM-035 | post-v1 | Multi-host clustering and sharded large models after 10GbE soak evidence. | parked | hyperme-sh/hypermesh-plane | [product/hardware-classes.md](../product/hardware-classes.md) |
+| HM-035 | post-v1 | Multi-host clustering and sharded large models after 10GbE soak evidence. | parked | hyperme-sh/plane | [product/hardware-classes.md](../product/hardware-classes.md) |
 | HM-036 | post-v1 | SOC 2 program and third-party network certification licensing. | parked | hyperme-sh/docs | — |
 | HM-037 | post-v1 | AIL or subnet token rail as an optional payment path. | parked | hyperme-sh/docs | [product/product-design.md](../product/product-design.md) |
 | HM-038 | post-v1 | Embodied hardware leases and robotics pivot beyond inference-only v0. | parked | hyperme-sh/docs | — |
-| HM-039 | post-v1 | Model sizing UI that recommends catalog models per host class. | parked | hyperme-sh/hypermesh-plane | — |
+| HM-039 | post-v1 | Model sizing UI that recommends catalog models per host class. | parked | hyperme-sh/plane | — |
 | HM-040 | post-v1 | Kickstarter or Seeed fulfillment bundles after cloneable AGX images exist. | parked | hyperme-sh/docs | — |
