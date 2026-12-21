@@ -15,7 +15,9 @@ governs operation until both are aligned.
 | How Hypermesh works (products, certification, pricing concepts) | [public-bundle/product.md](public-bundle/product.md) |
 | Control plane API, gateway, hosts, payments, deployment | [public-bundle/README.md](public-bundle/README.md) |
 | Current design determinations and temporary v0 limits (not rules) | [design/v0-plus-design-paper.md](design/v0-plus-design-paper.md) |
+| Delivery across Control, Plane, and Services | [architecture/delivery-shapes.md](architecture/delivery-shapes.md) |
 | Production compute and edge shape | [architecture/production-compute-and-edge.md](architecture/production-compute-and-edge.md) |
+| Architecture index | [architecture/README.md](architecture/README.md) |
 | Service map and data flows (draft architecture) | [design/hypermesh-architecture-v0.md](design/hypermesh-architecture-v0.md) |
 | Public feature roadmap (v0, v1, post-v1) | [planning/roadmap.md](planning/roadmap.md) |
 | Product definitions (Your Model, Full Model) | product/ |
@@ -25,5 +27,5 @@ governs operation until both are aligned.
 | Repository | Role |
 | --- | --- |
 | [Spanopticon](https://github.com/hyperme-sh/spanopticon) | Plane templates and the manifest generator. |
-| [FyberLabs/infra](https://github.com/FyberLabs/infra) | Infrastructure, fixtures, and operating rules. |
+| [FyberLabs/infra](https://github.com/FyberLabs/infra) | Infrastructure and operating rules. |
 | Each Hypermesh service repository | Code, package version, and service README. |
