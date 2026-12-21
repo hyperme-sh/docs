@@ -51,3 +51,4 @@ Horizons are product increments, not individual container tags. Standing deploy 
 | HM-041 | v0 | Plane data-boundary consolidation: shared service persistence behind Plane APIs and migrations. | in-progress | hyperme-sh/plane | [architecture/delivery-shapes.md](../architecture/delivery-shapes.md) |
 | HM-042 | v0 | Automated release tagging and semver container promotion across service repositories. | in-progress | FyberLabs/infra | https://github.com/FyberLabs/infra/issues/4997 |
 | HM-043 | v0 | Trusted model packaging and supervised local inference runtimes for catalog pulls. | planned | hyperme-sh/host | [design/rnd-backlog.md](../design/rnd-backlog.md) |
+| HM-044 | pre-v1 | Signed network genesis, delegated network keys, and mutual tenant peering across Spanopticon, Plane, and browser-only s3r.ch networks. | planned | FyberLabs/SociACL | [design/network-genesis-and-peering.md](../design/network-genesis-and-peering.md) |
