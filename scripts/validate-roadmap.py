@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROADMAP = ROOT / "planning" / "roadmap.md"
 
 REQUIRED_COLUMNS = ["Feature ID", "Horizon", "Feature", "Status", "Owning Repo", "Link"]
-HORIZONS = {"v0", "v1", "post-v1"}
+HORIZONS = {"v0", "pre-v1", "v1", "post-v1"}
 STATUSES = {"planned", "in-progress", "shipped", "parked"}
 FEATURE_ID = re.compile(r"^[A-Z]{2,5}-\d{3}$")
 _DATE_IN_TEXT = r"\b20\d{2}-\d{2}\b"
