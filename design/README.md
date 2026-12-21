@@ -17,6 +17,7 @@ behavior and boundaries; operating rules live in
 | [managed-telemetry-privacy.md](managed-telemetry-privacy.md) | Crash reporting and consent |
 | [payments-connect-fiat.md](payments-connect-fiat.md) | Connect-only fiat payments policy |
 | [rnd-backlog.md](rnd-backlog.md) | R&D themes and v1 design summaries |
+| [network-genesis-and-peering.md](network-genesis-and-peering.md) | Signed network genesis and mutual tenant peering (pre-v1) |
 
 Implementation status and acceptance tests are tracked in each owning service
 repository and on the [public roadmap](../planning/roadmap.md).
