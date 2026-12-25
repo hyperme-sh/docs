@@ -117,6 +117,7 @@ backlogs stay in the owning repository.
 | Control plane API surface | [control-plane.md](../public-bundle/control-plane.md) |
 | Spanopticon deployment | [Spanopticon deployment](https://github.com/hyperme-sh/spanopticon/blob/main/docs/deployment.md) |
 | Service map (draft) | [hypermesh-architecture-v0.md](../design/hypermesh-architecture-v0.md) |
+
 ## s3r.ch static delivery
 
 The [static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-client.md)
