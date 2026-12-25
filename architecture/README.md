@@ -19,3 +19,8 @@ does not establish that every application feature works.
 
 [Status Worker feature and operating contract](https://github.com/FyberLabs/infra/blob/main/docs/features/status-worker.md)
 (infrastructure repository access required).
+
+The Worker sends observations to the Spanopticon API using a tenant-scoped
+service key. Plane retains batches in PostgreSQL and returns up to 24 hours
+of history. See the [Plane probe contract](https://github.com/hyperme-sh/plane/blob/main/docs/features/status-probes.md)
+for the read and write permissions.
