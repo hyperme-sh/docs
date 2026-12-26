@@ -16,7 +16,8 @@ first person's access.
    slot. The public fixture carries just the key ID and prefix.
 3. [Marketplace](https://github.com/hyperme-sh/marketplace-service/blob/main/docs/features/plane-listings.md)
    requests a private free listing from [Plane](https://github.com/hyperme-sh/plane/blob/main/docs/features/marketplace-listings.md).
-   A repeated request with the same identity and facts must return the same listing.
+   Repeat the request with the same identity, listing fields and UUID
+   `Idempotency-Key` to recover the original listing.
 4. [Plane lease preparation](https://github.com/hyperme-sh/plane/blob/main/docs/features/startup-lease.md)
    records an ended lease for the selected catalog entry. This exercises
    history reads without a purchase or host allocation. Gateway requires
