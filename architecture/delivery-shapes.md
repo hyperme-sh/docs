@@ -117,3 +117,16 @@ backlogs stay in the owning repository.
 | Control plane API surface | [control-plane.md](../public-bundle/control-plane.md) |
 | Spanopticon deployment | [Spanopticon deployment](https://github.com/hyperme-sh/spanopticon/blob/main/docs/deployment.md) |
 | Service map (draft) | [hypermesh-architecture-v0.md](../design/hypermesh-architecture-v0.md) |
+
+## s3r.ch static delivery
+
+The [static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-client.md)
+runs in the browser. Spanopticon serves its authenticated operations and the
+tenant's Gun peer. Plane owns persistent SQL operations. Static site publication
+leaves the peer paths and identity-provider configuration separate.
+
+[Infra's Workers Assets workflow](https://github.com/FyberLabs/infra/blob/main/docs/features/s3rch-assets.md)
+selects the site source from a successful TEST deployment. Production uses
+the same source with public production settings. The site and issuer preserve
+the exact sign-in path, including its trailing slash. Both production hosts
+serve the same static app.
