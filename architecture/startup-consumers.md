@@ -20,8 +20,13 @@ first person's access.
    `Idempotency-Key` to recover the original listing.
 4. [Plane lease preparation](https://github.com/hyperme-sh/plane/blob/main/docs/features/startup-lease.md)
    records an ended lease for the selected catalog entry. This exercises
-   history reads without a purchase or host allocation. Gateway requires
+   history reads without a purchase or host allocation.
+   [Gateway](https://github.com/hyperme-sh/gateway/blob/main/docs/features/startup-key-discovery.md) requires
    separate active routing data for the selected and foreign catalog entries.
+
+Organization key discovery is separate from tenant-wide key discovery.
+The TEST Gateway must validate the key with Plane and match the organization
+to the ticket before granting access.
 
 ## Scheduled verification
 
