@@ -71,7 +71,8 @@ participates in the scheduled organization check above.
 - [TURN allocation](https://github.com/hyperme-sh/turn/blob/main/docs/features/browser-allocation.md)
   verifies browser grants locally. For a product key, it asks
   [Plane](https://github.com/hyperme-sh/plane/blob/main/docs/features/api-keys.md)
-  to confirm the tenant and service purpose. Machine allocations wait for a
+  to confirm an active organization renter key for that tenant. Gateway exchange
+  tokens require service purpose. Machine allocations wait for a
   committed Events receipt. The credential API and the UDP relay run separately.
 
 Both services use HTTP for persistence. Starting either service requires no
