@@ -25,7 +25,7 @@ Horizons are product increments, not individual container tags. Standing deploy 
 | HM-015 | v0 | Neutral accounting library and hosted payment adapter split for open-source consumers. | in-progress | hyperme-sh/controlplane-billing | [design/accounting-isolation.md](../design/accounting-isolation.md) |
 | HM-016 | v0 | Cloudflare-only HTTP origins for Fyber production apps behind the edge unit. | in-progress | FyberLabs/infra | [architecture/production-compute-and-edge.md](../architecture/production-compute-and-edge.md) |
 | HM-017 | v0 | Contact verification and onboarding risk checks with isolated Postgres. | in-progress | hyperme-sh/verification | [public-bundle/control-plane.md](../public-bundle/control-plane.md) |
-| HM-018 | v0 | Nightly integration scenarios registered against main without manual reruns. | in-progress | hyperme-sh/spanopticon | [architecture/delivery-shapes.md](../architecture/delivery-shapes.md) |
+| HM-018 | v0 | Nightly checks including [startup isolation](../architecture/startup-consumers.md) registered against main without manual reruns. | in-progress | hyperme-sh/spanopticon | [architecture/delivery-shapes.md](../architecture/delivery-shapes.md) |
 | HM-019 | v0 | Full Model and Your Model certification on AGX and NX classes we have soaked. | planned | hyperme-sh/plane | [product/full-model.md](../product/full-model.md) |
 | HM-020 | v0 | Honest marketing site aligned to measured hardware and catalog claims. | planned | hyperme-sh/docs | [product/product-design.md](../product/product-design.md) |
 | HM-021 | v1 | Durable scheduler queue with exact-time and recurring reservation windows. | planned | hyperme-sh/orchestrator | [design/scheduler-future-leases.md](../design/scheduler-future-leases.md) |
