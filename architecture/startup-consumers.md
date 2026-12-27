@@ -28,6 +28,24 @@ Organization key discovery is separate from tenant-wide key discovery.
 The TEST Gateway must validate the key with Plane and match the organization
 to the ticket before granting access.
 
+## Checking borrowed host capacity
+
+Before requesting a TEST lease, the
+[deployment workflow](https://github.com/FyberLabs/infra/blob/main/docs/features/startup-consumers.md#check-borrowed-test-hosts-before-activation)
+asks [Plane](https://github.com/hyperme-sh/plane/blob/main/docs/features/startup-capacity.md)
+to check each declared host against both catalog entries. Plane reads the
+current TEST inventory without reserving a device. Host operators control
+enrollment and whether a host offers capacity. A candidate for one model
+may lack certification for the other.
+
+To verify inference, the synthetic organization needs a no-billing contract
+and a current Plane ticket. A request from Visor through Conductor and
+Gateway must produce a response on the borrowed host. Check the foreign
+model independently under its own active tenant before testing that Gateway
+hides it from the first organization. Keep the inactive tenant for denial
+checks. Renew the fixtures only within their agreed lifetime and revoke
+tickets and release leases when rebuilding TEST.
+
 ## Scheduled verification
 
 [Spanopticon](https://github.com/hyperme-sh/spanopticon/blob/main/startup/consumer_nightly.py)
