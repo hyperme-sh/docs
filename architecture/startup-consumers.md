@@ -55,3 +55,24 @@ is refused. Gateway must expose the selected model and hide the foreign one.
 Missing targets block the scenario. The nightly never creates substitute records.
 
 This scenario is under development as part of [HM-018](../planning/roadmap.md).
+
+## AI and TURN service dependencies
+
+The following contracts describe the planned TEST integrations. Neither API
+participates in the scheduled organization check above.
+
+- [AI Service](https://github.com/hyperme-sh/ai-service/blob/main/docs/features/plane.md)
+  checks the tenant, model permission and current billing organization.
+  [Plane](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-persistence.md)
+  reserves tokens and records measured usage for the original request UUID.
+  A retry can recover a recorded completion. It cannot start another model call
+  when the first call's outcome is unknown. Plane sends usage events from its
+  outbox. Operator grants keep model tokens separate from lease milliseconds.
+- [TURN allocation](https://github.com/hyperme-sh/turn/blob/main/docs/features/browser-allocation.md)
+  verifies browser grants locally. For a product key, it asks
+  [Plane](https://github.com/hyperme-sh/plane/blob/main/docs/features/api-keys.md)
+  to confirm the tenant and service purpose. Machine allocations wait for a
+  committed Events receipt. The credential API and the UDP relay run separately.
+
+Both services use HTTP for persistence. Starting either service requires no
+service-owned database or migration step.
