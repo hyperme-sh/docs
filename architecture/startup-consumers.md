@@ -55,3 +55,18 @@ is refused. Gateway must expose the selected model and hide the foreign one.
 Missing targets block the scenario. The nightly never creates substitute records.
 
 This scenario is under development as part of [HM-018](../planning/roadmap.md).
+
+## Operator-managed Host setup in TEST
+
+The marketplace Host and the startup renter are separate people. An operator
+creates the Host account, assigns membership and binds its organization.
+[Staged User](https://github.com/hyperme-sh/user-service/blob/main/docs/features/plane-startup.md)
+confirms an existing grant for Auth and asks again before session issuance.
+The [Plane lookup](https://github.com/hyperme-sh/plane/blob/main/docs/features/host-setup.md)
+checks tenant, person, organization membership, Host group and current bans
+in one read-only snapshot. Unavailable authority leaves the request denied.
+
+The [Spanopticon spec](https://github.com/hyperme-sh/spanopticon/blob/main/docs/features/host-setup.md)
+compares the existing owner with an unknown subject through the TEST guest.
+Only a success marker leaves the guest. Device proof and browser approval
+remain separate operator steps. The check does not activate selling.
