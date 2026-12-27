@@ -46,6 +46,27 @@ hides it from the first organization. Keep the inactive tenant for denial
 checks. Renew the fixtures only within their agreed lifetime and revoke
 tickets and release leases when rebuilding TEST.
 
+## TEST Host assignment and registration
+
+An operator first verifies the designated Host account and its existing
+active user record. The operator then confirms the
+[Plane assignment](https://github.com/hyperme-sh/plane/blob/main/docs/features/host-setup.md)
+in an interactive session. That transaction assigns Host membership and
+binds the primary organization. It cannot create the account or enroll a
+machine. A conflicting binding stops the assignment.
+
+During registration, Plane asks
+[User](https://github.com/hyperme-sh/user-service/blob/main/docs/features/plane-startup.md)
+whether an active ban applies. User reads the current ban records through
+Plane. Each direction uses its own service credential. Registration stops
+if either service cannot confirm the decision.
+
+The [nightly check](https://github.com/hyperme-sh/spanopticon/blob/main/docs/features/startup-owner-transport.md)
+runs the same registration authority check in a read-only transaction.
+Success confirms the owner can proceed to enrollment. The operator still
+enrolls the machine and approves the registration. Capacity and catalog
+verification follow separately.
+
 ## Scheduled verification
 
 [Spanopticon](https://github.com/hyperme-sh/spanopticon/blob/main/startup/consumer_nightly.py)
