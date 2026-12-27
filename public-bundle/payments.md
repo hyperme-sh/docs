@@ -184,3 +184,15 @@ Host onboarding is Stripe Connect for a USD bank, started from the
 portal after the host organization exists. The operator-facing payout state is
 the transfer id and, separately, the bank payout id. A successful transfer
 records the entitlement. It is not yet the bank deposit.
+
+## Customer billing history
+
+In the staged Payment service, customers can list their own billing records
+and open one by ID. The list and its total cover the signed-in customer in
+the selected tenant. A record belonging to another customer or tenant looks
+the same as a missing record. These reads do not initiate payments or refunds.
+
+This migration (HM-041) covers records already held by Plane. An unavailable
+history service returns an error instead of displaying an empty statement.
+See the [Payment routes](https://github.com/hyperme-sh/payment-service/blob/main/docs/features/payment-history.md)
+and [Plane read contract](https://github.com/hyperme-sh/plane/blob/main/docs/features/payment-history.md).
