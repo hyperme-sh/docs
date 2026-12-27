@@ -125,6 +125,13 @@ runs in the browser. Spanopticon serves its authenticated operations and the
 tenant's Gun peer. Plane owns persistent SQL operations. Static site publication
 leaves the peer paths and identity-provider configuration separate.
 
+On the TEST forum, the [signed-in browser](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/test-room-integrations.md)
+can check a sample public attestation. Keycloak grants the enrolled TEST
+session `oracles:attest`. Edge binds the tenant and forwards the request to
+[Oracles](https://github.com/hyperme-sh/oracles/blob/main/docs/features/browser-attestation.md).
+The mock returns an observation and digest. The check uses no live provider,
+stores no records and grants no access to room content.
+
 [Infra's Workers Assets workflow](https://github.com/FyberLabs/infra/blob/main/docs/features/s3rch-assets.md)
 selects the site source from a successful TEST deployment. Production uses
 the same source with public production settings. The site and issuer preserve
