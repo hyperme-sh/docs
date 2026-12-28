@@ -52,6 +52,14 @@ integer quantities. Consumers tolerate duplicate delivery and additive fields.
 required for HTTP. Provider URLs and external checkout responses are validated
 by the owning adapter; credentials stay outside public configuration and logs.
 
+## Native lease contracts
+
+For [native AIuditor checkout](https://github.com/hyperme-sh/plane/blob/main/docs/features/aiuditor-contracts.md),
+Plane checks the operator's signed lease response against the requested
+tenant, lease, parties, meters and reservation window. Internal checkout
+requires an internal accounting binding without a payment rail. The
+contract alone cannot establish payment or authorize settlement.
+
 ## Granting internal quota
 
 Send `POST /api/v1/hypermesh/accounting/grants` through the existing Hypermesh
