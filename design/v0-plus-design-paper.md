@@ -85,7 +85,9 @@ not sized. Production declares the Flexible Server built-in PgBouncer (runtime
 port 6432, migrations on 5432) with a default backend pool of 2 per owner;
 payment and plane connect directly. TEST Compose runs one plain
 `postgres:17.12-alpine` container with database `plane` and no pooler. No
-connection reservation, slot B identity, or slot handoff tooling.
+connection reservation, slot B identity, or slot handoff tooling. Remaining
+direct SQL connectors should preferably go through **PgBouncer**; some services
+still connect directly or are only partly converted (unfinished work).
 
 ### D10. Registries
 
@@ -108,13 +110,15 @@ routes. Whether websites get a TEST site off `main` or ship semver-tagged
 
 ### D12. s3r.ch and Squad sessions
 
-The public s3r.ch client is a static browser app. It
-signs in with **wallet login** and with **identity-provider-wrapped PKCE**
-through control-plane auth-service and Keycloak; neither path is documented as
-primary over the other. Short-lived bearer tokens stay in browser memory; a
-reload requires sign-in again (see
-[s3r.ch static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-client.md)).
-Squad uses the same browser login surface and has no separate session issuer.
+The public s3r.ch client is a static browser app. The **session** comes from
+**identity-provider-wrapped PKCE** through Keycloak (`lib/identity/browser-login.ts`):
+the browser starts OIDC with S256 PKCE, exchanges the code for ID and bearer
+tokens, and keeps the bearer token in memory for API calls. **Wallet sign-in** can
+be offered on the Keycloak login page and completes that same PKCE flow. **Connecting
+a wallet on the site** (`components/IdentityBar.tsx`, wagmi) is for local SEA key
+wrap, unlock, and claims—not for issuing the session (see also
+`lib/identity/browser-enrollment.ts`). Reload requires sign-in again. Squad uses
+the same browser login surface and has no separate session issuer.
 auth-service keeps Hypermesh tenant sessions (purposes renter, organization,
 network, host_setup) for portal and Hypermesh clients; those sessions do not
 replace s3r.ch browser login. **Today** s3r.ch depends on the **sociacl-ids**
@@ -187,10 +191,7 @@ example AI, AIuditor, gateway, TURN) can be **optional** depending on the
 deployment profile. The **data plane** is centered on
 [hyperme-sh/plane](https://github.com/hyperme-sh/plane). Plane owns most internal
 service data and several storage kinds behind typed APIs and versioned events.
-Remaining direct SQL connectors should preferably run through **pgbalancer**;
-some services still connect directly or are only partly converted (unfinished
-work). That is separate from **PgBouncer** on the owner Flexible Server in D9,
-which pools connections to that server. Delivery boundaries are described in
+Delivery boundaries are described in
 [delivery-shapes.md](../architecture/delivery-shapes.md).
 
 ### D20. Third-party and exceptional services
@@ -204,10 +205,8 @@ different security profile than ordinary control-plane services.
 
 ### D21. Service data access templates
 
-Operators see how each service's data access is
-configured today in Spanopticon **profiles**, **enterprise**, and
-**service-requirements** templates. See the
-[Spanopticon](https://github.com/hyperme-sh/spanopticon) repository.
+Operators see how each service's data access is configured today in Spanopticon
+[profiles/enterprise/service-requirements](https://github.com/hyperme-sh/spanopticon/tree/main/profiles/enterprise/service-requirements).
 
 ### D22. Verification persistence
 
@@ -226,9 +225,9 @@ and signing** must stay **upgradeable**, not pinned to one algorithm.
 ### D24. Spanopticon is deployment integration
 
 Spanopticon is **not** a network-facing
-product service and is **not** the backend (the control plane is). It is the
-**Compose and Helm deployment and integration** harness that wires versioned
-control-plane and optional service containers into a runnable plane. Its
+product service. Its **core** is the [control plane](#d19-data-plane-and-control-plane) (see D19). It is the **Compose and Helm deployment and integration** harness
+that wires versioned control-plane and optional service containers into a
+runnable plane. Its
 **release packaging pattern is undecided** (for example a pinned set of service
 versions versus `latest` / `latest-v1` channels). Setup should improve through
 scripted deployment and the Portal UI. The direction includes regular automated
@@ -243,7 +242,9 @@ self-host stays approachable.
 A forced once-per-day redeploy is only a **possibility under consideration**.
 Integration scenarios and scheduled TEST automation live in
 [hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon); see that
-repository for what runs today.
+repository for what runs today. Library-specific nightlies (for example SociACL's)
+belong in each library repository; nightlies that integrate a library with a
+consumer such as s3r.ch belong in the consumer repository.
 
 ## B. Temporary v0 limits
 
