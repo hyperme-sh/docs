@@ -161,3 +161,18 @@ rows are reseeded.
   selectors.
 - The single `class_id` on a catalog row, replaced by fit and certified
   triples.
+
+## Jetson benchmark channel
+
+For NVIDIA benchmarks on `ghcr.io/hyperme-sh/llama-runtime:latest`, Plane can omit
+`approval.runtime_sha256`. Host verifies the channel and measures the running image.
+Oracles signs the observed `measurement.runtime_sha256` and Plane retains it with
+the scorecard. Two builds can qualify under the same revision. An explicit approval
+hash still requires an exact match. Native approvals retain their existing pins.
+
+The TEST startup fixture can replace an active pinned Jetson revision once when
+all other terms match. Cancelled plans and revisions remain cancelled.
+
+See [Plane registration](https://github.com/hyperme-sh/plane/blob/main/docs/features/jetson-channel.md),
+[Host measurement](https://github.com/hyperme-sh/host/blob/main/docs/features/fleet-relay.md#jetson-benchmark-channel)
+and [Oracles verification](https://github.com/hyperme-sh/oracles/blob/main/docs/features/fleet-verifier.md#jetson-benchmark-channel).
