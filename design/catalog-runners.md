@@ -168,7 +168,7 @@ For NVIDIA benchmarks on `ghcr.io/hyperme-sh/llama-runtime:latest`, Plane can om
 `approval.runtime_sha256`. Host verifies the channel and measures the running image.
 Oracles signs the observed `measurement.runtime_sha256` and Plane retains it with
 the scorecard. Two builds can qualify under the same revision. An explicit approval
-hash still requires an exact match. Native approvals retain their existing pins.
+hash still requires an exact match.
 
 The TEST startup fixture can replace an active pinned Jetson revision once when
 all other terms match. Cancelled plans and revisions remain cancelled.
@@ -176,3 +176,23 @@ all other terms match. Cancelled plans and revisions remain cancelled.
 See [Plane registration](https://github.com/hyperme-sh/plane/blob/main/docs/features/jetson-channel.md),
 [Host measurement](https://github.com/hyperme-sh/host/blob/main/docs/features/fleet-relay.md#jetson-benchmark-channel)
 and [Oracles verification](https://github.com/hyperme-sh/oracles/blob/main/docs/features/fleet-verifier.md#jetson-benchmark-channel).
+
+## Native fleet channels
+
+The Metal fleet runner `host-fleet-metal-decode-v1` has no container image.
+Host downloads the executable and companion signature for each job and
+checks the channel, signing role and architecture. The signed measurement
+records the executable hash and collector commit.
+
+The amd64 Vulkan fleet runner follows
+`ghcr.io/hyperme-sh/llama-runtime:latest-vulkan`. Host checks the image
+against the Vulkan variant in the signed TEST manifest. Each hardware
+class retains its own revision and results across channel updates.
+
+When a fleet approval omits the runtime hash, the recorded build identities
+can change without a new approval. Explicit pins still apply. Standalone
+native certification keeps its separate executable policy.
+
+See [Plane registration](https://github.com/hyperme-sh/plane/blob/main/docs/features/jetson-channel.md#native-fleet-channels),
+[Host measurement](https://github.com/hyperme-sh/host/blob/main/docs/features/fleet-relay.md#native-fleet-channels)
+and [Oracles verification](https://github.com/hyperme-sh/oracles/blob/main/docs/features/fleet-verifier.md#native-fleet-channels).
