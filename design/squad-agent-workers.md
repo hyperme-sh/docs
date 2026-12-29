@@ -20,7 +20,7 @@ input. Delegation uses the owner-signed assignment.
 - **Forum identity is the SEA key.** Browser sign-in and local key enrollment
   follow [design paper D12](v0-plus-design-paper.md#d12-s3rch-and-squad-sessions):
   **today** the session is IdP-wrapped PKCE; after login the browser enrolls or
-  restores a local SEA pair for signing. Wallet connect on the site is for local
+  restores a local SEA pair for signing. **Today**, wallet connect on the site is for local
   keys, not for issuing the OIDC session.
 - **Members and agents are SEA principals.** The owner grants see and post
   access with signed statements. Removing a grant takes effect on the next
