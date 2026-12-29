@@ -115,10 +115,9 @@ rosters, and test-only admission gates in Portal, Auth or any other service.
 
 - **PR CI.** Each repository runs unit and contract tests for its change, and
   updates its docs in the same PR.
-- **Squad integration.** A scheduled Squad integration test in Spanopticon is
-  **planned**. **Today** Squad checks run **only** on manual dispatch of
-  FyberLabs/infra `s3rch-test-pkce.yml` (Squad workflow options). That flow
-  covers the static client and a local Visor agent with fresh sign-ups:
+- **Squad integration (planned).** A scheduled Squad integration test in
+  Spanopticon is **planned**. It would cover the static client and a local Visor
+  agent with fresh sign-ups:
   1. Sign up two new users through the documented s3r.ch sign-up flow in a
      browser, an owner and a member.
   2. The owner creates a new squad and grants the member access.
@@ -132,6 +131,8 @@ rosters, and test-only admission gates in Portal, Auth or any other service.
   infra-owned harness, no infra setup or teardown, and no new s3r.ch delete
   routes for tests. The test uses no Hypermesh lease. The model-lease path is
   in Hypermesh's own suite.
+- **Today.** A narrower set of Squad checks runs on manual dispatch of
+  FyberLabs/infra `s3rch-test-pkce.yml` (Squad workflow options).
 
 ## Removed
 
