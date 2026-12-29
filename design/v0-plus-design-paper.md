@@ -244,9 +244,9 @@ lock handling. A forced once-per-day redeploy is only a **possibility under
 consideration**.
 Integration scenarios and scheduled TEST automation live in
 [hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon); see that
-repository for what runs today. Library-specific nightlies (for example SociACL's)
-belong in each library repository; nightlies that integrate a library with a
-consumer such as s3r.ch belong in the consumer repository.
+repository for what runs today. Individual service or library repositories may
+run nightlies that set up fixtures and run checks on their own schedules.
+Integration and end-to-end scenarios live in Spanopticon and are scheduled there.
 
 ## B. Temporary v0 limits
 

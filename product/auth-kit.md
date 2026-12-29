@@ -25,7 +25,7 @@ Four primitives. Products pick adapters. They do not share a screen.
 
 | Who | How |
 |---|---|
-| s3r.ch | Wallet sign-in and identity-provider-wrapped PKCE through the control plane; sociacl-ids plus local Check today, with a SociACL-heavy direction. See [design paper D12](../design/v0-plus-design-paper.md#d12-s3rch-and-squad-sessions) and [s3r.ch static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-client.md). |
+| s3r.ch | **Today:** browser session from IdP-wrapped PKCE only; wallet and IdP login are being built to parity. See [design paper D12](../design/v0-plus-design-paper.md#d12-s3rch-and-squad-sessions). |
 | Hypermesh portal humans | Keycloak OIDC. SIWE is the later wallet door, linked to the same user. |
 | Hypermesh CLI / visor humans | Native-app OAuth against Keycloak. Refresh token in the OS keychain. [customer-interfaces.md](customer-interfaces.md). |
 | Hypermesh agents / scripts | API key. |
