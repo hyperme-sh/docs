@@ -93,8 +93,7 @@ state live in plane PostgreSQL.
 | `portal.hyperme.sh` | Operator console |
 | `gateway.hyperme.sh` | Renter API + HTTPS-proxied WireGuard tunnel fallback |
 
-s3r.ch continues to use Cloudflare Workers for pages and Gun peer routing to Azure
-origins where configured.
+Web and static delivery: [design paper D11](../design/v0-plus-design-paper.md#d11-runtime-ownership-and-web-delivery).
 
 **HTTP origin policy.** Fyber production HTTP/HTTPS backends behind Cloudflare
 accept **Cloudflare only** (restriction plus header check,

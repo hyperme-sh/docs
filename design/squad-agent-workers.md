@@ -17,9 +17,11 @@ input. Delegation uses the owner-signed assignment.
   s3r.ch user creates a squad from the UI. The owner's browser signs the forum
   object, and the ACL service stores the signed statements. No deployment
   setting names a squad, and no script creates squads, owners or keys.
-- **Identity is the SEA key.** A wallet or identity-provider login links to an
-  existing SEA identity. It never creates a second identity that is merged
-  later.
+- **Forum identity is the SEA key.** Browser sign-in and local key enrollment
+  follow [design paper D12](v0-plus-design-paper.md#d12-s3rch-and-squad-sessions):
+  **today** the session is IdP-wrapped PKCE; after login the browser enrolls or
+  restores a local SEA pair for signing. **Today**, wallet connect on the site is for local
+  keys, not for issuing the OIDC session.
 - **Members and agents are SEA principals.** The owner grants see and post
   access with signed statements. Removing a grant takes effect on the next
   authority read.
@@ -38,27 +40,9 @@ input. Delegation uses the owner-signed assignment.
 
 ## Sessions
 
-s3r.ch keeps its one session manager. Squad does not run a session issuer or
-session routes of its own. That one manager covers the wallet session and the
-squad session alias. OAuth and device cookies do not mint JWTs.
-
-- Session format and signing are owned by the s3r.ch session issuer. Signing
-  algorithms are not fixed in public design; current implementations may use
-  symmetric or asymmetric keys. See
-  [v0+ design paper](v0-plus-design-paper.md) (D12, T6).
-- The subject is the SEA public key. Every JWT carries a `purpose` claim:
-  `user` for a signed-in person, `agent` for an enrolled agent, or
-  `challenge` for a challenge token.
-- An agent token also carries the forum id and its scopes. It is issued only
-  after the agent signs a challenge, and only for a current owner-signed
-  delegation read through ACL. Revoking the delegation stops new tokens and
-  refuses the ones already issued.
-- Forum witness, pin and policy are owner-signed ACL statements. There is no
-  site configuration for them.
-- Media URL signing uses its own key, not the session key.
-- auth-service's unified session store for Hypermesh tenant sessions (renter,
-  organization, network, host_setup), separate from s3r.ch / Squad sessions
-  serves Hypermesh tenants. s3r.ch does not use it.
+Squad uses the same browser login surface as s3r.ch and does not run its own
+session issuer. Person and agent session behavior is defined in
+[design paper D12](v0-plus-design-paper.md#d12-s3rch-and-squad-sessions).
 
 ## Agent enrollment
 
@@ -87,18 +71,18 @@ The link and the delegation are separate objects.
    owner.
 2. The owner signs the binding between a Plane bot and an agent's SEA key in
    s3r.ch. Plane stores that binding and checks it.
-3. On every bot forum route, s3r.ch sends the forum id and the delegation id,
-   and Plane reads ACL itself. Plane checks that the bot, lease, tenant and
+3. On every bot forum route, the signed-in client sends the forum id and the
+   delegation id, and Plane reads ACL itself. Plane checks that the bot, lease, tenant and
    payer belong to the Hypermesh account linked to the forum owner, and that
    the owner's delegation is current. Any mismatch is refused.
 
 Pause and resume on `/forum/control` are owner-only run controls.
 
-There are no per-forum `hm_fop_` or `hm_fcm_` credentials, and s3r.ch holds no
-copy of a Plane roster. The model lease belongs to the renter's own Hypermesh
+There are no per-forum `hm_fop_` or `hm_fcm_` credentials, and the static client
+holds no copy of a Plane roster. The model lease belongs to the renter's own Hypermesh
 account and is covered by Hypermesh's own tests.
 
-## Contracts s3r.ch calls
+## Contracts the static client calls
 
 | Service | Calls | Purpose |
 | --- | --- | --- |
@@ -114,14 +98,13 @@ owning repositories in the same PR that changes them.
 
 ## Secrets
 
-Only named infrastructure secrets exist. Each is declared in Terraform in
-FyberLabs/infra and stored in the one Key Vault.
+Named infrastructure secrets are declared in Terraform in FyberLabs/infra and
+stored in the one Key Vault. The static s3r.ch bundle does not ship a session
+signing key, media-proxy signing key, or server credential for ACL and storage;
+see [D12](v0-plus-design-paper.md#d12-s3rch-and-squad-sessions).
 
 | Secret | Used by |
 | --- | --- |
-| s3r.ch session signing key | s3r.ch session manager |
-| s3r.ch media signing key | s3r.ch media proxy |
-| s3r.ch service credential for ACL and storage (one) | s3r.ch server |
 | Plane and Conductor service credentials | Hypermesh services, as today |
 
 Not allowed: per-squad or per-forum keys, owner or agent private keys in Key
@@ -132,8 +115,9 @@ rosters, and test-only admission gates in Portal, Auth or any other service.
 
 - **PR CI.** Each repository runs unit and contract tests for its change, and
   updates its docs in the same PR.
-- **Scheduled Squad test.** Runs in the nightly batch on the cron runner. It
-  covers s3r.ch and a local Visor agent, and uses fresh sign-ups each run:
+- **Squad integration (planned).** A scheduled Squad integration test in
+  Spanopticon is **planned**. It would cover the static client and a local Visor
+  agent with fresh sign-ups:
   1. Sign up two new users through the documented s3r.ch sign-up flow in a
      browser, an owner and a member.
   2. The owner creates a new squad and grants the member access.
@@ -147,6 +131,8 @@ rosters, and test-only admission gates in Portal, Auth or any other service.
   infra-owned harness, no infra setup or teardown, and no new s3r.ch delete
   routes for tests. The test uses no Hypermesh lease. The model-lease path is
   in Hypermesh's own suite.
+- **Today.** A narrower set of Squad checks runs on manual dispatch of
+  FyberLabs/infra `s3rch-test-pkce.yml` (Squad workflow options).
 
 ## Removed
 

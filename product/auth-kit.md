@@ -25,7 +25,7 @@ Four primitives. Products pick adapters. They do not share a screen.
 
 | Who | How |
 |---|---|
-| s3r.ch | **Wallet first:** SIWE is primary login (`FyberLabs/s3r.ch` `lib/identity/`). **OAuth backup:** same Hypermesh Keycloak realm and brokers (Microsoft Entra, GitHub, Google). Link `sub` ↔ checksummed address; Gun / forum owner stays the address. Not coded yet — [s3r.ch oauth-idp.md](https://github.com/FyberLabs/s3r.ch/blob/master/docs/oauth-idp.md). |
+| s3r.ch | **Today:** browser session from IdP-wrapped PKCE only; wallet and IdP login are being built to parity. See [design paper D12](../design/v0-plus-design-paper.md#d12-s3rch-and-squad-sessions). |
 | Hypermesh portal humans | Keycloak OIDC. SIWE is the later wallet door, linked to the same user. |
 | Hypermesh CLI / visor humans | Native-app OAuth against Keycloak. Refresh token in the OS keychain. [customer-interfaces.md](customer-interfaces.md). |
 | Hypermesh agents / scripts | API key. |

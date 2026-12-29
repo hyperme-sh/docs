@@ -10,13 +10,7 @@ snapshots, roadmaps, and the v0+ design paper live alongside it in the
 [docs repository root](../README.md). Standing engineering rules live in
 [FyberLabs/infra `AGENTS.md`](https://github.com/FyberLabs/infra/blob/main/AGENTS.md).
 
-Three homes, three jobs:
-
-| Home | What it holds |
-|---|---|
-| This bundle | How Hypermesh works, and how an operator or integrator uses it. |
-| [Spanopticon](https://github.com/hyperme-sh/spanopticon) | Deployment templates and the manifest generator for a service plane. |
-| Each service repository | That service's code, package version, and README. |
+Doc placement: [design paper D1](../design/v0-plus-design-paper.md#d1-where-documentation-lives).
 
 Start here:
 

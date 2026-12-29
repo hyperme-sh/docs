@@ -9,10 +9,12 @@ Hypermesh 1.x runs as one control plane with one enroll URL, plus as many
 inference gateways as the traffic needs. The lease is a ticket on one
 WireGuard peer. Customers call HTTPS. Hosts join that peer.
 
-[Spanopticon](https://github.com/hyperme-sh/spanopticon) holds the public
-generator and the Compose and Kubernetes templates for a plane. This page
-describes how Hypermesh uses that shape. It does not repeat the generator
-manual.
+[Spanopticon](https://github.com/hyperme-sh/spanopticon) holds the manifest
+generator and Compose and Kubernetes templates. Role:
+[D24](../design/v0-plus-design-paper.md#d24-spanopticon-is-deployment-integration).
+TEST cadence:
+[D25](../design/v0-plus-design-paper.md#d25-test-integration-environment).
+This page describes how Hypermesh uses that shape without repeating the generator manual.
 
 ## How a Hypermesh plane maps onto Spanopticon
 

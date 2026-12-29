@@ -27,11 +27,9 @@ flowchart LR
 ```
 
 **Data Plane ([hyperme-sh/plane](https://github.com/hyperme-sh/plane)).** The
-conscious data and transaction boundary between Control and Services. Plane owns
-tenant-scoped persistence for hosts, devices, leases, tickets, catalog entries,
-and the outbox events that announce state changes. Schema and migrations live
-here. Cross-service handoffs use Plane-typed HTTP APIs and versioned event
-payloads defined at this boundary.
+conscious data and transaction boundary between Control and Services. Schema,
+migrations, lease and host state, and versioned handoff APIs live here. See
+[design paper D19](../design/v0-plus-design-paper.md#d19-data-plane-and-control-plane).
 
 **Control Plane.** A set of services (user, auth, ACL, payment, verification,
 portal, and related owners) that read and configure Plane, enforce identity and
@@ -45,11 +43,12 @@ domain applications such as [s3r.ch](https://github.com/FyberLabs/s3r.ch) and
 Squad (conductor). Services implement behavior; when they share state with
 peers they do it through Plane contracts or Control policy, not ad hoc databases.
 
-**Verification ([hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon)).**
-Spanopticon turns service images into Compose and Kubernetes manifests,
-qualifies bundles, and hosts integration scenarios that exercise Control, Plane,
-and Services together. A cross-repo change is not done until the relevant
-Spanopticon scenario passes on the integration lane registered against `main`.
+**Spanopticon ([hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon)).**
+Packages control-plane and optional services into Compose and Helm manifests and
+runs integration work against TEST. See
+[D24](../design/v0-plus-design-paper.md#d24-spanopticon-is-deployment-integration)
+and [D25](../design/v0-plus-design-paper.md#d25-test-integration-environment).
+Per-service data access templates: [D21](../design/v0-plus-design-paper.md#d21-service-data-access-templates).
 
 ## Contract-then-spec delivery sequence
 
@@ -93,16 +92,9 @@ so the scenario fails for the right reason instead of shipping without coverage.
 
 ## Where documentation lives
 
-Documentation is split by audience and scope. Both sides link to each other.
-
-| Scope | Location | Contents |
-| --- | --- | --- |
-| Service-local implementation | `<service-repo>/docs/features/<slug>.md` | Endpoints, configuration, failure modes, and release notes for that repository. Updated in the same PR as the code change when behavior changes. |
-| Cross-service and Plane handoffs | This repository (`hyperme-sh/docs`) | Architecture, event and API contracts at the Plane boundary, roadmap status ([planning/roadmap.md](../planning/roadmap.md)), and operator-facing bundles under `public-bundle/` and `design/`. |
-
-**Linking rule.** A service feature page names the Plane events or APIs it
-depends on and links to the matching section in this repository. A document here
-that describes a handoff links to the implementing service’s
+See [design paper D1](../design/v0-plus-design-paper.md#d1-where-documentation-lives).
+Service feature pages name Plane events or APIs they depend on and link to matching
+sections here; cross-service pages link to each service’s
 `docs/features/<slug>.md` for operational detail.
 
 **Roadmap.** The [public roadmap](../planning/roadmap.md) lists customer-facing
@@ -120,10 +112,10 @@ backlogs stay in the owning repository.
 
 ## s3r.ch static delivery
 
-The [static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-client.md)
-runs in the browser. Spanopticon serves its authenticated operations and the
-tenant's Gun peer. Plane owns persistent SQL operations. Static site publication
-leaves the peer paths and identity-provider configuration separate.
+See [D11](../design/v0-plus-design-paper.md#d11-runtime-ownership-and-web-delivery) and
+[D12](../design/v0-plus-design-paper.md#d12-s3rch-and-squad-sessions). The
+[static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-client.md)
+calls the control plane with user tokens; the Workers bundle has no API routes.
 
 On the TEST forum, the [signed-in browser](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/test-room-integrations.md)
 can check a sample public attestation. Keycloak grants the enrolled TEST
