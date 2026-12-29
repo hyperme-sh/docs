@@ -85,9 +85,7 @@ not sized. Production declares the Flexible Server built-in PgBouncer (runtime
 port 6432, migrations on 5432) with a default backend pool of 2 per owner;
 payment and plane connect directly. TEST Compose runs one plain
 `postgres:17.12-alpine` container with database `plane` and no pooler. No
-connection reservation, slot B identity, or slot handoff tooling. Service access
-to owner SQL should go through **pgbalancer** when possible; some services still
-use direct SQL or are only partly converted (see D19).
+connection reservation, slot B identity, or slot handoff tooling.
 
 ### D10. Registries
 
@@ -102,22 +100,30 @@ Terraform owns durable Azure shells and the
 `ignore_changes` runtime fields. Service deploy workflows roll the running image
 and runtime settings of existing services. Marketing sites and product frontends
 are moving to **Cloudflare Workers** for cost and scale. **s3r.ch is a static
-site**; authenticated APIs and backend logic run in the Spanopticon-rendered
-service plane, not in the s3r.ch static bundle. Whether websites get a TEST site
-off `main` or ship semver-tagged `main` directly to production is **undecided**.
+site** (Cloudflare Workers Assets today; see
+[FyberLabs/infra s3r.ch assets](https://github.com/FyberLabs/infra/blob/main/docs/features/s3rch-assets.md)).
+The **control plane** serves authenticated APIs; the static bundle has no API
+routes. Whether websites get a TEST site off `main` or ship semver-tagged
+`main` directly to production is **undecided**.
 
 ### D12. s3r.ch and Squad sessions
 
-s3r.ch runs its own session issuer inside
-the s3r.ch app. Squad uses that same issuer and has no issuer of its own.
-auth-service runs a separate unified store for Hypermesh tenant sessions
-(purposes renter, organization, network, host_setup). s3r.ch and Squad keep
-their sessions; they do not move into auth. Sign-in supports wallet login and
-identity-provider-wrapped PKCE. The product builds on
+The public s3r.ch client is a static browser app. It
+signs in with **wallet login** and with **identity-provider-wrapped PKCE**
+through control-plane auth-service and Keycloak; neither path is documented as
+primary over the other. Short-lived bearer tokens stay in browser memory; a
+reload requires sign-in again (see
+[s3r.ch static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-client.md)).
+Squad uses the same browser login surface and has no separate session issuer.
+auth-service keeps Hypermesh tenant sessions (purposes renter, organization,
+network, host_setup) for portal and Hypermesh clients; those sessions do not
+replace s3r.ch browser login. **Today** s3r.ch depends on the **sociacl-ids**
+package and implements SociACL-style **Check** in
+`lib/identity/check.ts` without importing the full SociACL crate. The
+**direction** is to build s3r.ch heavily on
 [SociACL](https://github.com/FyberLabs/SociACL) for forums, grants, and
-delegation; older notes that excluded SociACL from s3r.ch are retired. Session
-signing algorithms are not fixed in this paper (see T6, D23, and infra
-cryptography rules).
+delegation. Session signing algorithms are not fixed in this paper (see T6, D23,
+and infra cryptography rules).
 
 ### D13. Squad ownership (non-session)
 
@@ -173,11 +179,18 @@ algorithm.
 
 ### D19. Data plane and control plane
 
-Hypermesh has a **control plane** (identity,
-policy, billing, portal APIs) and a **data plane** centered on
+The **backend** for hosted products is the **control
+plane**: cooperating services above the data plane (for example ACL, API keys,
+edge routing, Keycloak, VictoriaMetrics, user and auth services). Those are
+**critical** for hyperme.sh and s3r.ch. Services below the data plane (for
+example AI, AIuditor, gateway, TURN) can be **optional** depending on the
+deployment profile. The **data plane** is centered on
 [hyperme-sh/plane](https://github.com/hyperme-sh/plane). Plane owns most internal
 service data and several storage kinds behind typed APIs and versioned events.
-Delivery boundaries are described in
+Remaining direct SQL connectors should preferably run through **pgbalancer**;
+some services still connect directly or are only partly converted (unfinished
+work). That is separate from **PgBouncer** on the owner Flexible Server in D9,
+which pools connections to that server. Delivery boundaries are described in
 [delivery-shapes.md](../architecture/delivery-shapes.md).
 
 ### D20. Third-party and exceptional services
@@ -191,48 +204,46 @@ different security profile than ordinary control-plane services.
 
 ### D21. Service data access templates
 
-Spanopticon **profiles**, **enterprise**, and
-**service-requirements** templates are the authoritative description of which
-services may access which data stores. See the
-[Spanopticon](https://github.com/hyperme-sh/spanopticon) repository for those
-templates.
+Operators see how each service's data access is
+configured today in Spanopticon **profiles**, **enterprise**, and
+**service-requirements** templates. See the
+[Spanopticon](https://github.com/hyperme-sh/spanopticon) repository.
 
 ### D22. Verification persistence
 
-Verification outcomes are recorded through the data
-plane PostgreSQL that Plane exposes for verification workflows. Local KYC client
-wrappers (for example phone helpers) may keep a SQLite cache on device; the
-system of record remains Plane-backed SQL.
+**Intended design:** verification outcomes are recorded
+through the data plane PostgreSQL that Plane exposes for verification workflows.
+Local KYC client wrappers (for example phone helpers) may keep a SQLite cache on
+device; the system of record is Plane-backed SQL. Implementation may still lag
+this shape; see the verification service repository and roadmap HM-017.
 
 ### D23. Cryptography direction
 
 The long-term target is **P-384** where libraries and
-third-party providers allow it. Adoption is still limited, so on-wire formats
-and signing choices must stay **upgradeable** rather than pinned to one
-algorithm in public documentation.
+third-party providers allow it. Adoption is still limited, so on-wire **formats
+and signing** must stay **upgradeable**, not pinned to one algorithm.
 
 ### D24. Spanopticon is deployment integration
 
 Spanopticon is **not** a network-facing
-product service. It is the **Compose and Helm deployment and integration**
-harness that wires versioned service containers into a plane. Unit-and-contract
-PR expectations for individual services and libraries do **not** apply to
-Spanopticon. Its **release packaging pattern is undecided** (for example a pinned
-set of service versions versus `latest` / `latest-v1` channels). Setup should
-improve through scripted deployment and the Portal UI. The direction includes
-regular automated Compose and Helm runs with full UI test harnesses on lab
-systems so enterprise self-host stays approachable.
+product service and is **not** the backend (the control plane is). It is the
+**Compose and Helm deployment and integration** harness that wires versioned
+control-plane and optional service containers into a runnable plane. Its
+**release packaging pattern is undecided** (for example a pinned set of service
+versions versus `latest` / `latest-v1` channels). Setup should improve through
+scripted deployment and the Portal UI. The direction includes regular automated
+Compose and Helm runs with full UI test harnesses on lab systems so enterprise
+self-host stays approachable.
 
 ### D25. TEST integration environment
 
 **TEST** is a live Spanopticon Compose stack on the
 **latest semver-tagged** service images. The environment refreshes about every
 **fifteen minutes**, queuing image updates while integration tests are in flight.
-A forced once-per-day redeploy is only a **possibility under consideration**. The
-**full integration test suite** lives in
-[hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon); scheduled
-runs exercise it against TEST. See [planes.md](../public-bundle/planes.md) for
-how operators think about a Hypermesh plane on Spanopticon templates.
+A forced once-per-day redeploy is only a **possibility under consideration**.
+Integration scenarios and scheduled TEST automation live in
+[hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon); see that
+repository for what runs today.
 
 ## B. Temporary v0 limits
 

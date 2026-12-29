@@ -1,10 +1,6 @@
 # Hypermesh public docs
 
 Public design, plans, and operator documentation for [Hypermesh](https://hyperme.sh).
-Private market research and competitive analysis live in the private
-`hyperme-sh/research` repository, not here. Implementation detail for each
-service lives in that service's repository. The retired `hyperme-sh/hypermesh-docs`
-repository is no longer authoritative.
 
 **Operating rules** for Fyber engineering are maintained in
 [FyberLabs/infra `AGENTS.md`](https://github.com/FyberLabs/infra/blob/main/AGENTS.md).
@@ -12,9 +8,8 @@ This repository describes product design and how to use Hypermesh; it is not
 the rules home. If a design document disagrees with infra `AGENTS.md`, the rule
 governs operation until both are aligned.
 
-Each design choice is written once (usually in
-[design/v0-plus-design-paper.md](design/v0-plus-design-paper.md)); other pages link
-there instead of restating it.
+Where documentation lives and how to link without repeating choices:
+[design/v0-plus-design-paper.md § D1](design/v0-plus-design-paper.md#d1-where-documentation-lives).
 
 ## Start here
 

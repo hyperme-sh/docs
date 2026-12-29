@@ -93,12 +93,7 @@ state live in plane PostgreSQL.
 | `portal.hyperme.sh` | Operator console |
 | `gateway.hyperme.sh` | Renter API + HTTPS-proxied WireGuard tunnel fallback |
 
-Marketing and product frontends, including **s3r.ch**, are moving to
-**Cloudflare Workers** for cost and scale. s3r.ch remains a **static site**;
-backend APIs and Gun peer routes that need containers are served from the
-Spanopticon-rendered plane, not from the static bundle. Whether websites also
-get a TEST site off `main` is **undecided** (see
-[v0+ design paper D11](../design/v0-plus-design-paper.md#d11-runtime-ownership-and-web-delivery)).
+Web and static delivery: [design paper D11](../design/v0-plus-design-paper.md#d11-runtime-ownership-and-web-delivery).
 
 **HTTP origin policy.** Fyber production HTTP/HTTPS backends behind Cloudflare
 accept **Cloudflare only** (restriction plus header check,

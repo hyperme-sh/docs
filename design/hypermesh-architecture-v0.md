@@ -30,17 +30,9 @@ Section 13 draws planned work that the design pages and issues describe and the 
 
 ### Decisions applied to this file (2026-12-28)
 
-Current architecture choices are recorded in the
-[v0+ design paper](v0-plus-design-paper.md) (determinations D1 and D9–D25). This
-draft map may still show older diagrams and CI rows below; when they disagree
-with that paper, trust the paper. In particular: TEST is a live Spanopticon
-Compose on latest semver-tagged services with roughly fifteen-minute refresh;
-the full integration suite lives in **hyperme-sh/spanopticon**, not an
-infra-owned nightly workflow; **acrfybercg47** and similar retired registry names
-are historical; **Keycloak** is third-party and not wrapped; **AIuditor** stays
-outside Plane by design; service SQL should trend through **pgbalancer**; and
-**s3r.ch** is static with SociACL-backed forums and backends in the service
-plane.
+Current architecture choices live in the
+[v0+ design paper](v0-plus-design-paper.md). This draft map may lag; when a row
+or diagram disagrees with determinations D1 and D9–D25 there, trust the paper.
 
 ### Decisions applied to this file (2026-12-10)
 
