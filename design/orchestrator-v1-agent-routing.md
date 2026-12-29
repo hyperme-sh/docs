@@ -63,7 +63,7 @@ Older text implied the orchestrator owned host-market **pricing and timing**, v1
 4. **ACA Jobs worker target** — Hypermesh-operated cloud worker as a Container Apps Job.
 5. **First third-party adapter** — one provider behind the adapter interface (provider TBD).
 6. **Spanopticon compose + infra prod ACA stack** — TEST compose upstream profile; production ACA service definition in infra.
-7. **End-to-end TEST check** — submit via Conductor → orchestrator places → worker runs → result returns (registered in nightly batch; not run by hand on shared hosts).
+7. **End-to-end TEST check** — submit via Conductor → orchestrator places → worker runs → result returns (registered in the Spanopticon integration suite; not run by hand on shared hosts).
 
 ## Open questions
 

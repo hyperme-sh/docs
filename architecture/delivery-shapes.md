@@ -28,10 +28,14 @@ flowchart LR
 
 **Data Plane ([hyperme-sh/plane](https://github.com/hyperme-sh/plane)).** The
 conscious data and transaction boundary between Control and Services. Plane owns
-tenant-scoped persistence for hosts, devices, leases, tickets, catalog entries,
-and the outbox events that announce state changes. Schema and migrations live
-here. Cross-service handoffs use Plane-typed HTTP APIs and versioned event
-payloads defined at this boundary.
+most internal service data and several storage kinds behind typed APIs. Plane
+holds tenant-scoped persistence for hosts, devices, leases, tickets, catalog
+entries, and the outbox events that announce state changes. Schema and migrations
+live here. New and migrating database access should go through **pgbalancer**
+when possible; some services still use direct SQL or are only partly converted
+(unfinished work). Cross-service handoffs use Plane-typed HTTP APIs and versioned
+event payloads defined at this boundary. See
+[v0+ design paper D19](../design/v0-plus-design-paper.md#d19-data-plane-and-control-plane).
 
 **Control Plane.** A set of services (user, auth, ACL, payment, verification,
 portal, and related owners) that read and configure Plane, enforce identity and
@@ -45,11 +49,14 @@ domain applications such as [s3r.ch](https://github.com/FyberLabs/s3r.ch) and
 Squad (conductor). Services implement behavior; when they share state with
 peers they do it through Plane contracts or Control policy, not ad hoc databases.
 
-**Verification ([hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon)).**
-Spanopticon turns service images into Compose and Kubernetes manifests,
-qualifies bundles, and hosts integration scenarios that exercise Control, Plane,
-and Services together. A cross-repo change is not done until the relevant
-Spanopticon scenario passes on the integration lane registered against `main`.
+**Spanopticon ([hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon)).**
+Spanopticon is deployment and integration tooling, not a runtime service in the
+plane. It turns service images into Compose and Kubernetes manifests, qualifies
+bundles, and hosts integration scenarios that exercise Control, Plane, and
+Services together. Profiles, enterprise, and service-requirements templates in
+Spanopticon describe which services may reach which data stores (see design paper
+D21). A cross-repo change is not done until the relevant Spanopticon scenario
+passes on the integration lane registered against `main`.
 
 ## Contract-then-spec delivery sequence
 
@@ -94,16 +101,19 @@ so the scenario fails for the right reason instead of shipping without coverage.
 ## Where documentation lives
 
 Documentation is split by audience and scope. Both sides link to each other.
+Write each design choice once; link instead of copying.
 
 | Scope | Location | Contents |
 | --- | --- | --- |
+| Private research | `hyperme-sh/research` (private) | Market research and competitive analysis. Not copied into public repos. |
 | Service-local implementation | `<service-repo>/docs/features/<slug>.md` | Endpoints, configuration, failure modes, and release notes for that repository. Updated in the same PR as the code change when behavior changes. |
-| Cross-service and Plane handoffs | This repository (`hyperme-sh/docs`) | Architecture, event and API contracts at the Plane boundary, roadmap status ([planning/roadmap.md](../planning/roadmap.md)), and operator-facing bundles under `public-bundle/` and `design/`. |
+| Cross-service design and operator docs | This repository (`hyperme-sh/docs`) | Architecture, current design determinations ([v0+ design paper](../design/v0-plus-design-paper.md)), event and API contracts at the Plane boundary, roadmap status ([planning/roadmap.md](../planning/roadmap.md)), and operator-facing bundles under `public-bundle/` and `design/`. |
 
-**Linking rule.** A service feature page names the Plane events or APIs it
-depends on and links to the matching section in this repository. A document here
-that describes a handoff links to the implementing service’s
-`docs/features/<slug>.md` for operational detail.
+The former `hyperme-sh/hypermesh-docs` repository is retired. **Linking rule.**
+A service feature page names the Plane events or APIs it depends on and links to
+the matching section in this repository. A document here that describes a handoff
+links to the implementing service’s `docs/features/<slug>.md` for operational
+detail.
 
 **Roadmap.** The [public roadmap](../planning/roadmap.md) lists customer-facing
 capabilities, horizon, status, owning repository, and a link to detail. Issue
@@ -120,10 +130,13 @@ backlogs stay in the owning repository.
 
 ## s3r.ch static delivery
 
-The [static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-client.md)
-runs in the browser. Spanopticon serves its authenticated operations and the
-tenant's Gun peer. Plane owns persistent SQL operations. Static site publication
-leaves the peer paths and identity-provider configuration separate.
+s3r.ch ships as a **static site** (see design paper D11). The
+[static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-client.md)
+runs in the browser. Authenticated operations and the tenant's Gun peer are
+served from the Spanopticon-rendered service plane, not from the static bundle.
+Plane owns persistent SQL operations. Static publication on Cloudflare Workers
+leaves peer paths and identity-provider configuration separate from backend
+containers.
 
 On the TEST forum, the [signed-in browser](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/test-room-integrations.md)
 can check a sample public attestation. Keycloak grants the enrolled TEST

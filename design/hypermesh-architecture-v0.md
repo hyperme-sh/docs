@@ -28,6 +28,20 @@ Rules used while drawing:
 
 Section 13 draws planned work that the design pages and issues describe and the code does not have yet. Coverage is uneven and the depth of each repository is in section 11. Read the gaps there before relying on a row.
 
+### Decisions applied to this file (2026-12-28)
+
+Current architecture choices are recorded in the
+[v0+ design paper](v0-plus-design-paper.md) (determinations D1 and D9–D25). This
+draft map may still show older diagrams and CI rows below; when they disagree
+with that paper, trust the paper. In particular: TEST is a live Spanopticon
+Compose on latest semver-tagged services with roughly fifteen-minute refresh;
+the full integration suite lives in **hyperme-sh/spanopticon**, not an
+infra-owned nightly workflow; **acrfybercg47** and similar retired registry names
+are historical; **Keycloak** is third-party and not wrapped; **AIuditor** stays
+outside Plane by design; service SQL should trend through **pgbalancer**; and
+**s3r.ch** is static with SociACL-backed forums and backends in the service
+plane.
+
 ### Decisions applied to this file (2026-12-10)
 
 The [production compute and edge snapshot](../architecture/production-compute-and-edge.md) describes Fyber production topology where this file still describes an older scaffold. In short: stateless owner HTTP services (including Keycloak with `KC_CACHE=ispn` + `JDBC_PING` and AIuditor) run on **ACA Consumption** in a **VNet-internal** `cae-pano-prod-owners` environment (internal app ingress for east-west; **external app ingress on the internal environment** for VNet callers such as Edge HAProxy and gateway), with tag-only `image:vX.Y.Z` rollouts; **HAProxy**, **coturn**, and **gateway** share the **Edge scaling unit** (`B2s_v2` + `0→N` `D4s` VMSS, Standard LB, wgctrl, probes and rollout alert suppression); public HTTPS on 443 is limited to the listed marketing sites plus `auth`, `portal`, and `gateway.hyperme.sh`; host/conductor transport is **UDP 51820** through the LB with **HTTPS/WebSocket WG fallback on 443**; coturn uses the defined STUN/TURN/TURNS/relay port surface including HAProxy 443 SNI passthrough.
@@ -1386,11 +1400,18 @@ TEST services follow a moving channel and take independent compatible patches. D
 
 Drift that remains: the Spanopticon README still says digest (D24) and the production roadmap gap 3 says digest (D23).
 
-### 13.6 Definition of done and the nightly batch
+### 13.6 Definition of done and integration runs
 
-Rules from the docs repository (F132, F136): a pull request runs unit and contract tests and a CI smoke check scoped to the services it touches. The full integration suite runs once a night in CI against `main` (F134), in one concurrency group that cancels a superseded run. Nobody runs integration or end-to-end tests by hand on hosts or shared resources. A closed issue stays closed when the nightly run fails: CI files a new issue and links the closed one. Merges are never held for a live run.
+Service and library pull requests run unit and contract tests in the owning
+repository. The **full integration suite** lives in
+[hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon) and runs on a
+schedule against the live TEST Compose (see design paper D25). Merges are not
+held for a green integration run. Register new cross-service scenarios in
+Spanopticon instead of relying on hand-run checks on shared hosts.
 
-Consequences for this file: fragility findings are checked by unit and contract tests in each owner repository, and a finding that needs a full-flow check is registered as a nightly scenario ([infra #922](https://github.com/FyberLabs/infra/issues/922) for accounting, channels and release adapters, [#923](https://github.com/FyberLabs/infra/issues/923) for startup identity and flag browser flows). The harness has its own unit and lint workflow (F135).
+**Historical note.** Older rows in this file cite `FyberLabs/infra` workflows such
+as `nightly-integration.yml` (F134) as the integration home. That placement is
+retired; treat those citations as drift when they appear in tables above.
 
 ### 13.7 Spanopticon as the general SaaS framework and tenant model
 

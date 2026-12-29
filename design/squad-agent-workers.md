@@ -132,8 +132,9 @@ rosters, and test-only admission gates in Portal, Auth or any other service.
 
 - **PR CI.** Each repository runs unit and contract tests for its change, and
   updates its docs in the same PR.
-- **Scheduled Squad test.** Runs in the nightly batch on the cron runner. It
-  covers s3r.ch and a local Visor agent, and uses fresh sign-ups each run:
+- **Scheduled Squad test.** Runs in the Spanopticon integration suite on the
+  TEST schedule. It covers s3r.ch and a local Visor agent, and uses fresh
+  sign-ups each run:
   1. Sign up two new users through the documented s3r.ch sign-up flow in a
      browser, an owner and a member.
   2. The owner creates a new squad and grants the member access.

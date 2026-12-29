@@ -61,7 +61,7 @@ whether an active ban applies. User reads the current ban records through
 Plane. Each direction uses its own service credential. Registration stops
 if either service cannot confirm the decision.
 
-The [nightly check](https://github.com/hyperme-sh/spanopticon/blob/main/docs/features/startup-owner-transport.md)
+The [scheduled integration check](https://github.com/hyperme-sh/spanopticon/blob/main/docs/features/startup-owner-transport.md)
 runs the same registration authority check in a read-only transaction.
 Success confirms the owner can proceed to enrollment. The operator still
 enrolls the machine and approves the registration. Capacity and catalog
@@ -73,7 +73,8 @@ verification follow separately.
 reads the declared IDs after deployment. It verifies the renter, seller and
 organization on the returned records and checks that a foreign tenant selection
 is refused. Gateway must expose the selected model and hide the foreign one.
-Missing targets block the scenario. The nightly never creates substitute records.
+Missing targets block the scenario. The integration run never creates substitute
+records.
 
 This scenario is under development as part of [HM-018](../planning/roadmap.md).
 
