@@ -236,8 +236,12 @@ self-host stays approachable.
 
 **TEST** is a live Spanopticon Compose stack on the
 **latest semver-tagged** service images. The environment refreshes about every
-**fifteen minutes**, queuing image updates while integration tests are in flight.
-A forced once-per-day redeploy is only a **possibility under consideration**.
+**fifteen minutes**. **Intended behavior** (not implemented yet): queue container
+image updates while integration tests run; locks that block updates must release
+reliably so refreshes can proceed. **Today** updates are not held back during
+tests. Delivering the intended queuing needs a fresh implementation with careful
+lock handling. A forced once-per-day redeploy is only a **possibility under
+consideration**.
 Integration scenarios and scheduled TEST automation live in
 [hyperme-sh/spanopticon](https://github.com/hyperme-sh/spanopticon); see that
 repository for what runs today. Library-specific nightlies (for example SociACL's)
@@ -277,12 +281,11 @@ later.
 
 ### T6. s3r.ch session signing
 
-Older design text describes s3r.ch sessions as
-asymmetric (EdDSA) with a `purpose` claim. Current code signs HS256 with
-`S3RCH_SESSION_SIGNING_KEY`, with a comment that asymmetric tokens are future
-work. Session signing is open: use whatever meets security needs, subject to the
-P-384 direction and upgradeable formats in D23. No algorithm is fixed in rules or
-this paper.
+Older design text describes s3r.ch-issued session
+tokens (asymmetric EdDSA with a `purpose` claim). The static browser client does
+not sign its own sessions; Keycloak issues OIDC tokens today (see D12). Other
+signing choices stay open subject to D23. No algorithm is fixed in rules or this
+paper.
 
 ### T7. TEST expiry (open design point)
 
