@@ -110,30 +110,28 @@ routes. Whether websites get a TEST site off `main` or ship semver-tagged
 
 ### D12. s3r.ch and Squad sessions
 
-The public s3r.ch client is a static browser app. The **session** comes from
-**identity-provider-wrapped PKCE** through Keycloak (`lib/identity/browser-login.ts`):
-the browser starts OIDC with S256 PKCE, exchanges the code for ID and bearer
-tokens, and keeps the bearer token in memory for API calls. **Wallet sign-in** can
-be offered on the Keycloak login page and completes that same PKCE flow. **Connecting
-a wallet on the site** (`components/IdentityBar.tsx`, wagmi) is for local SEA key
-wrap, unlock, and claims—not for issuing the session (see also
-`lib/identity/browser-enrollment.ts`). Reload requires sign-in again. Squad uses
-the same browser login surface and has no separate session issuer.
+The public s3r.ch client is a static browser app. **Wallet login** and **IdP
+login** (Fyber Keycloak or a third-party IdP) are being built to **parity**.
+Wallets can support flows that pure PKCE IdP logins do not handle as easily. IdP
+users are encouraged to add a wallet, and **binding an IdP account to a wallet
+account** is a supported goal. Making secure data handling and signing consistent
+across these paths is still an **open challenge**. **Today** the browser session
+comes only from **IdP-wrapped PKCE**; Keycloak issues the tokens (see
+[s3r.ch oauth-idp](https://github.com/FyberLabs/s3r.ch/blob/master/docs/oauth-idp.md)).
+Squad uses the same browser login surface and has no separate session issuer.
 auth-service keeps Hypermesh tenant sessions (purposes renter, organization,
 network, host_setup) for portal and Hypermesh clients; those sessions do not
 replace s3r.ch browser login. **Today** s3r.ch depends on the **sociacl-ids**
-package and implements SociACL-style **Check** in
-`lib/identity/check.ts` without importing the full SociACL crate. The
-**direction** is to build s3r.ch heavily on
+package and implements SociACL-style **Check** in browser code without importing
+the full SociACL crate. The **direction** is to build s3r.ch heavily on
 [SociACL](https://github.com/FyberLabs/SociACL) for forums, grants, and
-delegation. Session signing algorithms are not fixed in this paper (see T6, D23,
-and infra cryptography rules).
+delegation. Token and artifact signing stay open under D23 and infra cryptography
+rules.
 
 ### D13. Squad ownership (non-session)
 
 Squad is user-owned. A squad is a
-forum owned by a user's key and created from the UI. The scheduled Squad test
-uses fresh sign-ups with no infra harness.
+forum owned by a user's key and created from the UI.
 
 ### D14. Payments
 - Launch USD funds flow: USD card payment through Stripe, Fyber Labs TN LLC
