@@ -43,10 +43,21 @@ allowed class and network profiles; Conductor surfaces explicit fallbacks.
 | Live-run monitor | Operator view of active agent runs with consent and spend visibility. | visor |
 | Usage budgets and tool permissions | Flightdeck-style budgets, tool allowlists, and audit logs for conductor-driven agents. | conductor, aiuditor |
 | Model-assisted side-effect checks | Optional intention and side-effect review before destructive tools run. | conductor, aiuditor |
+| [Content review with heuristics and flags](#content-review-with-heuristics-and-flags) | Tunable heuristic filter, model-assisted classification through ai-service, and harness-visible flags for Conductor requests. | aiuditor, ai-service, conductor |
 | Identity-aware AIuditor routing | Per-organization policy profiles for automated checks. | aiuditor |
 | Planner / worker split | Frontier planner with cheaper or local child agents for bounded subtasks. | conductor |
 
-Roadmap: HM-023, HM-027, HM-030.
+Roadmap: HM-023, HM-027, HM-030, HM-045.
+
+### Content review with heuristics and flags
+
+AIuditor keeps deterministic access and routing checks, adds a versioned heuristic
+pack with operator-tunable sensitivity, and escalates matches to a full reviewer
+through shared ai-service. Verdicts can include harness-visible flags; only CSAM,
+confirmed malware aimed at others, and confirmed credible self-harm block by
+default. Conductor accepts flags, lengthens timeouts, and performs one model
+review per request body while re-running policy on each hop. See
+[aiuditor-content-review.md](aiuditor-content-review.md).
 
 ### Visor companion nest
 

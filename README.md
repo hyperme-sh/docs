@@ -24,6 +24,7 @@ Where documentation lives and how to link without repeating choices:
 | Service map and data flows (draft architecture) | [design/hypermesh-architecture-v0.md](design/hypermesh-architecture-v0.md) |
 | Public feature roadmap (v0, pre-v1, v1, post-v1) | [planning/roadmap.md](planning/roadmap.md) |
 | Sizing, priorities, and vertical slices | [planning/sizing-and-slices.md](planning/sizing-and-slices.md) |
+| AIuditor content review (heuristics, flags, ai-service) | [design/aiuditor-content-review.md](design/aiuditor-content-review.md) |
 | R&D and v1 design index | [design/rnd-backlog.md](design/rnd-backlog.md) |
 | Product definitions (Your Model, Full Model) | product/ |
 
