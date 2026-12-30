@@ -191,3 +191,12 @@ present. A row without those fields is not a certified Full Model.
 
 Chat against a paid lease is documented in
 [Inference gateway](inference-gateway.md).
+
+## AIuditor operator sessions
+
+[Edge session translation](https://github.com/hyperme-sh/controlplane-edge/blob/main/docs/features/aiuditor-sessions.md)
+lets the operator verify tenant sessions without receiving the issuer key.
+Edge validates tenant or API-key exchange sessions and signs the same claims
+with a dedicated key shared only with AIuditor. The operator's key has no
+authority over other services. Plane authenticates native lease operations
+separately using its machine credential.
