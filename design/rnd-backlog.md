@@ -47,7 +47,7 @@ allowed class and network profiles; Conductor surfaces explicit fallbacks.
 | Identity-aware AIuditor routing | Per-organization policy profiles for automated checks. | aiuditor |
 | Planner / worker split | Frontier planner with cheaper or local child agents for bounded subtasks. | conductor |
 
-Roadmap: HM-023, HM-027, HM-030, HM-045.
+Roadmap: HM-023, HM-027, HM-030, HM-045, HM-046.
 
 ### Content review with heuristics and flags
 
@@ -57,7 +57,7 @@ through shared ai-service. Verdicts can include harness-visible flags; only CSAM
 confirmed malware aimed at others, and confirmed credible self-harm block by
 default. Conductor accepts flags, lengthens timeouts, and performs one model
 review per request body while re-running policy on each hop. See
-[aiuditor-content-review.md](aiuditor-content-review.md).
+[aiuditor-content-review.md](aiuditor-content-review.md) and [ai-service.md](ai-service.md).
 
 ### Visor companion nest
 

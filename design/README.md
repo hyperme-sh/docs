@@ -18,7 +18,8 @@ behavior and boundaries; operating rules live in
 | [accounting-isolation.md](accounting-isolation.md) | Neutral accounting library split |
 | [managed-telemetry-privacy.md](managed-telemetry-privacy.md) | Crash reporting and consent |
 | [payments-connect-fiat.md](payments-connect-fiat.md) | Connect-only fiat payments policy |
-| [aiuditor-content-review.md](aiuditor-content-review.md) | Model-assisted request review, heuristics, flags, and ai-service inference |
+| [aiuditor-content-review.md](aiuditor-content-review.md) | Model-assisted request review, heuristics, flags, and ai-service usage |
+| [ai-service.md](ai-service.md) | Shared platform inference API (reviews and later decision classes) |
 | [rnd-backlog.md](rnd-backlog.md) | R&D themes and v1 design summaries |
 | [network-genesis-and-peering.md](network-genesis-and-peering.md) | Signed network genesis and mutual tenant peering (pre-v1) |
 
