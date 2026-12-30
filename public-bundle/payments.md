@@ -196,3 +196,16 @@ This migration (HM-041) covers records already held by Plane. An unavailable
 history service returns an error instead of displaying an empty statement.
 See the [Payment routes](https://github.com/hyperme-sh/payment-service/blob/main/docs/features/payment-history.md)
 and [Plane read contract](https://github.com/hyperme-sh/plane/blob/main/docs/features/payment-history.md).
+
+### Internal usage records
+
+The staged [Payment API](https://github.com/hyperme-sh/payment-service/blob/main/docs/features/payment-history.md#internal-usage)
+can record a quantity against an eligible commitment belonging to the signed-in
+customer. This adds a history entry without charging a card or sending a Stripe
+meter event. Provider metering requests return 503 before any record is written.
+
+For example, if a request to record seven units times out, retry with the same
+identifier and quantity. While the commitment remains eligible, the
+[Plane operation](https://github.com/hyperme-sh/plane/blob/main/docs/features/payment-history.md#internal-usage)
+returns the original entry. Changing the quantity under that identifier returns
+409. Omitting the identifier creates a new entry on each request.
