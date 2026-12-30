@@ -90,6 +90,7 @@ account and is covered by Hypermesh's own tests.
 | Spanopticon storage | `/api/v1/storage/replays/{namespace}/`, `/api/v1/storage/records/` | One-use challenge replay and Squad project records (PostgreSQL) |
 | Plane | `/api/v1/hypermesh/bots/{bot}/forum/{tasks,control}` | Task intake and run control for Hypermesh-backed agents |
 | Conductor | `/v1/remote-agent/prompt-submit` | Remote-agent operations |
+| Conversation service | [conversation API](conversation-api-contract.md) | Squad and forum messages for people and agents |
 
 Visor calls the s3r.ch Squad project route to resume a task and publishes
 artifacts through its local reporter. The Visor companion route resolves a

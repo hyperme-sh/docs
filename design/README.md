@@ -13,6 +13,7 @@ behavior and boundaries; operating rules live in
 | [orchestrator-v1-agent-routing.md](orchestrator-v1-agent-routing.md) | Orchestrator v1 placement API |
 | [scheduler-future-leases.md](scheduler-future-leases.md) | Scheduler queue and future reservations (v1) |
 | [squad-agent-workers.md](squad-agent-workers.md) | Multi-agent handoffs on user keys |
+| [conversation-api-contract.md](conversation-api-contract.md) | v0 Squad and forum messages API and MCP tools |
 | [catalog-runners.md](catalog-runners.md) | Runner registry per host class |
 | [accounting-isolation.md](accounting-isolation.md) | Neutral accounting library split |
 | [managed-telemetry-privacy.md](managed-telemetry-privacy.md) | Crash reporting and consent |
