@@ -1,6 +1,6 @@
 # ai-service platform inference
 
-Parent: [roadmap HM-046](../planning/roadmap.md), [HM-045 AIuditor content review](aiuditor-content-review.md) (first caller), [v0+ design paper D20](v0-plus-design-paper.md#d20-third-party-and-exceptional-services). AIuditor-specific review flow, heuristics, prompts, flags, and verdicts: [AIuditor content review](aiuditor-content-review.md). Per-service behavior: [ai-service platform review API](https://github.com/hyperme-sh/ai-service/blob/main/docs/features/platform-review-api.md) and [Plane AIuditor review journal](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-review-journal.md) ([infra R56](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r56-roadmap-issues-and-feature-docs)).
+Parent: [roadmap HM-046](../planning/roadmap.md), [HM-045 AIuditor content review](aiuditor-content-review.md) (first caller), [v0+ design paper D20](v0-plus-design-paper.md#d20-third-party-and-exceptional-services). AIuditor-specific review flow, heuristics, prompts, flags, and verdicts: [AIuditor content review](aiuditor-content-review.md). Durable per-service behavior: [ai-service platform review API](https://github.com/hyperme-sh/ai-service/blob/main/docs/features/platform-review-api.md) and [Plane AIuditor review journal](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-review-journal.md) ([infra R56](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r56-roadmap-issues-and-feature-docs)).
 
 **Status:** Approved product direction for the first AIuditor-backed release and documented later options for other platform decision classes. New gates or allowlists that are not yet decided are marked **proposal** under [infra R9](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r9-no-unsolicited-restrictions).
 
@@ -11,7 +11,7 @@ Parent: [roadmap HM-046](../planning/roadmap.md), [HM-045 AIuditor content revie
 | With | Boundary |
 | --- | --- |
 | [AIuditor](aiuditor-content-review.md) | Decides when to review, runs rules and heuristics, calls ai-service for the full reviewer, and issues the final verdict in its own database ([infra R44](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r44-database-ownership)). |
-| Plane | Records per-attempt accounting metadata and review-session idempotency. Never stores prompts, `review_input`, or findings ([AIuditor review journal](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-review-journal.md)). |
+| Plane | Records accounting metadata for each attempt (customer and subject identifiers, class, model, tokens, cost). Never stores prompts or review results ([plane#118](https://github.com/hyperme-sh/plane/pull/118)). |
 | Gateway | Routes configured third-party reviewer traffic; customer inference routes stay unchanged in the first release. |
 | Orchestrator v1 | Places jobs with customer-owned provider keys; platform review prompts do not go through Orchestrator. |
 
@@ -44,27 +44,25 @@ AIuditor owns the steps before and after the model call. For the full flow (dete
 
 ### Minimal API
 
-`POST /internal/v1/reviews`, synchronous, **AIuditor only** in the first release. Service detail: [platform review API](https://github.com/hyperme-sh/ai-service/blob/main/docs/features/platform-review-api.md).
+`POST /internal/v1/reviews`, synchronous, **AIuditor only** in the first release.
 
 | Request field | Meaning |
 | --- | --- |
-| `request_id` | UUID for idempotency across transport retries. |
+| `request_id` | UUID for idempotency. |
 | `review_class` | `aiuditor.review` (customer review, included in pricing) or `aiuditor.internal_evaluation` (platform-paid internal evaluation). |
-| `subject` | Tenant and, as available, organization, lease, task, and user identifiers; `local_only` when the review must stay on-machine. |
-| `input` | Structured payload; must include `review_input` (untrusted). Optional `prompt_version` selects a configured prompt. |
+| `subject` | Tenant and, as available, organization, lease, and task identifiers; `local_only` when the review must stay on-machine. |
+| `input` | Review content and context; must include structured `review_input` (treated as untrusted). |
 | `deadline_at` | Optional caller deadline; ai-service retries at most once only while time remains. |
 
-The caller does not send model choices, a payer, or policy constraints. Operator config (`AI_REVIEW_POLICY_JSON`) selects the reviewer, prompts, and timeouts. AIuditor calls only after deterministic checks allow further review.
+The caller does not send model choices, a payer, or policy constraints. ai-service reads locality from `subject` (including `local_only`) and AIuditor's current review policy from configuration; AIuditor calls only after deterministic checks allow further review. Token and time limits come from operator config.
 
-Response: `request_id`, `status` (`decided`, `refused`, `deterministic_only`, or `unavailable`), optional `reason`, structured `result` (`findings` with `category` and `decision` when this call performed the model review), `model_used`, `attempts`, and `usage` (`input_tokens`, `output_tokens`, `cost_usd`). Errors: `422` when `input.review_input` is missing or invalid. HTTP `409` when the same `request_id` is reused with different input, or when a duplicate delivery arrives while a review is already in progress.
+Response: `request_id`, `status` (`decided`, `refused`, `deterministic_only`, or `unavailable`), optional `reason`, structured `result`, `model_used`, `attempts`, and token `usage`. Errors: `409` for the same request ID with different input, or when a duplicate delivery arrives while a review is already in progress; `422` for invalid input.
 
-**Idempotent replay:** same `request_id` and same input does not call the model again. ai-service returns status, reason, usage, and attempts from the Plane review session; `result` is omitted (`null`) because AIuditor already persisted findings on the first successful response. AIuditor may also reuse outcomes from its own database across repeated reviews of one body.
+**Provider refusal:** ai-service returns `refused` without retrying or sending the content to another provider. AIuditor applies [category-specific handling](aiuditor-content-review.md#reviewer-prompt) for refusals and timeouts.
 
-**Provider refusal:** provider HTTP errors, `message.refusal`, or `finish_reason: content_filter` yield `refused` with no retry. AIuditor applies [category-specific handling](aiuditor-content-review.md#reviewer-prompt).
+**Storage and replay:** AIuditor stores results and replay state in its own database. ai-service has no review database ([ai-service#12](https://github.com/hyperme-sh/ai-service/issues/12)). A repeated AIuditor request returns the stored result. When ai-service serves an idempotent replay for the same `request_id` and input, it omits `result`; AIuditor already holds findings from the first response.
 
-**Timeout or invalid outcome:** timeout, invalid JSON, schema failure, or malformed upstream responses record measured tokens when the provider reported them. For `aiuditor.review`, failed first attempts are **platform-only**; ai-service retries once when `deadline_at` allows, then returns `unavailable`. For `aiuditor.internal_evaluation`, all attempts are platform-only and response `usage.cost_usd` is zero. If the retry also fails or AIuditor's deadline expires, AIuditor applies its [timeout handling](aiuditor-content-review.md#review-flow). Plane `begin_attempt` enforces at most one in-flight attempt per `request_id`.
-
-**Storage split:** Plane holds per-attempt accounting metadata and session idempotency (no prompts or findings). ai-service has no review database. AIuditor holds verdicts, flags, and replay of outcomes and findings. See [AIuditor review journal](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-review-journal.md).
+**Timeout or unknown outcome:** ai-service records the first attempt and retries the review **once** when time allows. Failed or unknown first attempts are counted as platform cost only and are excluded from the customer's metered review cost and from pricing calculations. Record the retry before starting it so a caller replay cannot start further attempts, and ignore a late result from the first attempt. If the retry also fails, or AIuditor's deadline expires, the review returns `unavailable` and AIuditor applies its [timeout handling](aiuditor-content-review.md#review-flow). Check the chosen provider's terms to confirm that content moderation is permitted.
 
 ### Rules-only paths returned by ai-service
 
@@ -94,7 +92,7 @@ Rules-only behavior, flags, and the `aiuditor.review.rules_only.v1` event are sp
 | `aiuditor.review` | Model review of a specific customer's request that determines whether it proceeds. Cost is included in that customer's normal pricing. |
 | `aiuditor.internal_evaluation` | AIuditor internal prompt evaluation, crawling, qualification, rule learning, dreaming, benchmarks, and quality sampling. Platform-paid, excluded from the customer review component of prices. |
 
-ai-service records each attempt through Plane (`read`, `prepare`, `begin_attempt`, `measured`, `finish` on the internal review-requests route). Plane computes `cost_usd` from configured model rates (`AI_REVIEW_MODEL_COSTS_JSON`) and honors `platform_only` per class. For `aiuditor.review`, response `usage.cost_usd` is the non-platform attempt cost Plane returns (pricing calibration only; not a separate renter ledger debit). Internal evaluation stays platform-only with finish `usage.cost_usd` zero. Operators may disable customer review funding with `AI_REVIEW_FUNDING_ENABLED=false` (`review_funding_exhausted` on prepare).
+ai-service records each attempt through Plane with customer and subject identifiers, class, model, provider, input and output tokens, and actual cost. Plane computes review `cost_usd` from configured model rates and returns it through ai-service attempt metering. Internal evaluation stays in separate platform totals. None of these records appear as renter usage or charges.
 
 Building review cost into prices means no individual review charges a customer or appears as a renter lease ([aiuditor#148](https://github.com/hyperme-sh/aiuditor/issues/148)). The first release collects cost data for pricing calibration:
 
@@ -132,8 +130,7 @@ Move volume in-house when metered third-party cost avoided exceeds the full in-h
 | --- | --- |
 | AIuditor review behavior | [AIuditor content review](aiuditor-content-review.md), [aiuditor](https://github.com/hyperme-sh/aiuditor) service docs |
 | D20 and product copy | [v0+ design paper](v0-plus-design-paper.md), [product](../public-bundle/product.md) (pricing component later) |
-| Plane review journal | [AIuditor review journal](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-review-journal.md) |
-| ai-service review route | [Platform review API](https://github.com/hyperme-sh/ai-service/blob/main/docs/features/platform-review-api.md) |
+| Plane metering | [Plane AI persistence](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-persistence.md) |
 | Conductor client | [production model review](https://github.com/hyperme-sh/conductor/blob/main/docs/production-model-review.md) |
 
 ## Vertical slices (first release)
