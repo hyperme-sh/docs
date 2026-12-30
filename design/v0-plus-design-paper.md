@@ -1,6 +1,6 @@
 # v0+ design paper
 
-Last updated: 2026-12-28
+Last updated: 2026-12-30
 
 This paper describes **current product and architecture design**. It is written
 for customers, integrators, and outside readers. It is **not** a standing agent
@@ -198,8 +198,12 @@ Delivery boundaries are described in
 software; Hypermesh does not wrap it in a custom service. **VictoriaMetrics**
 (and related telemetry storage) may later need a dedicated SQL host or event bus;
 that shape is not fixed today. **AIuditor** is an intentional exception kept
-separate from Plane: it acts as its own AI runner and policy client with a
-different security profile than ordinary control-plane services.
+separate from Plane: customer model-assisted request reviews run through the
+shared [ai-service](https://github.com/hyperme-sh/ai-service); AIuditor issues
+verdicts and keeps review state in its isolated database. Internal prompt
+evaluation remains a separate accounting class. Policy, approvals, contracts,
+and admission stay on AIuditor with a different security profile than ordinary
+control-plane services. See [aiuditor content review](aiuditor-content-review.md).
 
 ### D21. Service data access templates
 
