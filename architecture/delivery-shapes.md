@@ -117,6 +117,13 @@ See [D11](../design/v0-plus-design-paper.md#d11-runtime-ownership-and-web-delive
 [static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-client.md)
 calls the control plane with user tokens; the Workers bundle has no API routes.
 
+For [wallet sign-in](https://github.com/hyperme-sh/controlplane-keycloak/blob/main/docs/features/s3rch-web.md),
+Keycloak verifies a single-use Ethereum message and assigns a stable issuer
+subject specific to that wallet. The browser uses its usual PKCE flow and
+[SEA enrollment](https://github.com/hyperme-sh/auth-service/blob/main/docs/features/sea-enrollment.md).
+ACL resolves the signing keys for that subject. Signing in never links the
+wallet to another account. Linking requires a separate request from the user.
+
 On the TEST forum, the [signed-in browser](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/test-room-integrations.md)
 can check a sample public attestation. Keycloak grants the enrolled TEST
 session `oracles:attest`. Edge binds the tenant and forwards the request to
