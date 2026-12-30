@@ -95,6 +95,13 @@ state live in plane PostgreSQL.
 
 Web and static delivery: [design paper D11](../design/v0-plus-design-paper.md#d11-runtime-ownership-and-web-delivery).
 
+The FyberLabs website can use a dedicated Cloudflare Access identity for
+Odoo session authentication and dataset calls. Staff sign in with Entra.
+Odoo still checks the website account and its permissions. See the
+[Infra Access policy](https://github.com/FyberLabs/infra/blob/main/docs/features/website-odoo-access.md)
+and [website runtime contract](https://github.com/FyberLabs/website/blob/main/docs/features/cloudflare-workers.md#production-erp-access)
+(repository access required).
+
 **HTTP origin policy.** Fyber production HTTP/HTTPS backends behind Cloudflare
 accept **Cloudflare only** (restriction plus header check,
 [infra #741](https://github.com/FyberLabs/infra/issues/741)). That policy applies
