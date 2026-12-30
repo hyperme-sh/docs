@@ -235,8 +235,8 @@ Customer review model cost is included in normal pricing through Plane-recorded 
 
 Follow [delivery shapes](../architecture/delivery-shapes.md) and [infra R57](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r57-cross-repo-pr-ordering-and-feature-to-pr-shapes):
 
-1. **ai-service** — `POST /internal/v1/reviews`, metering hooks, and provider routing for one configured full reviewer.
-2. **Plane** — internal review cost fields needed for pricing calibration when required by ai-service metering.
+1. **Plane** — internal review cost fields and metering contracts needed for ai-service review attempts.
+2. **ai-service** — `POST /internal/v1/reviews`, metering hooks, and provider routing for one configured full reviewer.
 3. **AIuditor** — heuristic pack, rule `flag` action, ai-service client, once-per-body store, rules-only event, reviewer prompt versioning.
 4. **Conductor** — `flags` in verdict decoding, longer timeout, one content review per body with policy re-checks.
 5. **Spanopticon** — draft integration spec for cross-service review behavior.
