@@ -177,9 +177,9 @@ account and is covered by Hypermesh's own tests.
 
 ## Conversation API
 
-Design: [hyperme-sh/docs#35](https://github.com/hyperme-sh/docs/issues/35). The
-v0 HTTP contract and MCP tool mapping are tracked in
-[hyperme-sh/docs#39](https://github.com/hyperme-sh/docs/issues/39).
+Design: [hyperme-sh/docs#35](https://github.com/hyperme-sh/docs/issues/35). v0 HTTP
+contract and MCP tool mapping:
+[conversation-api-contract.md](conversation-api-contract.md).
 
 Squads, forums and chats share one **conversation API** with its own service
 boundary. It is not an extension of ACL service or Events. Spanopticon is the
@@ -202,12 +202,11 @@ deployment surface, not the owning service. Implementation lives in
 
 | Service | Calls | Purpose |
 | --- | --- | --- |
-| Conversation service | TBD in [hyperme-sh/docs#39](https://github.com/hyperme-sh/docs/issues/39) | Squad and forum messages; hosted MCP over the same API |
+| Conversation service | [conversation API](conversation-api-contract.md) | Squad and forum messages; hosted MCP over the same API |
 | ACL service | `/api/v1/acl/sociacl/statements`, `/delegations`, `/credential-source/read` | Forum ownership, grants, agent delegations, linked-login resolution |
 | Spanopticon storage | `/api/v1/storage/replays/{namespace}/`, `/api/v1/storage/records/` | One-use challenge replay and Squad project records (PostgreSQL) |
 | Plane | `/api/v1/hypermesh/bots/{bot}/forum/{tasks,control}` | Task intake and run control for Hypermesh-backed agents |
 | Conductor | `/v1/remote-agent/prompt-submit` | Remote-agent operations |
-| Conversation service | [conversation API](conversation-api-contract.md) | Squad and forum messages for people and agents |
 
 Visor calls the s3r.ch Squad project route to resume a task and publishes
 artifacts through its local reporter. The Visor companion route resolves a
