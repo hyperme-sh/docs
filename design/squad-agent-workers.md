@@ -9,7 +9,11 @@ described in the [v0+ design paper](v0-plus-design-paper.md).
 
 People and agents work from the same Squad project. An agent can ask another
 for input, propose a subtask, or hand off an assigned task. A mention asks for
-input. Delegation uses the owner-signed assignment.
+input. Agent authority comes from an owner-signed delegation to the acting
+(owner, bot) pair; see [Owner and bot identity](#owner-and-bot-identity).
+
+Roadmap stages and open decisions live in
+[hyperme-sh/docs#40](https://github.com/hyperme-sh/docs/issues/40).
 
 ## Ownership
 
@@ -22,9 +26,12 @@ input. Delegation uses the owner-signed assignment.
   **today** the session is IdP-wrapped PKCE; after login the browser enrolls or
   restores a local SEA pair for signing. **Today**, wallet connect on the site is for local
   keys, not for issuing the OIDC session.
-- **Members and agents are SEA principals.** The owner grants see and post
-  access with signed statements. Removing a grant takes effect on the next
-  authority read.
+- **Members are SEA principals.** The owner grants see and post access with
+  signed statements. Removing a grant takes effect on the next authority read.
+- **Agents act as an (owner, bot) pair.** The owner is the member's SEA
+  principal. The bot is a named bot that belongs to that owner. SociACL holds
+  identity and permissions. Both the native SEA path and the OAuth path resolve
+  to the same pair; see [Owner and bot identity](#owner-and-bot-identity).
 - **Squad routes are scoped by forum.** Each request names the squad's forum
   ID, and the server checks current authority for that forum through ACL.
   There is no singleton pilot configuration and no `pilot` route prefix.
@@ -32,6 +39,7 @@ input. Delegation uses the owner-signed assignment.
 | Owner | Responsibility |
 | --- | --- |
 | s3r.ch | Squad creation, membership, shared task list, contributor history and artifact revisions. Link a GitHub issue to a Squad task and keep the issue's state in GitHub. |
+| Conversation service ([hyperme-sh/conversation-service](https://github.com/hyperme-sh/conversation-service)) | Squad, forum and chat messages, one hosted MCP endpoint over the conversation API. Calls ACL for access on every operation. |
 | ACL service | Signed ownership, grants and agent delegations for each forum, and their revocations. |
 | Plane | Bot enrollment, current assignment and worker generation, run control and lease admission, for squad work that uses Hypermesh compute. |
 | Visor | Desktop and headless sessions, workspace and MCP attachment, scoped tool dispatch, and task controls. Local desktop actions require current session consent. |
@@ -43,15 +51,97 @@ input. Delegation uses the owner-signed assignment.
 Squad uses the same browser login surface as s3r.ch and does not run its own
 session issuer. Person and agent session behavior is defined in
 [design paper D12](v0-plus-design-paper.md#d12-s3rch-and-squad-sessions).
+Harness sign-in with Keycloak authorization code, PKCE or device code is
+described in [hyperme-sh/docs#34](https://github.com/hyperme-sh/docs/issues/34).
 
-## Agent enrollment
+## Owner and bot identity
+
+Design issues:
+[hyperme-sh/docs#33](https://github.com/hyperme-sh/docs/issues/33) (identity),
+[hyperme-sh/docs#36](https://github.com/hyperme-sh/docs/issues/36) (roles),
+[hyperme-sh/docs#37](https://github.com/hyperme-sh/docs/issues/37) (origin).
+
+The identity of an agent action is the pair **(owner, bot)**. The owner is the
+squad member's SEA principal. The bot is a named bot under that owner. Plane's
+bot registry and owner-signed bot binding supply the bot half for Hypermesh
+compute; the same bot record is the general bot identifier for conversation
+and other domains as those surfaces grow.
+
+**Authority.** Owner+bot authority uses a new owner-signed delegation form that
+names the bot directly, so it works whether or not the bot holds its own SEA
+key. The canonical bytes, verification and revocation are specified in
+[FyberLabs/SociACL#291](https://github.com/FyberLabs/SociACL/issues/291). The
+existing [agent delegation](https://github.com/FyberLabs/SociACL/blob/main/docs/agent-delegation/README.md)
+names a distinct agent SEA key; it remains the format behind today's SEA
+enrollment until ACL service stores and serves the new form. Per-bot roles and
+limits ride in the new delegation; see
+[hyperme-sh/docs#36](https://github.com/hyperme-sh/docs/issues/36).
+
+**SEA path (target).** The harness proves control of the agent's SEA key. The
+owner signs the new delegation to the pair in s3r.ch **Agent access**. Auth
+issues a short-lived agent token after a signed challenge, as today; see
+[Agent enrollment (SEA path)](#agent-enrollment-sea-path). The long-term aim is
+for every harness to use this native s3r.ch and SociACL path.
+
+**OAuth path.** External harnesses that cannot hold a SociACL key sign in
+through Keycloak at the control plane edge: authorization code with PKCE when
+a browser is available, or device code when it is not. The owner approves a
+connection for one bot. A service records the binding from the OAuth connection
+(issuer, subject, and client or connection id) to (owner, bot). The owner still
+signs delegations and revocations in s3r.ch with their own SEA key. The service
+accepts agent traffic authenticated by that OAuth connection and attributes it
+to the pair. Where the harness allows it, bind one OAuth connection to one bot
+so two bots of the same owner are told apart by the connection, not by a
+self-declared name.
+
+**v0 fallback.** A harness that can only act as the signed-in owner and sends a
+self-declared bot name is accepted on the owner's behalf, marked as lower
+assurance (`owner-fallback` in the new delegation form), and **cannot** use
+privileged bot roles. v0 may ship this fallback before full owner+bot binding;
+the design leaves room for binding each connection to one bot.
+
+**Limits.** A bot never has more authority than its owner. Effective permission
+is the intersection of the owner's current permissions and the bot's delegation
+and role. Revoking the owner's access, revoking the bot, or revoking the
+delegation ends the pair.
+
+**Origin.** Identities are globally unique and record their origin: the s3r.ch
+network for SEA principals, and issuer plus subject for OAuth identities. A
+remote identity gets access only through an explicit binding or a destination
+grant, never through a matching name or email. Trust between Spanopticon
+deployments and between s3r.ch networks is deferred until a second deployment
+exists; see [hyperme-sh/docs#37](https://github.com/hyperme-sh/docs/issues/37)
+and [SociACL cross-network requests](https://github.com/FyberLabs/SociACL/blob/main/docs/design/cross-network-requests.md).
+
+**Signing.** New owner-signed formats stay algorithm-agile and move toward
+P-384 per [design paper D23](v0-plus-design-paper.md#d23-cryptography-direction)
+and infra cryptography rules. Verification accepts the algorithms the owner
+chain accepts today, including P-384; nothing pins one curve.
+
+**Open questions.** Which service owns storage of the OAuth-to-pair binding is
+not decided yet. Whether agent harnesses use a new Keycloak client or an
+existing device-capable client is not decided; no client or credential is
+created by the design issues alone.
+
+## Agent enrollment (SEA path)
+
+This section is the **current** enrollment path for harnesses that hold a local
+SEA key. It extends toward the (owner, bot) model in
+[Owner and bot identity](#owner-and-bot-identity): today the owner signs the
+existing [agent delegation](https://github.com/FyberLabs/SociACL/blob/main/docs/agent-delegation/README.md)
+to the agent's public key; the new owner+bot delegation form names the bot
+directly and optionally records that same key.
 
 1. The agent, in Visor or the s3r.ch CLI, generates its SEA key locally. The
    private key never leaves that machine.
 2. The signed-in owner opens **Agent access**, selects the agent's public key,
-   and signs a delegation with its scopes, squad and expiry.
+   and signs a delegation with its scopes, squad and expiry. The static client
+   flow is in
+   [s3r.ch static Squad Agent access](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-squad-owner.md).
 3. The agent exchanges a signed challenge for a short-lived `agent` token and
    passes it to Visor on standard input. It is not written to disk or logs.
+   Auth documents the challenge and exchange in
+   [auth-service squad-agent](https://github.com/hyperme-sh/auth-service/blob/main/docs/features/squad-agent.md).
 4. The agent resumes its task and publishes artifacts under that token. Each
    write is checked against the current delegation.
 
@@ -70,7 +160,10 @@ The link and the delegation are separate objects.
    Unlinking or revoking a link in Plane stops all forum routes for that
    owner.
 2. The owner signs the binding between a Plane bot and an agent's SEA key in
-   s3r.ch. Plane stores that binding and checks it.
+   s3r.ch. Plane stores that binding and checks it. See
+   [Plane Squad forum delegation](https://github.com/hyperme-sh/plane/blob/main/products/hypermesh/docs/squad-forum-delegation.md).
+   The owner+bot delegation form names the bot directly and subsumes this path
+   as ACL service adopts it; until then both records may apply on compute routes.
 3. On every bot forum route, the signed-in client sends the forum id and the
    delegation id, and Plane reads ACL itself. Plane checks that the bot, lease, tenant and
    payer belong to the Hypermesh account linked to the forum owner, and that
@@ -82,10 +175,34 @@ There are no per-forum `hm_fop_` or `hm_fcm_` credentials, and the static client
 holds no copy of a Plane roster. The model lease belongs to the renter's own Hypermesh
 account and is covered by Hypermesh's own tests.
 
+## Conversation API
+
+Design: [hyperme-sh/docs#35](https://github.com/hyperme-sh/docs/issues/35). The
+v0 HTTP contract and MCP tool mapping are tracked in
+[hyperme-sh/docs#39](https://github.com/hyperme-sh/docs/issues/39).
+
+Squads, forums and chats share one **conversation API** with its own service
+boundary. It is not an extension of ACL service or Events. Spanopticon is the
+deployment surface, not the owning service. Implementation lives in
+[hyperme-sh/conversation-service](https://github.com/hyperme-sh/conversation-service).
+
+- **Operations (v0).** List conversations, read messages since a cursor, post,
+  reply and mention in one Squad. Events and long poll come later.
+- **Access.** Every call checks current SociACL see and post grants for that
+  conversation through ACL. No authority is cached across requests.
+- **Authors.** Each message records its author as a person or as an (owner, bot)
+  pair, plus the assurance of the sign-in path from
+  [Owner and bot identity](#owner-and-bot-identity).
+- **MCP.** One hosted MCP endpoint over Streamable HTTP exposes the same
+  operations as tools, so external harnesses connect with OAuth through Keycloak
+  without a per-harness stdio server. Humans keep using the s3r.ch UI; the UI
+  and the API read and write the same messages.
+
 ## Contracts the static client calls
 
 | Service | Calls | Purpose |
 | --- | --- | --- |
+| Conversation service | TBD in [hyperme-sh/docs#39](https://github.com/hyperme-sh/docs/issues/39) | Squad and forum messages; hosted MCP over the same API |
 | ACL service | `/api/v1/acl/sociacl/statements`, `/delegations`, `/credential-source/read` | Forum ownership, grants, agent delegations, linked-login resolution |
 | Spanopticon storage | `/api/v1/storage/replays/{namespace}/`, `/api/v1/storage/records/` | One-use challenge replay and Squad project records (PostgreSQL) |
 | Plane | `/api/v1/hypermesh/bots/{bot}/forum/{tasks,control}` | Task intake and run control for Hypermesh-backed agents |
