@@ -28,7 +28,7 @@ environment:
   environment (for example relay → inbox).
 - **External app ingress on an internal environment** — reachable only from the
   VNet through the environment load balancer. Use this for owner APIs that Edge
-  HAProxy, portal backends, and service relays on the VNet must call.
+  HAProxy and service relays on the VNet must call.
 
 Do not publish owner Container Apps on an internet-exposed environment.
 
@@ -84,14 +84,21 @@ state live in plane PostgreSQL.
 
 ## 4. External port and protocol surface
 
-### Public HTTPS (TCP 443, Cloudflare → Edge HAProxy or App Service)
+### Public HTTPS (TCP 443 through Cloudflare)
 
 | Host | Backend role |
 | --- | --- |
 | `fyberlabs.com`, `hyperme.sh`, `s3r.ch`, Windage managed customer site, `brewnix.com` | Marketing / product web |
 | `auth.hyperme.sh` | Identity |
-| `portal.hyperme.sh` | Operator console |
+| `portal.hyperme.sh` | Hypermesh portal on Cloudflare Workers (OpenNext) |
+| `api.hyperme.sh` | Portal API through Edge HAProxy |
 | `gateway.hyperme.sh` | Renter API + HTTPS-proxied WireGuard tunnel fallback |
+
+The portal Worker serves login, signup and dashboard routes. Login and signup
+redirect to the issuer at `auth.hyperme.sh`. The Worker calls public API routes
+through Edge. HAProxy does not need a portal container origin. Gateway retains
+`https://portal.hyperme.sh` as a browser origin for cross-origin requests.
+The marketing Worker serves the apex and www independently.
 
 Web and static delivery: [design paper D11](../design/v0-plus-design-paper.md#d11-runtime-ownership-and-web-delivery).
 
