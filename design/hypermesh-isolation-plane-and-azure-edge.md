@@ -86,7 +86,6 @@ flowchart TB
     LINK["<b>API keys, tickets, Marketplace</b><br/>See section 6"]
   end
 
-  MIG -- "PgBouncer or direct" --> DBPLANE
   PLANE -- "PostgreSQL" --> DBPLANE
   OTHER -- "PgBouncer" --> DBOTHER
   DBPLANE ~~~ EV1
