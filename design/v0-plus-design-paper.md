@@ -203,7 +203,7 @@ shared [ai-service](https://github.com/hyperme-sh/ai-service); AIuditor issues
 verdicts and keeps review state in its isolated database. Internal prompt
 evaluation remains a separate accounting class. Policy, approvals, contracts,
 and admission stay on AIuditor with a different security profile than ordinary
-control-plane services. See [aiuditor content review](aiuditor-content-review.md).
+control-plane services. See [aiuditor content review](aiuditor-content-review.md) and [ai-service platform inference](ai-service.md).
 
 ### D21. Service data access templates
 
