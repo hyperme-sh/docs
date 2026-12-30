@@ -1,6 +1,6 @@
 # Squad: user-owned squads, agent delegations and workers
 
-Updated 2026-11-27
+Updated 2026-12-30
 
 This page replaces the earlier partner-pilot draft. The pilot model is gone:
 there is no deployment-configured squad, no operator-generated owner key, no
@@ -95,6 +95,35 @@ Visor calls the s3r.ch Squad project route to resume a task and publishes
 artifacts through its local reporter. The Visor companion route resolves a
 companion set to its squad by forum ID. These contracts are documented in the
 owning repositories in the same PR that changes them.
+
+## Squad decision deadlines
+
+The [static client](https://github.com/FyberLabs/s3r.ch/blob/master/docs/features/static-squad-owner.md)
+sends the current Unix second as `evaluatedAt` without waiting for a clock tick.
+Approval and revocation reuse the snapshot timestamp and fence when appending
+signed rows. The public snapshot keeps `completeThrough == evaluatedAt`.
+
+For [forum operations](https://github.com/hyperme-sh/acl-service/blob/main/docs/features/browser-graphs.md),
+ACL requires `evaluatedAt <= now < deadline <= evaluatedAt + 10`. The ten
+seconds cover the entire decision. Each call uses the earliest applicable
+limit, including bearer expiry, [credential trust](https://github.com/hyperme-sh/acl-service/blob/main/docs/features/issuer-credentials.md),
+journal policy expiry, delegation expiry and grant activation or expiry.
+Future-issued records remain invalid. ACL rechecks trust and time before
+writing or returning a read. No authority is cached across requests.
+
+Plane accepts an optional private deadline for [credential reads and observations](https://github.com/hyperme-sh/plane/blob/main/docs/features/acl-credential-source.md)
+and [journal operations](https://github.com/hyperme-sh/plane/blob/main/docs/features/acl-journals.md).
+Plane checks its clock inside the transaction before commit. Calls without
+a deadline retain the exact-second rule. Revision, checkpoint, nonce, floor
+and authority and grant digest checks still detect concurrent changes.
+
+If a decision expires before commit, start from a fresh snapshot after
+HTTP 409. ACL never retries a commit. Once Plane commits, ACL verifies the
+returned state even if the deadline passes in transit. This also applies to
+[agent floor updates](https://github.com/hyperme-sh/acl-service/blob/main/docs/features/agent-authority.md).
+Read-only confirmations still require freshness at return.
+[Auth](https://github.com/hyperme-sh/auth-service/blob/main/docs/features/squad-agent.md)
+checks decision age and current delegation expiry at challenge and exchange.
 
 ## Secrets
 
