@@ -201,7 +201,7 @@ Flags contain no prompt content or matched words. AIuditor derives each `flag_id
 
 ## ai-service contract (summary)
 
-AIuditor is the only caller of model-assisted content review in the first release. ai-service is Hypermesh's internal AI usage API; the first release adds one synchronous review operation while customer inference routes stay unchanged. Shipped registry and reviewer selection are described in [ai-service — model registry](ai-service.md#model-registry-shipped-for-aiuditor-reviews). Per-service API and Plane contracts: [platform review API](https://github.com/hyperme-sh/ai-service/blob/main/docs/features/platform-review-api.md), [Plane AIuditor review journal](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-review-journal.md).
+AIuditor is the only caller of model-assisted content review in the first release. ai-service is Hypermesh's internal AI usage API; the first release adds one synchronous review operation while customer inference routes stay unchanged. Shipped registry and reviewer selection: [ai-service — model registry](ai-service.md#model-registry-shipped-for-aiuditor-reviews).
 
 ```
 Conductor → AIuditor → ai-service → Plane; HTTP to reviewer base_url
