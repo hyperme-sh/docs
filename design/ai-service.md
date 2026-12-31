@@ -6,7 +6,7 @@ Parent: [roadmap HM-046](../planning/roadmap.md), [HM-045 AIuditor content revie
 
 ## Purpose and boundaries
 
-[ai-service](https://github.com/hyperme-sh/ai-service) is Hypermesh's **internal AI usage API**: platform services call it for metered model work, while customer inference routes remain where the caller names a model and prompt and Plane records usage ([README](https://github.com/hyperme-sh/ai-service/blob/main/README.md)). This page covers **platform inference** through ai-service: synchronous AIuditor reviews today, cost recording for pricing calibration, and later `decision.*` operations for other control-plane callers.
+[ai-service](https://github.com/hyperme-sh/ai-service) is Hypermesh's **internal AI usage API**: platform services call it for metered model work, while customer inference routes remain where the caller names a model and prompt and Plane records usage ([README](https://github.com/hyperme-sh/ai-service/blob/main/README.md)). This page covers **platform inference** through ai-service: synchronous AIuditor reviews today, cost recording for pricing calibration, and staged `decision.*` operations for other control-plane callers.
 
 | With | Boundary |
 | --- | --- |
@@ -101,7 +101,7 @@ Building review cost into prices means no individual review charges a customer o
 
 [Pricing](https://github.com/hyperme-sh/pricing/blob/main/README.md) owns these prices; calibration periods and amounts are set at implementation time. Changes apply to new quotes. Customers keep paying through existing Stripe Connect pricing, and host payouts do not change. Internal tokens and hours remain separate quota units ([accounting isolation](accounting-isolation.md)).
 
-## 2. Model registry and later platform decisions
+## 2. Model registry and platform decisions
 
 ### Model registry (shipped for AIuditor reviews)
 
@@ -154,6 +154,12 @@ Customer-triggered token work counts toward the linked customer's usage.
 Hourly-only work is included in the hourly rate and measured internally.
 Jobs on customer-owned keys follow those keys. Background work and failed
 first attempts are platform costs.
+
+Add further classes only for a real caller or measured demand. Product can
+revise the default caller mapping. Longer-lived tenant-scoped caching and
+batching remain future work. Any future result cache for non-audit work in
+Plane would require a separate contract. AIuditor owns its review cache.
+Add batch, preview and listing endpoints only as needed.
 
 ### Self-hosted AIuditor inference
 
