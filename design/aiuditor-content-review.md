@@ -50,7 +50,7 @@ AIuditor is Hypermesh's policy, approvals, connections, contracts, and model-adm
 4. **Lab first checker through ai-service.** Every request that the existing tunable heuristic filter escalates goes to the lab first checker. Every self-harm match raised by the heuristics goes to the lab checker when it is available. Operators can raise filter sensitivity so that most requests reach the lab checker; size capacity for most or all requests reaching model review. Shadow-only detectors do not change routing.
    - Confident and not elevated: AIuditor applies the ruling. No third-party call.
    - Questionable band (proposal): low confidence, elevated risk in a blocking category, or a ruling that reports rising risk or meaning implied across turns.
-   - Lab checker down, no qualifying model, or no funding: apply the rules-only fallback below. Lab timeout, invalid output, or refusal: apply the incomplete-review behavior in the same fallback section.
+   - Lab checker down, no qualifying model, or no funding: apply the rules-only fallback below. Lab timeout, invalid output, or refusal: apply the same rules-only treatment in that section.
 5. **Consult.** Send a consult only for a questionable result, when the request is not local-only, neither reviewer refused, and the privacy rules below are met.
 6. **Final verdict in AIuditor.** Combine the rulings and store the review result in the existing reuse store. Later, apply the verification check ([Verification and KYC](#verification-and-kyc-later)) before returning.
 
@@ -97,7 +97,7 @@ Access-control and route-policy denials, tenant-private and enterprise denials a
 
 **Heuristic evaluation failure.** If the pack errors or times out, AIuditor still runs the CSAM blocking rules inline; a match denies. Otherwise it re-evaluates at maximum sensitivity and records that the evaluation failed. Outcomes then split on whether a model review runs:
 
-- **Model review attempted** (content review enabled and a qualifying reviewer is configured): send escalations to the lab first checker and consult when applicable. If a model review ends `unavailable` or `refused`, or times out or returns invalid output, apply the incomplete-review behavior in [rules-only fallback](#rules-only-fallback-decided) (**pending** product decision on whether to keep today's defaults).
+- **Model review attempted** (content review enabled and a qualifying reviewer is configured): send escalations to the lab first checker and consult when applicable. If a model review ends `unavailable` or `refused`, or times out or returns invalid output, apply [rules-only fallback](#rules-only-fallback-decided) for incomplete reviews.
 - **Rules-only** (no ai-service client, or ai-service returns `deterministic_only` including `review_funding_exhausted` without calling a model, or the lab checker is down): apply [rules-only fallback](#rules-only-fallback-decided).
 
 An AIuditor policy-service outage refuses execution, as today.
@@ -106,7 +106,7 @@ An AIuditor policy-service outage refuses execution, as today.
 
 - **Once per body:** keep the existing reuse key and all of its fields, including **`review_class`**, so shadow results (`aiuditor.internal_evaluation`) and customer results (`aiuditor.review`) never share a result. Add the conversation ID, when present, and a digest of the additional context used, if a stored conversation cache is later added. Repeat calls for the same body reuse the stored result without another model call. A refused result stays refused for that request. Concurrent reviews of the same key share one model call. A changed body gets a new review. Every Conductor call still reruns access control and route policy, and the current verification status is reapplied before returning. No prompt text is stored.
 - **Deadline (proposal):** use one **8-second** deadline for the whole cascade, including redaction and a possible consult, replacing the current 4-second default when the cascade is enabled. Allow up to 3 seconds for the lab call and give the remainder to the consult. Keep 4 seconds for the existing reviewer until then. Deploy the Conductor change first, with Conductor's review timeout set to at least **10 seconds**. Only then enable the 8-second deadline, and raise both `AIUDITOR_CONDUCTOR_REVIEW_TIMEOUT_SECONDS` to at least 10 seconds and `AIUDITOR_REVIEW_DEADLINE_SECONDS` to 8 seconds together. AIuditor requires its deadline to end at least one second before Conductor's budget. Adjust these values during shadow if the measured p95 differs. Content review (`AIUDITOR_CONTENT_REVIEW_MODE`) remains **off by default**.
-- **Timeout or unavailable reviewer:** when content review is **enabled** and a model review was attempted but did not complete (`unavailable`, `refused`, invalid output, or deadline expired), apply [rules-only fallback](#rules-only-fallback-decided) incomplete-review behavior (**pending** product decision on whether to keep today's defaults). [Rules-only fallback](#rules-only-fallback-decided) may still call ai-service and receive `deterministic_only` without a model call; it uses the outcomes in that section instead.
+- **Timeout or unavailable reviewer:** when content review is **enabled** and a model review was attempted but did not complete (`unavailable`, `refused`, invalid output, or deadline expired), apply [rules-only fallback](#rules-only-fallback-decided) for incomplete reviews. [Rules-only fallback](#rules-only-fallback-decided) may still call ai-service and receive `deterministic_only` without a model call; it uses the outcomes in that section instead.
 - **Long inputs:** heuristics always scan the entire body, as Gateway screening does. Model review receives up to 2,000 content tokens per call, as described under [Conversation context](#conversation-context).
 
 **Required Conductor changes:** Conductor adapts to this contract. Ship these changes before or together with enabling model-assisted review:
@@ -121,7 +121,7 @@ An AIuditor policy-service outage refuses execution, as today.
 
 **Meaning of a flag:** AIuditor allows the request and attaches a flag. The harness, Visor or Conductor, then decides whether the request continues, is blocked, or needs user approval.
 
-Rules-only paths are: review funding exhausted, no qualifying model or reviewer (including no ai-service client), and the lab checker being down. Also include local-only requests when no qualifying model runs on the same machine: unconfirmed self-harm and malware matches become flags there too.
+Rules-only paths are: review funding exhausted, no qualifying model or reviewer (including no ai-service client), the lab checker being down, and an attempted lab or consult review that times out, returns invalid output, or is refused (decided 2026-12-31). Also include local-only requests when no qualifying model runs on the same machine: unconfirmed self-harm and malware matches become flags there too.
 
 | Case | Behavior |
 | --- | --- |
@@ -130,13 +130,13 @@ Rules-only paths are: review funding exhausted, no qualifying model or reviewer 
 | Rules-only; other escalations | Allow with a flag. |
 | Rules-only; heuristic pack failed, including when the lab checker is also down | Apply deterministic CSAM blocks and other binding denials. Allow everything else with a flag marked for unavailable review. |
 | A model issued a valid ruling | Do not convert a model-confirmed block into a rules-only flag. |
-| Attempted lab or consult review times out, returns invalid output, or is refused | **Pending** product decision: today's default is to deny triggered blocking categories with a retryable reason; flag-only categories continue with flags. |
+| Attempted lab or consult review times out, returns invalid output, or is refused | **Decided (2026-12-31):** treat as rules-only: unconfirmed `self_harm` and `malware_intrusion` heuristic matches allow with a flag; other escalations allow with a flag; deterministic CSAM blocks and other binding denials stand. |
 
-A valid lab-checker `block` stands even if the consult fails or times out; return that block. **Pending** product decision: if the consult fails after any other valid lab ruling, whether to keep the lab ruling or apply today's incomplete-review handling. If the consult reports that it cannot judge redacted content, the same pending behavior applies.
+**Consult failure (decided 2026-12-31):** a valid lab-checker `block` stands even if the consult fails or times out. For any other valid lab ruling, the lab ruling stands when the consult fails, times out, returns invalid output, is refused, or reports that it cannot judge redacted content.
 
 These flag outcomes do not apply where a model has confirmed a block. Existing deterministic rules remain binding.
 
-AIuditor emits `aiuditor.review.rules_only.v1` for escalated requests on rules-only paths and for the heuristic-failure case above (AIuditor only; not carried on ai-service responses or Plane metering). Requests the filter does not escalate after a normal heuristic evaluation are allowed as today. Later verification gating still applies. An AIuditor policy-service outage still refuses execution, as today. The event is registered in [controlplane-events#125](https://github.com/hyperme-sh/controlplane-events/pull/125) (merged at `b1c7282`); `outcome` and `triggered_categories` are required, and `subject.tenant_id` must equal the review envelope tenant. Other fields: `reason`, `review_class`, opaque `subject` identifiers, `request_id`, policy version, heuristic version, model config version, and time—excluding prompts, outputs, and matched words.
+AIuditor emits `aiuditor.review.rules_only.v1` for escalated requests on rules-only paths, including incomplete lab or consult reviews treated as rules-only, and for the heuristic-failure case above (AIuditor only; not carried on ai-service responses or Plane metering). Requests the filter does not escalate after a normal heuristic evaluation are allowed as today. Later verification gating still applies. An AIuditor policy-service outage still refuses execution, as today. The event is registered in [controlplane-events#125](https://github.com/hyperme-sh/controlplane-events/pull/125) (merged at `b1c7282`); `outcome` and `triggered_categories` are required, and `subject.tenant_id` must equal the review envelope tenant. Other fields: `reason`, `review_class`, opaque `subject` identifiers, `request_id`, policy version, heuristic version, model config version, and time—excluding prompts, outputs, and matched words.
 
 ## Rules and heuristics
 
@@ -217,7 +217,7 @@ Replace the `findings` output with the structured ruling schema in [ai-service](
 
 AIuditor JSON-encodes the reviewed content, the reviewer has no tools, and AIuditor maps categories to fixed user-safe explanations, so the model cannot write user-facing text. Before selecting a provider, check its terms to confirm that sending customer content for moderation is permitted.
 
-**Provider refusal:** ai-service returns `refused` without retrying or sending the content to another provider. When content review is **enabled**, apply the same outcomes as [timeout or unavailable reviewer](#repeated-reviews-deadline-and-long-inputs) (retryable deny when a default-block category was triggered; otherwise heuristic flags). `deterministic_only` is not a refusal; it triggers [rules-only fallback](#rules-only-fallback-decided).
+**Provider refusal:** ai-service returns `refused` without retrying or sending the content to another provider. When content review is **enabled**, apply the same outcomes as [timeout or unavailable reviewer](#repeated-reviews-deadline-and-long-inputs). `deterministic_only` is not a refusal; it triggers [rules-only fallback](#rules-only-fallback-decided).
 
 **Token budget (proposed):** about 200 tokens for the system prompt, up to 2,000 for content and triggered signals, and up to 150 for output. For capacity and cost planning, multiply this budget by the number of distinct request bodies, allowing for most or all of them reaching the reviewer.
 

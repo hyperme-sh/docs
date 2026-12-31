@@ -18,10 +18,10 @@ Parent: [roadmap HM-046](../planning/roadmap.md), [HM-045 AIuditor content revie
 ## Decisions
 
 - Customer **AIuditor** model reviews run through shared ai-service; AIuditor keeps verdicts and its database ([D20](v0-plus-design-paper.md#d20-third-party-and-exceptional-services)).
-- **Billing:** every customer, including hourly-only customers, bears the cost of AIuditor customer reviews through normal prices. Internal prompt evaluation stays platform-paid and outside renter accounting ([aiuditor#148](https://github.com/hyperme-sh/aiuditor/issues/148)).
+- **Billing:** per-token customers bear the cost of AIuditor customer reviews through normal prices. Hourly renters pay the [review fee for hourly contracts](#review-fee-for-hourly-contracts) on top of the contract price, in addition to review cost built into hourly rates where it applies. Internal prompt evaluation stays platform-paid and outside renter accounting ([aiuditor#148](https://github.com/hyperme-sh/aiuditor/issues/148)).
 - **Third-party models and self-hosting:** third-party models are allowed by default within existing restrictions. The [lab first checker experiment](#lab-first-checker-and-bounded-consult) defines the near-term self-hosted path for AIuditor reviews.
 - **Allowed models (decided):** a customer's allowed-model list governs only that customer's own execution and non-audit decisions. It does not limit AIuditor reviews; AIuditor follows its own provider policy ([aiuditor content review](aiuditor-content-review.md#ai-service-contract-summary)).
-- **Tiered review and fallback:** reviews start with deterministic rules and heuristics in AIuditor. In rare cases with no qualifying model or no review funding, AIuditor continues on rules and heuristics only, free of charge, and emits a monitored event ([rules-only event](aiuditor-content-review.md#ai-service-contract-summary)).
+- **Tiered review and fallback:** reviews start with deterministic rules and heuristics in AIuditor. In rare cases with no qualifying model or no review funding, AIuditor continues on rules and heuristics only with no per-review charge, and emits a monitored event ([rules-only event](aiuditor-content-review.md#ai-service-contract-summary)).
 
 ## 1. First release: AIuditor content review
 
@@ -98,7 +98,7 @@ ai-service records each attempt through Plane with customer and subject identifi
 
 Building review cost into prices means no individual review charges a customer or appears as a renter lease ([aiuditor#148](https://github.com/hyperme-sh/aiuditor/issues/148)). The first release collects cost data for pricing calibration:
 
-- While reviews use third-party models, divide measured customer-review cost by tokens sold or hours sold and add that variable component to per-token and hourly prices. Size capacity and initial cost estimates for most or all requests reaching the reviewer, since filter sensitivity can be raised; revisit with measured volume.
+- While reviews use third-party models, divide measured customer-review cost by tokens sold or hours sold and add that variable component to **per-token** prices. For hourly contracts, use the [review fee for hourly contracts](#review-fee-for-hourly-contracts) instead of adding the calibrated review component from [pricing#42](https://github.com/hyperme-sh/pricing/issues/42) ([pricing#43](https://github.com/hyperme-sh/pricing/pull/43)) to hourly prices while that fee is active. Size capacity and initial cost estimates for most or all requests reaching the reviewer, since filter sensitivity can be raised; revisit with measured volume.
 - With Hypermesh-operated inference, size the cluster for most or all requests reaching the reviewer and spread fixed cost across products, adding any remaining third-party overflow as variable cost.
 
 Lab models use the existing configured model rates. Structured rulings should reduce output tokens; measure them during shadow.
@@ -223,6 +223,15 @@ Shadow-only detectors:
 | [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) plus a custom multi-label classifier | 118M | MIT | Train on Hypermesh labels: malware, credential exfiltration, authorization bypass, personal data export, destructive actions, and protective self-harm context. |
 
 **Hardware:** a single 48 GB GPU (for example L40S-class) is enough to start, with 8–16 CPU cores and 64 GB RAM. The four detectors need roughly 2 GB at BF16; Nanbeige4.3-3B about 6–9 GB; Qwen3.5-9B about 19 GB at BF16. Run LoRA/QLoRA fine-tuning on the same GPU separately from serving, and stagger shadow runs of the baseline to fit memory.
+
+#### Review fee for hourly contracts
+
+- **Decided (2026-12-31):** the renter pays a flat **$1.00 per rental hour**, prorated by the minute, on top of the contract price, on **hourly contracts only**. The quoted contract price does not absorb this amount.
+- Per-token customers do not pay it, because they are already billed for tokens.
+- [Pricing](https://github.com/hyperme-sh/pricing/blob/main/README.md) shows the fee as a separate line item in the quote. Billing collects it. The renter is charged for every rented hour under that contract, together with the contract's hourly charges.
+- It is charged for every rented hour whatever the review mode: shadow-only, the enabled cascade, rules-only, or while the lab checker is down. It is a flat average charge, not a usage-based one. No individual review or consult charges the hourly renter separately.
+- Refunds for cancelled contracts or unused time follow the contract's existing refund rules for unused hours.
+- While this fee is active, Pricing does not add the calibrated review component from [pricing#42](https://github.com/hyperme-sh/pricing/issues/42), implemented in [pricing#43](https://github.com/hyperme-sh/pricing/pull/43), to hourly prices. That includes the 42-millicent ($0.00042) per-request review amount, which is not added on top of this fee for hourly contracts. The calibrated component still applies to per-token prices.
 
 **Evaluation and rollout:**
 
