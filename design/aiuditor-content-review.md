@@ -188,7 +188,7 @@ AIuditor returns `flags` in its verdict to every harness. Conductor is updated t
 }
 ```
 
-Flags contain no prompt content or matched words. AIuditor stores the originating rule and versions itself. Later verification blocks can use the existing `deny` action and `reason`; any later denial fields use the same shared contract. Harness reporting of flag outcomes can come later.
+Flags contain no prompt content or matched words. AIuditor derives each `flag_id` as a UUID5 over the content-review scope key (the once-per-body reuse key), category, and originating rule id, so a repeated or cached review returns the same `flag_id`. AIuditor stores the originating rule and versions itself. Later verification blocks can use the existing `deny` action and `reason`; any later denial fields use the same shared contract. Harness reporting of flag outcomes can come later.
 
 ## Skills
 
