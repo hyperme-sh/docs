@@ -28,7 +28,7 @@ AIuditor is Hypermesh's policy, approvals, connections, contracts, and model-adm
 - Child sexual abuse material and credible self-harm are hard stops that no verification lifts. Once KYC exists, malware aimed at others can become a flag for users with identity verification plus a security-research permission; until then it blocks.
 - Outside enterprise environments, all four existing public audit rules become flags. Access-control and route-policy checks are unchanged.
 - Third-party models are allowed by default within existing restrictions. Customer allowed-model lists and model pins do not limit AIuditor. Local-only reviews stay on the same machine.
-- In the rare rules-only fallback, requests that a heuristic would escalate continue and are flagged, and a monitored event is emitted.
+- In the rare rules-only fallback, default-block categories (`csam`, `malware_intrusion`, credible `self_harm`) deny when rules and heuristics alone determine the match. Only matches that still need the model to confirm (for example after a heuristic filter failure) continue with a flag. AIuditor emits `aiuditor.review.rules_only.v1` with `outcome` (`deny` | `allow_flagged`) and `triggered_categories` (category ids only).
 
 ## What exists today
 
@@ -67,7 +67,7 @@ If the heuristic check errors or times out, AIuditor still runs the CSAM blockin
 - Set the review timeout longer than the measured reviewer deadline.
 - Request one content review per request body; for later checks of the same body, reuse that result while rechecking route and access policy.
 
-**Rules-only fallback (decided):** with no qualifying model or no review funding, continue on rules and heuristics, free of charge, and emit `aiuditor.review.rules_only.v1`. Existing CSAM blocks and other binding denials stand. Other `escalate` matches continue and are flagged by default. Later verification gating still applies.
+**Rules-only fallback (decided):** with no qualifying model or no review funding, continue on rules and heuristics, free of charge, and emit `aiuditor.review.rules_only.v1` with `outcome` (`deny` | `allow_flagged`), `triggered_categories` (category ids only), and the other body-free fields described under [ai-service contract](#ai-service-contract-summary). Existing CSAM blocks and other binding denials stand. Default-block categories (`csam`, `malware_intrusion`, credible `self_harm`) deny when the pack and rules alone determine the match without a heuristic evaluation failure. Flag-only `escalate` matches continue with flags (`allow_flagged`). Escalations for blocking categories after a heuristic evaluation failure also continue with flags because they still need model confirmation. Later verification gating still applies.
 
 ## Rules and heuristics
 
@@ -212,7 +212,7 @@ Response: `request_id`, `status` (`decided`, `refused`, `deterministic_only`, or
 
 **Provider refusal and timeout:** ai-service returns `refused` without retrying another provider. On timeout, ai-service retries the review once when time allows; if the retry also fails or AIuditor's deadline expires, the review returns `unavailable` and AIuditor applies the category-specific handling in this design. ai-service stores no review database; AIuditor stores results and replay state ([ai-service#12](https://github.com/hyperme-sh/ai-service/issues/12)).
 
-**Rules-only paths from ai-service:** when no qualifying model exists on a local-only machine, review funding is exhausted, or operator configuration leaves no qualifying reviewer, ai-service returns `deterministic_only` with reason `no_qualifying_model`, `review_funding_exhausted`, or an operator-configuration equivalent. AIuditor then runs rules and heuristics only and emits `aiuditor.review.rules_only.v1` with reason, review class, subject identifiers, request ID, policy version, heuristic version, model config version, and time—excluding prompts, outputs, and matched words.
+**Rules-only paths from ai-service:** when no qualifying model exists on a local-only machine, review funding is exhausted, or operator configuration leaves no qualifying reviewer, ai-service returns `deterministic_only` with reason `no_qualifying_model`, `review_funding_exhausted`, or an operator-configuration equivalent. AIuditor then runs rules and heuristics only and emits `aiuditor.review.rules_only.v1` with reason, review class, subject identifiers, request ID, policy version, heuristic version, model config version, time, `outcome` (`deny` | `allow_flagged`), and `triggered_categories` (category ids only)—excluding prompts, outputs, and matched words.
 
 **Constraints (decided):** local-only reviews use only a qualifying model on the same machine. A customer's allowed-model list governs only that customer's own execution and non-audit decisions; it does not limit AIuditor reviews. Only an authorized customer administrator, or a Hypermesh operator for a local-only deployment, can set stored customer constraints.
 
