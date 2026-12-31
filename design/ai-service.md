@@ -6,13 +6,13 @@ Parent: [roadmap HM-046](../planning/roadmap.md), [HM-045 AIuditor content revie
 
 ## Purpose and boundaries
 
-[ai-service](https://github.com/hyperme-sh/ai-service) is Hypermesh's metered proxy for **platform-funded** model calls. Today it exposes customer inference routes: the caller names a model and prompt, and Plane records usage ([README](https://github.com/hyperme-sh/ai-service/blob/main/README.md)). This page covers **internal platform inference**: synchronous review and decision operations, cost recording for pricing calibration, and the later expansion to other control-plane callers.
+[ai-service](https://github.com/hyperme-sh/ai-service) is Hypermesh's **internal AI usage API**: platform services call it for metered model work, while customer inference routes remain where the caller names a model and prompt and Plane records usage ([README](https://github.com/hyperme-sh/ai-service/blob/main/README.md)). This page covers **platform inference** through ai-service: synchronous AIuditor reviews today, cost recording for pricing calibration, and later `decision.*` operations for other control-plane callers.
 
 | With | Boundary |
 | --- | --- |
 | [AIuditor](aiuditor-content-review.md) | Decides when to review, runs rules and heuristics, calls ai-service for the full reviewer, and issues the final verdict in its own database ([infra R44](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r44-database-ownership)). |
 | Plane | Records accounting metadata for each attempt (customer and subject identifiers, class, model, tokens, cost). Never stores prompts or review results ([plane#118](https://github.com/hyperme-sh/plane/pull/118)). |
-| Gateway | Routes configured third-party reviewer traffic; customer inference routes stay unchanged in the first release. |
+| Gateway | Customer inference routes stay unchanged in the first release. ai-service sends each review to the selected model's configured `base_url`; operators may point that URL at Gateway or another upstream. |
 | Orchestrator v1 | Places jobs with customer-owned provider keys; platform review prompts do not go through Orchestrator. |
 
 ## Decisions
@@ -25,12 +25,12 @@ Parent: [roadmap HM-046](../planning/roadmap.md), [HM-045 AIuditor content revie
 
 ## 1. First release: AIuditor content review
 
-The first release adds one model-assisted operation for [AIuditor content review](aiuditor-content-review.md): **one configured full reasoning reviewer from a third-party provider**, set in versioned operator config.
+The first release adds one model-assisted operation for [AIuditor content review](aiuditor-content-review.md): a **full reasoning reviewer** from a third-party provider (and later additional reviewers), set in versioned operator config. The [versioned model registry](#model-registry-shipped-for-aiuditor-reviews) selects among configured reviewers when enabled.
 
 ```
-Conductor → AIuditor → ai-service → Plane + Gateway → configured third-party reviewer
+Conductor → AIuditor → ai-service → Plane; HTTP to reviewer base_url
               │              │
-              │              └─ internal cost metering (no prompts stored)
+              │              └─ attempt metering (no prompts stored in Plane)
               └─ final verdict; results and events in AIuditor's database
 ```
 
@@ -101,18 +101,26 @@ Building review cost into prices means no individual review charges a customer o
 
 [Pricing](https://github.com/hyperme-sh/pricing/blob/main/README.md) owns these prices; calibration periods and amounts are set at implementation time. Changes apply to new quotes. Customers keep paying through existing Stripe Connect pricing, and host payouts do not change. Internal tokens and hours remain separate quota units ([accounting isolation](accounting-isolation.md)).
 
-## 2. Later target: shared inference for platform decisions
+## 2. Model registry and later platform decisions
 
-Add the following only when there is a real caller or measured volume. Intended purposes include Conductor model review, Orchestrator pricing and model selection, and all AIuditor review classes. The neutral class mapping is a default that product can override.
+### Model registry (shipped for AIuditor reviews)
+
+The registry ships with the current third-party AIuditor reviewer, before [self-hosted reviewers](https://github.com/hyperme-sh/ai-service/issues/20). ai-service selects the reviewer, then calls its configured `base_url`; Plane owns model rates and per-attempt accounting. Policies without a `registry` block keep HM-045 first-match selection. When no qualifying rated reviewer remains, the review ends `deterministic_only` and AIuditor applies [rules-only fallback](aiuditor-content-review.md#rules-only-fallback-decided). Later `decision.*` classes reuse the same registry and rates.
+
+Field behavior and funding controls: [ai-service platform review API](https://github.com/hyperme-sh/ai-service/blob/main/docs/features/platform-review-api.md), [Plane AIuditor review journal](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-review-journal.md). Spanopticon declares requirements in [`plane.yaml`](https://github.com/hyperme-sh/spanopticon/blob/main/profiles/enterprise/service-requirements/plane.yaml) and [`ai.yaml`](https://github.com/hyperme-sh/spanopticon/blob/main/profiles/enterprise/service-requirements/ai.yaml); the site Compose overlay attaches `ai.env`.
+
+Redelivery while Plane still has the session in `prepared` runs `prepare` again and re-checks funding; ai-service's single automatic second attempt after a failed first attempt uses `begin_attempt` only and does not re-check `AI_REVIEW_FUNDING_ENABLED`.
+
+### Later: `decision.*` platform classes
+
+Add the following classes only when there is a real caller or measured volume. The neutral class mapping is a default that product can override. They reuse the same registry and Plane rates; `decision_capability_floors` apply when those classes ship.
 
 | Purpose | Later class | Caller |
 | --- | --- | --- |
 | Conductor model review | `decision.model_review` | Conductor. Optional suggestion that cannot change the policy tier; AIuditor's final check remains. |
-| Pricing | `decision.pricing_advice` | [pricing](https://github.com/hyperme-sh/pricing) |
+| Pricing | `decision.pricing_advice` | [Pricing](https://github.com/hyperme-sh/pricing) |
 | Model selection | `decision.model_selection` | Conductor |
-| Placement | `decision.placement_advice` | Orchestrator, which in v1 only picks placement ([design](orchestrator-v1-agent-routing.md)) |
-
-- **Model registry:** versioned operator config describing self-hosted and third-party models, capabilities, data handling and prices, plus the AIuditor capability floor. Choose the cheapest model that meets each class's floor; prefer qualifying self-hosted models for AIuditor. Optional trust labels remain an unadopted **proposal** (R9). Certified Hypermesh hosts are not necessarily operated by Hypermesh, and their operators can read prompts ([inference gateway](../public-bundle/inference-gateway.md)).
+| Placement | `decision.placement_advice` | Orchestrator under HM-022 ([design](orchestrator-v1-agent-routing.md)); Orchestrator does not call pricing or model-selection classes. |
 - **Policy and constraints:** ai-service reads AIuditor's current deterministic verdict for every decision class; callers do not supply it. Every candidate and fallback must satisfy that verdict, locality, and the class's constraints. An external reroute after a model refusal still needs explicit permission. A performance pin may put a non-audit class below its floor; if that model returns invalid output, use deterministic rules. AIuditor ignores performance pins and customer allowed-model lists.
 - **Billing for decision classes (proposal):** charge token-billed customers as customer token usage only for decisions caused by their own tasks. For hourly-only customers, include such decisions in the hourly rate and meter their cost internally, as with AIuditor. Calls that a customer did not initiate, such as platform scheduling, background pricing analysis, crawling, or internal experiments, are paid by the platform. ai-service derives this from the authenticated caller and the linked customer task.
 - **Efficiency:** longer-lived caching in Plane for non-audit results and in AIuditor's database for review results, beyond the first release's short reuse across repeated reviews of one body, always scoped per tenant; and batching. Extend the synchronous API and add batch, preview, and listing endpoints only as needed.

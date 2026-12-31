@@ -201,12 +201,12 @@ Flags contain no prompt content or matched words. AIuditor derives each `flag_id
 
 ## ai-service contract (summary)
 
-AIuditor is the only caller of model-assisted content review in the first release. ai-service is a metered proxy today; the first release adds one synchronous review operation while customer inference routes stay unchanged.
+AIuditor is the only caller of model-assisted content review in the first release. ai-service is Hypermesh's internal AI usage API; the first release adds one synchronous review operation while customer inference routes stay unchanged. Shipped registry and reviewer selection: [ai-service — model registry](ai-service.md#model-registry-shipped-for-aiuditor-reviews).
 
 ```
-Conductor → AIuditor → ai-service → Plane + Gateway → configured third-party reviewer
+Conductor → AIuditor → ai-service → Plane; HTTP to reviewer base_url
               │              │
-              │              └─ internal cost metering (no prompts stored)
+              │              └─ attempt metering (no prompts stored in Plane)
               └─ final verdict; results and events in AIuditor's database
 ```
 
@@ -220,10 +220,10 @@ AIuditor authenticates to ai-service with its own service identity. ai-service e
 | --- | --- |
 | `request_id` | UUID for idempotency. |
 | `review_class` | `aiuditor.review` (customer review, included in pricing) or `aiuditor.internal_evaluation` (platform-paid internal evaluation). |
-| `subject` | Tenant and, as available, organization, lease, and task identifiers. |
+| `subject` | Tenant and, as available, organization, lease, and task identifiers; `local_only` when the review must stay on-machine. |
 | `input` | Review content and context (structured review input; treated as untrusted). |
 
-The caller does not send model choices, a payer, or policy constraints. ai-service reads the customer's locality and AIuditor's current review policy from configuration; AIuditor calls only after deterministic checks allow further review.
+The caller does not send model choices, a payer, or policy constraints. ai-service reads locality from `subject.local_only` and AIuditor's current review policy from configuration; AIuditor calls only after deterministic checks allow further review.
 
 Response: `request_id`, `status` (`decided`, `refused`, `deterministic_only`, or `unavailable`), optional `reason`, structured `result`, `model_used`, `attempts`, and token `usage`. Errors: `409` for the same request ID with different input, `422` for invalid input.
 
@@ -231,7 +231,7 @@ Response: `request_id`, `status` (`decided`, `refused`, `deterministic_only`, or
 
 **Rules-only paths from ai-service:** when no qualifying model exists on a local-only machine, review funding is exhausted, or operator configuration leaves no qualifying reviewer, ai-service returns `deterministic_only` with reason `no_qualifying_model`, `review_funding_exhausted`, or an operator-configuration equivalent. AIuditor then applies [rules-only fallback](#rules-only-fallback-decided).
 
-**Constraints (decided):** local-only reviews use only a qualifying model on the same machine. A customer's allowed-model list governs only that customer's own execution and non-audit decisions; it does not limit AIuditor reviews. Only an authorized customer administrator, or a Hypermesh operator for a local-only deployment, can set stored customer constraints.
+**Constraints (decided):** local-only reviews use only a qualifying model on the same machine (`subject.local_only`). A customer's allowed-model list governs only that customer's own execution and non-audit decisions; it does not limit AIuditor reviews. Only an authorized customer administrator, or a Hypermesh operator for a local-only deployment, can set stored customer constraints.
 
 Customer review model cost is included in normal pricing through Plane-recorded usage; pricing owns calibration after measured volume ([pricing README](https://github.com/hyperme-sh/pricing/blob/main/README.md), [accounting isolation](accounting-isolation.md)).
 
