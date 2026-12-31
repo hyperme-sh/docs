@@ -55,7 +55,7 @@ Access-control and route-policy denials, tenant-private and enterprise denials a
 **Heuristic evaluation failure.** If the pack errors or times out, AIuditor still runs the CSAM blocking rules inline; a match denies. Otherwise it re-evaluates at maximum sensitivity and records that the evaluation failed. Outcomes then split on whether a model review runs:
 
 - **Model review attempted** (content review enabled and a qualifying reviewer is configured): send escalations to the full reviewer. If the reviewer ends `unavailable` or `refused` and any triggered category is a default-block category, deny with a retryable reason (self-harm uses the supportive message in [Rules and heuristics](#rules-and-heuristics)); flag-only triggered categories continue with heuristic flags. This applies even when the heuristic evaluation failed, because the unavailable reviewer—not rules-only mode—left the blocking match unconfirmed.
-- **Rules-only** (no qualifying reviewer, or ai-service returns `deterministic_only` including `review_funding_exhausted`): apply [rules-only fallback](#rules-only-fallback-decided). Blocking-category matches after a heuristic evaluation failure continue with flags (`allow_flagged`), not a retryable deny, because no model will confirm them.
+- **Rules-only** (no ai-service client, or ai-service returns `deterministic_only` including `review_funding_exhausted` without calling a third-party model): apply [rules-only fallback](#rules-only-fallback-decided). Blocking-category matches after a heuristic evaluation failure continue with flags (`allow_flagged`), not a retryable deny, because no model will confirm them.
 
 An AIuditor policy-service outage refuses execution, as today.
 
@@ -63,7 +63,7 @@ An AIuditor policy-service outage refuses execution, as today.
 
 - **Once per body:** AIuditor makes one model review per request body to avoid duplicate tokens. It keeps the content-review result, including a timeout or provider-refusal fallback, in its own database for a short window covering the request sequence (proposed: 10 minutes). The key is the verified tenant and user, the protocol, a digest of the canonical request body, locality, and the policy, heuristic, prompt, and model versions. Concurrent reviews of the same key share one model call. A changed body gets a new review. Every Conductor call still reruns access control and route policy, and the current verification status is reapplied before returning. No prompt text is stored.
 - **Deadline:** set one reviewer deadline from shadow measurements of the chosen full reviewer, sized so that nearly all normal reviews finish, including at most one retry after an early error. Retry only if time remains within that deadline. Conductor and other callers set their own timeouts longer than this deadline.
-- **Timeout or unavailable reviewer:** when content review is **enabled** and a model review was attempted but did not complete (`unavailable`, `refused`, or deadline expired), flag-only categories continue with heuristic flags. Any triggered default-block category denies with a retryable reason unless the reviewer confirmed it; self-harm uses the supportive message in [Rules and heuristics](#rules-and-heuristics). The exception is malware from a user who, once KYC exists, has the required verification and permission: return a malware flag. [Rules-only fallback](#rules-only-fallback-decided) never calls the reviewer and uses the outcomes in that section instead (including flags, not retryable deny, for blocking categories after a heuristic evaluation failure).
+- **Timeout or unavailable reviewer:** when content review is **enabled** and a model review was attempted but did not complete (`unavailable`, `refused`, or deadline expired), flag-only categories continue with heuristic flags. Any triggered default-block category denies with a retryable reason unless the reviewer confirmed it; self-harm uses the supportive message in [Rules and heuristics](#rules-and-heuristics). The exception is malware from a user who, once KYC exists, has the required verification and permission: return a malware flag. [Rules-only fallback](#rules-only-fallback-decided) may still call ai-service and receive `deterministic_only` without a third-party model call; it uses the outcomes in that section instead (including flags, not retryable deny, for blocking categories after a heuristic evaluation failure).
 - **Long inputs:** heuristics always scan the entire body, as Gateway screening does. The reviewer receives one call of up to 2,000 content tokens: first the passages around matched heuristics, across all turns and including blocking categories first, then the latest user message and tool results. Content beyond that is not sent to the model.
 
 **Required Conductor changes:** Conductor adapts to this contract. Ship these changes before or together with enabling model-assisted review:
@@ -74,17 +74,17 @@ An AIuditor policy-service outage refuses execution, as today.
 
 ### Rules-only fallback (decided)
 
-Applies when no ai-service client is configured, ai-service returns `deterministic_only` (for example `no_qualifying_model` or `review_funding_exhausted`), or operator configuration leaves no qualifying reviewer—whether or not a model call was attempted first. Continue on rules and heuristics, free of charge, without the **enabled** retryable deny for incomplete model reviews. Existing CSAM `block` matches and other binding denials stand.
+Applies only when the heuristic filter escalates and there is no qualifying third-party model review: no ai-service client is configured, ai-service returns `deterministic_only` (for example `no_qualifying_model` or `review_funding_exhausted`) after `POST /internal/v1/reviews`, or operator configuration leaves no qualifying reviewer. ai-service may still be called; it does not invoke a third-party reviewer on these paths. Continue on rules and heuristics, free of charge, without the **enabled** retryable deny for incomplete model reviews. Existing CSAM `block` matches and other binding denials stand. Requests the filter does not escalate are allowed (with any applicable non-content-review flags) and emit no rules-only event.
 
-| Heuristic outcome | Verdict | Event `outcome` |
+| Heuristic outcome (escalated, rules-only) | Verdict | `aiuditor.review.rules_only.v1` |
 | --- | --- | --- |
-| Default-block category matched, pack evaluated normally | Deny | `deny` |
-| Default-block category triggered after heuristic evaluation failure | Allow with flags | `allow_flagged` |
-| Flag-only `escalate` match, or no `escalate` / block (including heuristic failure that identified no categories) | Allow with any applicable flags | `allow_flagged` |
+| Default-block category matched, pack evaluated normally | Deny | Emitted; `outcome` `deny` |
+| Default-block category triggered after heuristic evaluation failure | Allow with flags | Emitted; `outcome` `allow_flagged` |
+| Flag-only `escalate` match | Allow with flags | Emitted; `outcome` `allow_flagged` |
 
 Later verification gating still applies before returning.
 
-AIuditor emits monitored event `aiuditor.review.rules_only.v1` (AIuditor only; not carried on ai-service responses or Plane metering). Fields: `reason`, `review_class`, opaque `subject` identifiers, `request_id`, policy version, heuristic version, model config version, time, `outcome` (`deny` | `allow_flagged`), and `triggered_categories` (category ids only)—excluding prompts, outputs, and matched words.
+AIuditor emits `aiuditor.review.rules_only.v1` only for escalated rules-only outcomes above (AIuditor only; not carried on ai-service responses or Plane metering). The event is registered in [controlplane-events#125](https://github.com/hyperme-sh/controlplane-events/pull/125) (merged at `b1c7282`); `outcome` and `triggered_categories` are required, and `subject.tenant_id` must equal the review envelope tenant. Other fields: `reason`, `review_class`, opaque `subject` identifiers, `request_id`, policy version, heuristic version, model config version, and time—excluding prompts, outputs, and matched words.
 
 ## Rules and heuristics
 
