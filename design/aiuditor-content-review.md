@@ -233,9 +233,7 @@ Response: `request_id`, `status` (`decided`, `refused`, `deterministic_only`, or
 
 **Constraints (decided):** local-only reviews use only a qualifying model on the same machine (`subject.local_only`). A customer's allowed-model list governs only that customer's own execution and non-audit decisions; it does not limit AIuditor reviews. Only an authorized customer administrator, or a Hypermesh operator for a local-only deployment, can set stored customer constraints.
 
-**Funding and rules-only:** When ai-service cannot fund or qualify a reviewer, it returns `deterministic_only` (for example `review_funding_exhausted` or `no_qualifying_reviewer`) and AIuditor applies [rules-only fallback](#rules-only-fallback-decided). Funding is controlled both in ai-service policy and on Plane; details are in the linked feature docs above.
-
-Customer review model cost is included in normal pricing through Plane-recorded usage; pricing owns calibration after measured volume ([pricing README](https://github.com/hyperme-sh/pricing/blob/main/README.md), [accounting isolation](accounting-isolation.md)). **Billing for later `decision.*` classes** (distinct from AIuditor review billing) is decided in [ai-service#19](https://github.com/hyperme-sh/ai-service/issues/19) and summarized in [ai-service platform inference](ai-service.md#later-decision-platform-classes).
+Customer review model cost is included in normal pricing through Plane-recorded usage; pricing owns calibration after measured volume ([pricing README](https://github.com/hyperme-sh/pricing/blob/main/README.md), [accounting isolation](accounting-isolation.md)).
 
 ## Evaluation and rollout
 
