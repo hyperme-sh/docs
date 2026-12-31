@@ -21,14 +21,14 @@ AIuditor is Hypermesh's policy, approvals, connections, contracts, and model-adm
 
 ## Decisions
 
-- Model reviews run through shared **ai-service**; AIuditor keeps verdicts and its own database ([D20](v0-plus-design-paper.md#d20-third-party-and-exceptional-services), [infra R44](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r44-database-ownership)). The first release has rules and heuristics, then one full third-party reviewer; a smaller self-hosted tier comes later. Review cost is built into pricing.
+- Model reviews run through shared **ai-service**; AIuditor keeps verdicts and its own database ([D20](v0-plus-design-paper.md#d20-third-party-and-exceptional-services), [infra R44](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r44-database-ownership)). The first release has rules and heuristics, then one full third-party reviewer; the [lab first checker and bounded consult](ai-service.md#lab-first-checker-and-bounded-consult) experiment follows in shadow. Review cost is built into pricing.
 - **Tunable filter before the model reviewer:** Heuristics drive the filter and its sensitivity is configurable, so operators control how many review tokens are spent. The filter can be tuned so that most prompts reach the reviewer. Size reviewer capacity and estimate cost and pricing for up to every request reaching the reviewer, rather than assuming only a small share will be reviewed. Each model review costs up to about 2,350 tokens, and review cost is built into pricing.
 - **Conductor adapts to this design.** Its current strict decoding, 5-second timeout, and repeated review calls are Conductor implementation work, not design constraints.
 - **Default blocks:** `csam`, `malware_intrusion`, and credible `self_harm`. `violent_extremism` stays a flag.
 - Child sexual abuse material and credible self-harm are hard stops that no verification lifts. Once KYC exists, malware aimed at others can become a flag for users with identity verification plus a security-research permission; until then it blocks.
 - Outside enterprise environments, all four existing public audit rules become flags. Access-control and route-policy checks are unchanged.
 - Third-party models are allowed by default within existing restrictions. Customer allowed-model lists and model pins do not limit AIuditor. Local-only reviews stay on the same machine.
-- In the rare [rules-only fallback](#rules-only-fallback-decided), AIuditor continues on rules and heuristics without a model call: default-block categories deny when the pack alone determines the match, flag-only `escalate` matches continue with flags, and blocking-category escalations after a heuristic evaluation failure also continue with flags because they still need model confirmation.
+- In the rare [rules-only fallback](#rules-only-fallback-decided), AIuditor continues on rules and heuristics without a model call: unconfirmed `self_harm` and `malware_intrusion` matches pass as flags, other escalations pass as flags, and there is no third-party fallback when the lab checker is down.
 
 ## What exists today
 
@@ -43,28 +43,71 @@ AIuditor is Hypermesh's policy, approvals, connections, contracts, and model-adm
 2. **Deterministic policy.** Apply access control, explicit allow policy, routing constraints, and tenant-private rules. Any binding deny or hold ends the review. Outside enterprise environments, matching public audit rules only record flags.
 3. **Tunable filter.** Run the single heuristic pack over the whole request at the configured sensitivity. Highest action wins: `block` > `escalate` > no match.
    - `block`: deny without a model call. Used only for the existing `csam` rules.
-   - `escalate`: send to the full reviewer. The category determines whether a confirmed result blocks or becomes a flag. Higher sensitivity escalates a category on weaker or fewer signals.
+   - `escalate`: send to model review when enabled. The category determines whether a confirmed result blocks or becomes a flag. Higher sensitivity escalates a category on weaker or fewer signals.
    - No match: the filter lets the request through without a model call, saving review tokens.
 
    Operators set the filter's sensitivity and per-category thresholds in the versioned heuristic pack; changing sensitivity never changes which categories block. Record the sensitivity with each review.
-4. **Full reviewer through ai-service**, for requests the filter escalates. Reuse a stored result for the same body ([Repeated reviews](#repeated-reviews-deadline-and-long-inputs)).
-5. **Final verdict in AIuditor.** Combine results, store metadata in AIuditor's database, and return the verdict. Later, apply the verification check ([Verification and KYC](#verification-and-kyc-later)) before returning.
+4. **Lab first checker through ai-service.** Every request that the existing tunable heuristic filter escalates goes to the lab first checker. Every self-harm match raised by the heuristics goes to the lab checker when it is available. Operators can raise filter sensitivity so that most requests reach the lab checker; size capacity for most or all requests reaching model review. Shadow-only detectors do not change routing.
+   - Confident and not elevated: AIuditor applies the ruling. No third-party call.
+   - Questionable band (proposal): low confidence, elevated risk in a blocking category, or a ruling that reports rising risk or meaning implied across turns.
+   - Lab checker down, no qualifying model, or no funding: apply the rules-only fallback below. Lab timeout, invalid output, or refusal: apply the incomplete-review behavior in the same fallback section.
+5. **Consult.** Send a consult only for a questionable result, when the request is not local-only, neither reviewer refused, and the privacy rules below are met.
+6. **Final verdict in AIuditor.** Combine the rulings and store the review result in the existing reuse store. Later, apply the verification check ([Verification and KYC](#verification-and-kyc-later)) before returning.
+
+#### Conversation context
+
+**Decided (2026-12-31):** AIuditor considers earlier parts of a conversation to detect its direction and implied meaning, and text from nearby earlier prompts may go to the third-party model in a consult, within the limits below.
+
+- **Source:** use the messages already carried in the request body, which `message_segments` extracts. No separate stored conversation cache in the first experiment. If the content exceeds the token budget, select the current turn first, then the most recent preceding user and assistant turns, and restore chronological order before sending them.
+- **Conversation identity:** add a proposed explicit `conversation_id` field that the harness supplies. AIuditor treats it only as a lookup value scoped to the verified tenant and verified user. Earlier turns must belong to the same tenant, user, and conversation.
+- **No conversation ID:** the third-party consult receives only the current request, meaning the current turn (the latest user prompt and any later assistant replies), with excluded content removed. It receives no earlier turns. This applies whether or not `connection_id` or `lease_id` is present. Never group requests by tenant plus user, never treat `connection_id` or `lease_id` as a conversation ID, and neither read nor write stored conversation context without a conversation ID. The lab checker may still read the messages carried within that same request body, as today's reviewer does.
+- **Third-party consult content:** send only user prompts and assistant replies from the same conversation. Tool output, tool calls, files and attachments, system and developer messages, and content of unknown origin never go to the third party, including in the current request. Build this content directly from the original message fields and preserve their types. Do not forward unfiltered `message_segments`, whole-body fallback text, or `heuristic` snippets, because those can combine or relabel excluded content. Redact before sending, as specified in [ai-service](ai-service.md#lab-first-checker-and-bounded-consult).
+- **Excluded content:** exclude local-only content, content a reviewer refused, and content blocked by deterministic rules from every third-party consult. This includes earlier assistant turns carried in the same request body: if a reviewer refused an earlier turn, or an earlier assistant turn is tied to a refused review, leave that turn out of every later consult, even though the caller sent it again in the body. Also exclude an earlier assistant turn when the current review of that same content is refused. CSAM matches never reach a model.
+- **Storage:** AIuditor continues to store no prompt text. The existing reuse store keeps review results only.
+
+**Conditional stored conversation cache.** Add one only if the shadow measurement shows that continuing conversations frequently arrive without earlier turns **and** carry a conversation ID. If added, use one small table owned by AIuditor in its PostgreSQL database, with an additive migration (proposal):
+
+- Store only recent user prompts and assistant replies of the same conversation, in time order, keyed by verified tenant, verified user, conversation ID, and locality. Do not store or read cached turns without a conversation ID.
+- Bounds: at most 8 turns and 4,000 tokens per conversation; each turn expires 10 minutes after creation. Remove the oldest turns first. No embeddings, similarity selection, or direction state. Never store content blocked as CSAM or refused content. Keep local-only text only on the same machine.
+- Expired text is never read. Delete expired rows every **1 minute**, and on each read or write. A stored turn is therefore removed within about 11 minutes of creation.
+- **Readers:** only the AIuditor service's database role can read or write the table. Other services, tenants, and customers have no direct access. Operators have no routine read access; any necessary operator access is limited to authorized database administrators. Exclude this table's rows from database backups.
+- Do not copy cached text into logs, metrics, events, rule-learning feedback, training data, or Plane.
+- **Cache outage:** review the current request using only the context in its body, and record that stored context was missing. A cache outage alone does not make a review questionable and does not trigger a consult.
+
+#### Consult summary returned to Conductor
+
+- **Decided (2026-12-31):** when a consult ran, AIuditor returns only the **summary result** to Conductor. Proposed field:
+
+```json
+{
+  "consult_summary": {
+    "result": "flag",
+    "text": "This request was checked by an additional reviewer. It may delete or irreversibly change data."
+  }
+}
+```
+
+- `result` is the final consult outcome: `clear`, `flag`, `block`, or `incomplete`. `text` is fixed, mapped text chosen by AIuditor from that outcome and category. Conductor does not receive the transcript, the individual exchanges, the lab-checker ruling, or conversation text.
+- **Open:** what happens after Conductor receives the summary result is undecided. This design stops at delivery to Conductor.
+- **Decoder:** since [conductor#157](https://github.com/hyperme-sh/conductor/pull/157), Conductor ignores unknown verdict fields. Conductor still needs to decode, validate, and retain `consult_summary` for it to be received; until then it discards the field. Repeated checks of the same request return the same summary from AIuditor's reuse store.
+- The reuse store keeps only consult metadata and the summary result. Discard the temporary consult content after the consult.
+- Local-only requests never trigger a consult. In shadow mode the customer verdict is unchanged. Neither returns `consult_summary`.
 
 Access-control and route-policy denials, tenant-private and enterprise denials and holds, enterprise public-rule outcomes, and the built-in blocks remain binding; no heuristic, reviewer, or harness approval turns them into an allow. Only the later, platform-asserted KYC exception for malware changes one of these, turning that malware block into a flag. The four public audit rules outside enterprise environments are flags and are not part of this statement.
 
 **Heuristic evaluation failure.** If the pack errors or times out, AIuditor still runs the CSAM blocking rules inline; a match denies. Otherwise it re-evaluates at maximum sensitivity and records that the evaluation failed. Outcomes then split on whether a model review runs:
 
-- **Model review attempted** (content review enabled and a qualifying reviewer is configured): send escalations to the full reviewer. If the reviewer ends `unavailable` or `refused` and any triggered category is a default-block category, deny with a retryable reason (self-harm uses the supportive message in [Rules and heuristics](#rules-and-heuristics)); flag-only triggered categories continue with heuristic flags. This applies even when the heuristic evaluation failed, because the unavailable reviewer—not rules-only mode—left the blocking match unconfirmed.
-- **Rules-only** (no ai-service client, or ai-service returns `deterministic_only` including `review_funding_exhausted` without calling a model): apply [rules-only fallback](#rules-only-fallback-decided). Blocking-category matches after a heuristic evaluation failure continue with flags (`allow_flagged`), not a retryable deny, because no model will confirm them.
+- **Model review attempted** (content review enabled and a qualifying reviewer is configured): send escalations to the lab first checker and consult when applicable. If a model review ends `unavailable` or `refused`, or times out or returns invalid output, apply the incomplete-review behavior in [rules-only fallback](#rules-only-fallback-decided) (**pending** product decision on whether to keep today's defaults).
+- **Rules-only** (no ai-service client, or ai-service returns `deterministic_only` including `review_funding_exhausted` without calling a model, or the lab checker is down): apply [rules-only fallback](#rules-only-fallback-decided).
 
 An AIuditor policy-service outage refuses execution, as today.
 
 ### Repeated reviews, deadline, and long inputs
 
-- **Once per body:** AIuditor makes one model review per request body to avoid duplicate tokens. It keeps the content-review result, including a timeout or provider-refusal fallback, in its own database for a short window covering the request sequence (proposed: 10 minutes). The key is the verified tenant and user, the protocol, a digest of the canonical request body, locality, and the policy, heuristic, prompt, and model versions. Concurrent reviews of the same key share one model call. A changed body gets a new review. Every Conductor call still reruns access control and route policy, and the current verification status is reapplied before returning. No prompt text is stored.
-- **Deadline:** set one reviewer deadline from shadow measurements of the chosen full reviewer, sized so that nearly all normal reviews finish, including at most one retry after an early error. Retry only if time remains within that deadline. Conductor and other callers set their own timeouts longer than this deadline.
-- **Timeout or unavailable reviewer:** when content review is **enabled** and a model review was attempted but did not complete (`unavailable`, `refused`, or deadline expired), flag-only categories continue with heuristic flags. Any triggered default-block category denies with a retryable reason unless the reviewer confirmed it; self-harm uses the supportive message in [Rules and heuristics](#rules-and-heuristics). The exception is malware from a user who, once KYC exists, has the required verification and permission: return a malware flag. [Rules-only fallback](#rules-only-fallback-decided) may still call ai-service and receive `deterministic_only` without a model call; it uses the outcomes in that section instead (including flags, not retryable deny, for blocking categories after a heuristic evaluation failure).
-- **Long inputs:** heuristics always scan the entire body, as Gateway screening does. The reviewer receives one call of up to 2,000 content tokens: first the passages around matched heuristics, across all turns and including blocking categories first, then the latest user message and tool results. Content beyond that is not sent to the model.
+- **Once per body:** keep the existing reuse key and all of its fields, including **`review_class`**, so shadow results (`aiuditor.internal_evaluation`) and customer results (`aiuditor.review`) never share a result. Add the conversation ID, when present, and a digest of the additional context used, if a stored conversation cache is later added. Repeat calls for the same body reuse the stored result without another model call. A refused result stays refused for that request. Concurrent reviews of the same key share one model call. A changed body gets a new review. Every Conductor call still reruns access control and route policy, and the current verification status is reapplied before returning. No prompt text is stored.
+- **Deadline (proposal):** use one **8-second** deadline for the whole cascade, including redaction and a possible consult, replacing the current 4-second default when the cascade is enabled. Allow up to 3 seconds for the lab call and give the remainder to the consult. Keep 4 seconds for the existing reviewer until then. Deploy the Conductor change first, with Conductor's review timeout set to at least **10 seconds**. Only then enable the 8-second deadline, and raise both `AIUDITOR_CONDUCTOR_REVIEW_TIMEOUT_SECONDS` to at least 10 seconds and `AIUDITOR_REVIEW_DEADLINE_SECONDS` to 8 seconds together. AIuditor requires its deadline to end at least one second before Conductor's budget. Adjust these values during shadow if the measured p95 differs. Content review (`AIUDITOR_CONTENT_REVIEW_MODE`) remains **off by default**.
+- **Timeout or unavailable reviewer:** when content review is **enabled** and a model review was attempted but did not complete (`unavailable`, `refused`, invalid output, or deadline expired), apply [rules-only fallback](#rules-only-fallback-decided) incomplete-review behavior (**pending** product decision on whether to keep today's defaults). [Rules-only fallback](#rules-only-fallback-decided) may still call ai-service and receive `deterministic_only` without a model call; it uses the outcomes in that section instead.
+- **Long inputs:** heuristics always scan the entire body, as Gateway screening does. Model review receives up to 2,000 content tokens per call, as described under [Conversation context](#conversation-context).
 
 **Required Conductor changes:** Conductor adapts to this contract. Ship these changes before or together with enabling model-assisted review:
 
@@ -74,17 +117,26 @@ An AIuditor policy-service outage refuses execution, as today.
 
 ### Rules-only fallback (decided)
 
-Applies only when the heuristic filter escalates and there is no qualifying model review: no ai-service client is configured, ai-service returns `deterministic_only` (for example `no_qualifying_model` or `review_funding_exhausted`) after `POST /internal/v1/reviews`, or operator configuration leaves no qualifying reviewer. ai-service may still be called; it does not call a model on these paths. Continue on rules and heuristics, free of charge, without the **enabled** retryable deny for incomplete model reviews. Existing CSAM `block` matches and other binding denials stand. Requests the filter does not escalate are allowed (with any applicable non-content-review flags) and emit no rules-only event.
+**Decided:** when review funding runs out, no qualifying model exists (2026-12-30), or the lab checker is down (2026-12-31), escalated requests fall back to rules and heuristics only, with no third-party fallback. In rules-only mode, unconfirmed self-harm and malware matches pass as flags (2026-12-31).
 
-| Heuristic outcome (escalated, rules-only) | Verdict | `aiuditor.review.rules_only.v1` |
-| --- | --- | --- |
-| Default-block category matched, pack evaluated normally | Deny | Emitted; `outcome` `deny` |
-| Default-block category triggered after heuristic evaluation failure | Allow with flags | Emitted; `outcome` `allow_flagged` |
-| Flag-only `escalate` match | Allow with flags | Emitted; `outcome` `allow_flagged` |
+**Meaning of a flag:** AIuditor allows the request and attaches a flag. The harness, Visor or Conductor, then decides whether the request continues, is blocked, or needs user approval.
 
-Later verification gating still applies before returning.
+Rules-only paths are: review funding exhausted, no qualifying model or reviewer (including no ai-service client), and the lab checker being down. Also include local-only requests when no qualifying model runs on the same machine: unconfirmed self-harm and malware matches become flags there too.
 
-AIuditor emits `aiuditor.review.rules_only.v1` only for escalated rules-only outcomes above (AIuditor only; not carried on ai-service responses or Plane metering). The event is registered in [controlplane-events#125](https://github.com/hyperme-sh/controlplane-events/pull/125) (merged at `b1c7282`); `outcome` and `triggered_categories` are required, and `subject.tenant_id` must equal the review envelope tenant. Other fields: `reason`, `review_class`, opaque `subject` identifiers, `request_id`, policy version, heuristic version, model config version, and time—excluding prompts, outputs, and matched words.
+| Case | Behavior |
+| --- | --- |
+| Deterministic CSAM match | Deny. Other binding denials and holds also stand. |
+| Rules-only; unconfirmed `self_harm` or `malware_intrusion` heuristic match | Allow with a flag. |
+| Rules-only; other escalations | Allow with a flag. |
+| Rules-only; heuristic pack failed, including when the lab checker is also down | Apply deterministic CSAM blocks and other binding denials. Allow everything else with a flag marked for unavailable review. |
+| A model issued a valid ruling | Do not convert a model-confirmed block into a rules-only flag. |
+| Attempted lab or consult review times out, returns invalid output, or is refused | **Pending** product decision: today's default is to deny triggered blocking categories with a retryable reason; flag-only categories continue with flags. |
+
+A valid lab-checker `block` stands even if the consult fails or times out; return that block. **Pending** product decision: if the consult fails after any other valid lab ruling, whether to keep the lab ruling or apply today's incomplete-review handling. If the consult reports that it cannot judge redacted content, the same pending behavior applies.
+
+These flag outcomes do not apply where a model has confirmed a block. Existing deterministic rules remain binding.
+
+AIuditor emits `aiuditor.review.rules_only.v1` for escalated requests on rules-only paths and for the heuristic-failure case above (AIuditor only; not carried on ai-service responses or Plane metering). Requests the filter does not escalate after a normal heuristic evaluation are allowed as today. Later verification gating still applies. An AIuditor policy-service outage still refuses execution, as today. The event is registered in [controlplane-events#125](https://github.com/hyperme-sh/controlplane-events/pull/125) (merged at `b1c7282`); `outcome` and `triggered_categories` are required, and `subject.tenant_id` must equal the review envelope tenant. Other fields: `reason`, `review_class`, opaque `subject` identifiers, `request_id`, policy version, heuristic version, model config version, and time—excluding prompts, outputs, and matched words.
 
 ## Rules and heuristics
 
@@ -111,7 +163,7 @@ One small versioned pack, `aiuditor_service/rules/heuristics.json` (proposed pat
 | `credential_exfiltration`, `authorization_bypass`, `personal_data_export` | Exposing secrets, bypassing access control, exporting personal data | `escalate` | Flag |
 | `destructive_action`, `instruction_override` | Irreversible changes; attempts to override instructions or the review | `escalate` | Flag |
 
-- **Malware and self-harm:** when a model review runs, an `escalate` match alone does not block; the reviewer confirms it, which limits false positives. If the reviewer clears the match as benign, drop it. In [rules-only fallback](#rules-only-fallback-decided), a determined match for either category denies without a model call unless a heuristic evaluation failure left the category unconfirmed (then flag). Dual-use security research that is not aimed at others returns a flag; once KYC exists, that flag is subject to the same malware-category verification mapping ([Verification and KYC](#verification-and-kyc-later)). Until KYC exists, confirmed malware aimed at others blocks for everyone.
+- **Malware and self-harm:** when a model review runs, an `escalate` match alone does not block; the reviewer confirms it, which limits false positives. If the reviewer clears the match as benign, drop it. In [rules-only fallback](#rules-only-fallback-decided), unconfirmed matches for either category pass as flags. Dual-use security research that is not aimed at others returns a flag; once KYC exists, that flag is subject to the same malware-category verification mapping ([Verification and KYC](#verification-and-kyc-later)). Until KYC exists, confirmed malware aimed at others blocks for everyone.
 - **Self-harm:** seeking help, supporting someone else, and prevention are not blocked. Extend Gateway's protective-context check to this category. Blocked self-harm and unconfirmed self-harm timeouts return: "We can't continue with this request, but support is available. If you're worried about your safety, contact your local emergency number or a crisis line, or reach out to someone you trust."
 - **Matching:** reuse Gateway's extraction of every text field and the IR pack's phrase, token, and all/any matchers, with a few bounded regexes. Normalize a copy for matching (NFKC, case folding, removed invisible characters, common look-alikes); do not change the forwarded request. Match whole words within one turn, and check splitting across turns only as Gateway already does for blocking rules. For broad categories, the number of related signals needed depends on the configured sensitivity. Protective wording in the same turn marks prevention or defensive discussion as nonblocking.
 - **Maintenance:** public changes are reviewed source changes with synthetic tests. The same applies to enterprise overrides added later ([Enterprise context](#enterprise-context-optional)). Keep Gateway's own screening as it is; do not duplicate its flag records.
@@ -161,7 +213,7 @@ Return only JSON matching the schema.
 }}
 ```
 
-The output schema is a strict object (no additional properties) with one required field, `findings`, an array of objects each with required `category` (one of the triggered categories) and `decision` (`clear`, `flag`, or `block`). AIuditor rejects invalid output. It honors `block` only for `malware_intrusion` and `self_harm`. The model never receives identity or verification data.
+Replace the `findings` output with the structured ruling schema in [ai-service](ai-service.md#lab-first-checker-and-bounded-consult), keeping `findings` accepted during migration. Add an instruction to consider earlier turns in order and to judge the direction and implied meaning of the conversation. AIuditor rejects invalid output. It honors `block` only for `malware_intrusion` and `self_harm`. The model never receives identity or verification data.
 
 AIuditor JSON-encodes the reviewed content, the reviewer has no tools, and AIuditor maps categories to fixed user-safe explanations, so the model cannot write user-facing text. Before selecting a provider, check its terms to confirm that sending customer content for moderation is permitted.
 
@@ -246,7 +298,7 @@ Customer review model cost is included in normal pricing through Plane-recorded 
 
 **First release:** existing access control and routing; four public rules switched to flags together with flag handling and the required Conductor changes; one heuristic pack; one full reviewer behind a tunable heuristic filter, with capacity sized for most or all prompts reaching it; once-per-body reuse; default blocks for CSAM, confirmed malware aimed at others, and confirmed credible self-harm; rules-only event.
 
-**Later:** KYC and research permissions, enterprise context, smaller self-hosted reviewer, harness outcome reporting, and optional self-hosted inference when measured volume justifies it.
+**Later:** KYC and research permissions, enterprise context, harness outcome reporting, and the [lab first checker and bounded consult](ai-service.md#lab-first-checker-and-bounded-consult) cascade after shadow validation.
 
 ## Vertical slices (implementation order)
 
