@@ -118,9 +118,13 @@ Redelivery while Plane still has the session in `prepared` runs `prepare` again 
 ### Platform decisions and caller contracts
 
 The [decision API](https://github.com/hyperme-sh/ai-service/blob/main/docs/features/platform-decision-api.md)
-is staged for rollout. Plane migration 0084 is in main. Class activation
-depends on Plane support, the AIuditor reader and deployment of each service.
-Customer operations also require an authoritative linked task.
+is staged for rollout. Deploy Plane migrations 0084 and 0085 and the
+AIuditor deterministic policy reader before activating callers.
+For customer operations the trusted issuer first binds the task UUID to
+the tenant, caller, owner, billing mode and model permissions in
+[Plane](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-decision-journal.md#issuer-task-binding).
+An unknown or expired binding leaves the decision unavailable. Only
+background operations omit the task.
 
 Each caller authenticates to `POST /internal/v1/decisions` with its own
 service identity. `X-Tenant-ID` must match `subject.tenant_id`. The request
@@ -136,8 +140,9 @@ The caller cannot supply billing flags, policy constraints or a verdict.
 
 Only decision classes call the dedicated
 [AIuditor deterministic policy API](https://github.com/hyperme-sh/aiuditor/blob/main/docs/features/deterministic-policy-api.md)
-at `POST /api/v1/aiuditor/deterministic-policy`. The reader token and
-`X-Caller-Tenant-ID` identify ai-service. The subject tenant selects policy.
+at `POST /api/v1/aiuditor/deterministic-policy`. A dedicated reader token
+in `X-Internal-Token` authenticates ai-service. The subject tenant in
+`X-Tenant-ID` and `subject.tenant_id` selects policy.
 A hold or denial ends the decision before inference. AIuditor content review
 still runs deterministic checks before it calls ai-service.
 
