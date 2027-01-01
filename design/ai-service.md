@@ -6,7 +6,7 @@ Parent: [roadmap HM-046](../planning/roadmap.md), [HM-045 AIuditor content revie
 
 ## Purpose and boundaries
 
-[ai-service](https://github.com/hyperme-sh/ai-service) is Hypermesh's **internal AI usage API**: platform services call it for metered model work, while customer inference routes remain where the caller names a model and prompt and Plane records usage ([README](https://github.com/hyperme-sh/ai-service/blob/main/README.md)). This page covers **platform inference** through ai-service: synchronous AIuditor reviews today, cost recording for pricing calibration, and later `decision.*` operations for other control-plane callers.
+[ai-service](https://github.com/hyperme-sh/ai-service) is Hypermesh's **internal AI usage API**: platform services call it for metered model work, while customer inference routes remain where the caller names a model and prompt and Plane records usage ([README](https://github.com/hyperme-sh/ai-service/blob/main/README.md)). This page covers **platform inference** through ai-service: synchronous AIuditor reviews today, cost recording for pricing calibration, and staged `decision.*` operations for other control-plane callers.
 
 | With | Boundary |
 | --- | --- |
@@ -105,7 +105,7 @@ Lab models use the existing configured model rates. Structured rulings should re
 
 [Pricing](https://github.com/hyperme-sh/pricing/blob/main/README.md) owns these prices; calibration periods and amounts are set at implementation time. Changes apply to new quotes. Customers keep paying through existing Stripe Connect pricing, and host payouts do not change. Internal tokens and hours remain separate quota units ([accounting isolation](accounting-isolation.md)).
 
-## 2. Model registry and later platform decisions
+## 2. Model registry and platform decisions
 
 ### Model registry (shipped for AIuditor reviews)
 
@@ -115,20 +115,60 @@ Field behavior and funding controls: [ai-service platform review API](https://gi
 
 Redelivery while Plane still has the session in `prepared` runs `prepare` again and re-checks funding; ai-service's single automatic second attempt after a failed first attempt uses `begin_attempt` only and does not re-check `AI_REVIEW_FUNDING_ENABLED`.
 
-### Later: `decision.*` platform classes
+### Platform decisions and caller contracts
 
-Add the following classes only when there is a real caller or measured volume. The neutral class mapping is a default that product can override. They reuse the same registry and Plane rates; `decision_capability_floors` apply when those classes ship.
+The [decision API](https://github.com/hyperme-sh/ai-service/blob/main/docs/features/platform-decision-api.md)
+is staged for rollout. Deploy Plane migrations 0084 and 0085 and the
+AIuditor deterministic policy reader before activating callers.
+For customer operations the trusted issuer first binds the task UUID to
+the tenant, caller, owner, billing mode and model permissions in
+[Plane](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-decision-journal.md#issuer-task-binding).
+An unknown or expired binding leaves the decision unavailable. Only
+background operations omit the task.
 
-| Purpose | Later class | Caller |
+Each caller authenticates to `POST /internal/v1/decisions` with its own
+service identity. `X-Tenant-ID` must match `subject.tenant_id`. The request
+contains a UUID, decision class, subject, bounded input and optional deadline.
+The caller cannot supply billing flags, policy constraints or a verdict.
+
+| Caller | Class | Use |
 | --- | --- | --- |
-| Conductor model review | `decision.model_review` | Conductor. Optional suggestion that cannot change the policy tier; AIuditor's final check remains. |
-| Pricing | `decision.pricing_advice` | [Pricing](https://github.com/hyperme-sh/pricing) |
-| Model selection | `decision.model_selection` | Conductor |
-| Placement | `decision.placement_advice` | Orchestrator under HM-022 ([design](orchestrator-v1-agent-routing.md)); Orchestrator does not call pricing or model-selection classes. |
-- **Policy and constraints:** ai-service reads AIuditor's current deterministic verdict for every decision class; callers do not supply it. Every candidate and fallback must satisfy that verdict, locality, and the class's constraints. An external reroute after a model refusal still needs explicit permission. A performance pin may put a non-audit class below its floor; if that model returns invalid output, use deterministic rules. AIuditor ignores performance pins and customer allowed-model lists.
-- **Billing for decision classes (proposal):** charge token-billed customers as customer token usage only for decisions caused by their own tasks. For hourly-only customers, include such decisions in the hourly rate and meter their cost internally, as with AIuditor. Calls that a customer did not initiate, such as platform scheduling, background pricing analysis, crawling, or internal experiments, are paid by the platform. ai-service derives this from the authenticated caller and the linked customer task.
-- **Efficiency:** longer-lived caching in Plane for non-audit results and in AIuditor's database for review results, beyond the first release's short reuse across repeated reviews of one body, always scoped per tenant; and batching. Extend the synchronous API and add batch, preview, and listing endpoints only as needed.
-- **Loops:** executions never trigger another decision call. Add per-request loop-control fields only if callers create nested decisions.
+| [Conductor](https://github.com/hyperme-sh/conductor/blob/main/docs/features/model-review.md) | `decision.model_review` | Optional same-tier route suggestion before the final AIuditor check |
+| Conductor | `decision.model_selection` | Choose instead of model review. A single eligible execution candidate needs no model call |
+| [Pricing](https://github.com/hyperme-sh/pricing/blob/main/docs/features/pricing-advice.md) | `decision.pricing_advice` | Background price direction only. Quotes and published prices stay deterministic |
+| [Orchestrator](orchestrator-v1-agent-routing.md) | `decision.placement_advice` | Planned placement only, pending HM-022 |
+
+Only decision classes call the dedicated
+[AIuditor deterministic policy API](https://github.com/hyperme-sh/aiuditor/blob/main/docs/features/deterministic-policy-api.md)
+at `POST /api/v1/aiuditor/deterministic-policy`. A dedicated reader token
+in `X-Internal-Token` authenticates ai-service. The subject tenant in
+`X-Tenant-ID` and `subject.tenant_id` selects policy.
+A hold or denial ends the decision before inference. AIuditor content review
+still runs deterministic checks before it calls ai-service.
+
+Reviewers must satisfy customer model permissions, locality and policy.
+Rank eligible reviewers by estimated cost, then self-hosting and latency.
+A task performance pin may override the selection capability floor. Invalid
+pinned output falls back to deterministic routing. Refusal never grants
+permission for external rerouting. Callers retain advice for one operation,
+keep deterministic behavior on failure and never request advice while
+applying a result.
+
+The [Plane decision journal](https://github.com/hyperme-sh/plane/blob/main/docs/features/ai-decision-journal.md)
+keys requests by tenant, authenticated caller, class and request UUID.
+It stores attempt and usage metadata. Only the executing call receives the
+result. Replays omit it and never repeat inference.
+
+Customer-triggered token work counts toward the linked customer's usage.
+Hourly-only work is included in the hourly rate and measured internally.
+Jobs on customer-owned keys follow those keys. Background work and failed
+first attempts are platform costs.
+
+Add further classes only for a real caller or measured demand. Product can
+revise the default caller mapping. Longer-lived tenant-scoped caching and
+batching remain future work. Any future result cache for non-audit work in
+Plane would require a separate contract. AIuditor owns its review cache.
+Add batch, preview and listing endpoints only as needed.
 
 ### Lab first checker and bounded consult
 
