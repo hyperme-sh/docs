@@ -2,7 +2,7 @@
 
 Parent: [roadmap HM-045](../planning/roadmap.md), [v0+ design paper D20](v0-plus-design-paper.md#d20-third-party-and-exceptional-services), [inference gateway prompt handling](../public-bundle/inference-gateway.md#prompt-handling).
 
-Cross-service inference contracts are specified in [ai-service](ai-service.md) and summarized under [ai-service contract](#ai-service-contract-summary) below. Durable per-service behavior will also live in [hyperme-sh/aiuditor](https://github.com/hyperme-sh/aiuditor) `docs/features/content-review.md` when implementation ships ([infra R56](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r56-roadmap-issues-and-feature-docs)).
+Cross-service inference contracts are specified in [ai-service](ai-service.md) and summarized under [ai-service contract](#ai-service-contract-summary) below. Service behavior is documented in [AIuditor content review](https://github.com/hyperme-sh/aiuditor/blob/main/docs/features/content-review.md) ([infra R56](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r56-roadmap-issues-and-feature-docs)).
 
 **Status:** Approved product direction for the first model-assisted release and documented later options. New gates or allowlists that are not yet decided are marked **proposal** under [infra R9](https://github.com/FyberLabs/infra/blob/main/AGENTS.md#r9-no-unsolicited-restrictions).
 
