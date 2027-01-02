@@ -88,7 +88,7 @@ state live in plane PostgreSQL.
 
 | Host | Backend role |
 | --- | --- |
-| `fyberlabs.com`, `hyperme.sh`, `s3r.ch`, Windage managed customer site, `brewnix.com` | Marketing / product web |
+| `fyberlabs.com`, `hyperme.sh`, `s3r.ch`, `brewnix.com` | Marketing / product web |
 | `auth.hyperme.sh` | Identity |
 | `portal.hyperme.sh` | Hypermesh portal on Cloudflare Workers (OpenNext) |
 | `api.hyperme.sh` | Portal API through Edge HAProxy |

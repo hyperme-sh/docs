@@ -46,7 +46,7 @@ Two genesis styles share this verifier:
 | **Founder-signed** | Network founder key (often HSM- or Key Vault–backed) | Spanopticon tenants (`hyperme.sh`, production Plane stacks) |
 | **Self-signed** | Locally generated key in the browser or operator CLI | External or browser-only GunDB meshes (`s3r.ch`, community nets) |
 
-Human-facing names (`hyperme.sh`, `s3r.ch`, `tennesseewindage`) are **signed
+Human-facing names (`hyperme.sh`, `s3r.ch`) are **signed
 domain or label claims** attached to genesis or later network statements. They
 help operators and UIs; they are not the primary cryptographic identity.
 
@@ -139,10 +139,6 @@ No alternate wire format or shadow config files.
 - **Fail open** only for transient endpoint refresh within an unexpired
   `network-endpoint` and valid `opKey` TTL (cached relay or HTTPS target may
   change; trust does not).
-
-**Recovery for `tennesseewindage` (initial policy)** — freeze-only:
-`freeze-until-out-of-band-proof`. Automated merge or winner-election is out of
-scope for pre-v1.
 
 ## Scaling and scope boundaries
 

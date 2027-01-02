@@ -751,7 +751,7 @@ flowchart TB
     originHttp["HTTP origin restriction: CF IPs or NSG plus header check<br/>tie to infra 741"]
     sw["s3r.ch web app B1<br/>ip_restriction default Deny plus header check"]
     sp["peer app and prod peer edge"]
-    hw["Marketing sites on App Service<br/>fyberlabs, hyperme.sh, s3r.ch, windage, brewnix"]
+    hw["Marketing sites on App Service<br/>fyberlabs, hyperme.sh, s3r.ch, brewnix"]
     subgraph RGP["cae-pano-prod-owners: VNet internal ACA Consumption"]
       owners["Owner HTTP services on internal ACA env<br/>VNet external app ingress, tag image vX.Y.Z"]
       ppg["PostgreSQL Flexible Server plus Victoria<br/>private in VNet"]
